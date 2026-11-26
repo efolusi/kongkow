@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 import { LandingPage } from "@/components/features/landing/landing-page"
 
-const TITLE = "Kongkow · write once, publish everywhere"
+const TITLE = "Kongkow · draft, schedule and publish from one command"
 const DESCRIPTION =
-  "A community feed with direct messages and groups, plus a publishing hub that sends one post to your social accounts as connectors go live. Free to use."
+  "A local command line that drafts, schedules and publishes your posts to Telegram, Mastodon, Bluesky and a file folder. For you and your AI agent."
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -16,13 +16,11 @@ export const metadata: Metadata = {
     siteName: "Kongkow",
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: "/landing/og.png", width: 1200, height: 630, alt: "The Kongkow feed" }],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/landing/og.png"],
   },
 }
 

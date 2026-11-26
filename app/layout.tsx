@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     default: "Kongkow",
     template: "%s | Kongkow",
   },
-  description: "Connect, share, and discover with your community",
+  description: "Draft, schedule and publish your posts from one command",
   icons: {
     icon: "/icon.svg?v=20260917b",
     // Setting `icons` replaces the file-convention tags, so app/apple-icon.png
@@ -27,12 +27,12 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "Kongkow",
     title: "Kongkow",
-    description: "Connect, share, and discover with your community",
+    description: "Draft, schedule and publish your posts from one command",
   },
   twitter: {
     card: "summary_large_image",
     title: "Kongkow",
-    description: "Connect, share, and discover with your community",
+    description: "Draft, schedule and publish your posts from one command",
   },
 }
 

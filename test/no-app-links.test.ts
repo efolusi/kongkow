@@ -19,3 +19,17 @@ describe("links to the app", () => {
     expect(hits).toEqual([])
   })
 })
+
+describe("landing copy", () => {
+  const landing = readFileSync("components/features/landing/landing-page.tsx", "utf8")
+
+  it("leads with the CLI and links to GitHub", () => {
+    expect(landing).toContain("https://github.com/sgnd/kongkow")
+    expect(landing).toContain("install.sh")
+  })
+
+  it("has no sign-in and no retired feed, messages or groups claims", () => {
+    expect(landing).not.toMatch(/sign[ -]in/i)
+    expect(landing).not.toMatch(/direct messages|newest-first|stories|groups/i)
+  })
+})

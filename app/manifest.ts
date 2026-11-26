@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Kongkow",
     short_name: "Kongkow",
-    description: "Connect, share, and discover with your community",
+    description: "Draft, schedule and publish your posts from one command",
     start_url: "/",
     display: "standalone",
     background_color: "#F8F4E6",

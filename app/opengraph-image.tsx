@@ -26,7 +26,7 @@ export default function Image() {
         </svg>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ fontSize: 132, fontWeight: 700, letterSpacing: -4, lineHeight: 1 }}>Kongkow</div>
-          <div style={{ fontSize: 40, opacity: 0.8 }}>Connect, share, and discover with your community</div>
+          <div style={{ fontSize: 40, opacity: 0.8 }}>Draft, schedule and publish your posts from one command</div>
         </div>
       </div>
     ),

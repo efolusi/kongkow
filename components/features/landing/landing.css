@@ -400,3 +400,22 @@ a.kl-flink:hover, .kl-flink:hover { color: var(--text-primary); }
   .kl-btn, .kl-btn__arrow, .kl-textlink svg { transition: none; }
   .kl-btn:hover .kl-btn__arrow { transform: none; }
 }
+
+/* ── Install line and command blocks ───────────────────── */
+.kl-install { max-width: 760px; margin: 32px auto 0; }
+.kl-code {
+  margin: 0;
+  padding: 16px 20px;
+  overflow-x: auto;
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: left;
+  white-space: pre;
+}
+.kl-code--block { max-width: 760px; margin: 48px auto 0; }
+.kl-install .kl-note { margin-top: 12px; text-align: center; }
