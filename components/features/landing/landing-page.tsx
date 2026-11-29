@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { BrandMark } from "@/components/shared/brand-mark"
+import { ACCOUNT_URL, CONTACT_EMAIL, EFOLUSI_URL } from "@/lib/addresses"
 import { LandingThemeToggle } from "@/components/features/landing/landing-theme-toggle"
 
 import "./landing.css"
@@ -406,7 +407,7 @@ export function LandingPage() {
               connectors arrive as they are approved.
             </p>
             <div className="kl-hero__ctas">
-              <a href="mailto:hi@efolusi.com" className="kl-textlink">
+              <a href={`mailto:${CONTACT_EMAIL}`} className="kl-textlink">
                 Email us first
                 <ArrowRight aria-hidden />
               </a>
@@ -436,9 +437,9 @@ export function LandingPage() {
             <div>
               <h3>Account</h3>
               <ul>
-                <li><a className="kl-flink" href="https://my.efolusi.com">Manage your account</a></li>
-                <li><a className="kl-flink" href="https://efolusi.com">All Efolusi products</a></li>
-                <li><a className="kl-flink" href="mailto:hi@efolusi.com">hi@efolusi.com</a></li>
+                <li><a className="kl-flink" href={ACCOUNT_URL}>Manage your account</a></li>
+                <li><a className="kl-flink" href={EFOLUSI_URL}>All Efolusi products</a></li>
+                <li><a className="kl-flink" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
               </ul>
             </div>
             <div>

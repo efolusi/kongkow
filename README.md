@@ -3,10 +3,10 @@
 The website of Kongkow: the landing page, privacy, terms, data deletion and the security challenge.
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `kongkow` (`wrangler.jsonc`).
 
-The site's own origin is `https://kongkow.efolusi.com` (`NEXT_PUBLIC_SITE_URL`, `lib/seo/hosts.ts`).
+The site's own origin is `https://kongkow.efolusi.com` (`NEXT_PUBLIC_SITE_URL`). `lib/addresses.ts` holds every address the site shows; no other file spells a host out.
 
-The app (publishing, schedule, settings, sign-in) will live on its own host, which is not decided yet
-(`lib/app-host.ts`). Until then the site links nowhere into the app, and old links to app routes get a
+The app (publishing, schedule, settings) will live on its own host under `efolusi.com`, which is not decided yet
+(sign-in is at `my.efolusi.com`). Until then the site links nowhere into the app, and old links to app routes get a
 307 to the site home (`middleware.ts`). The Meta data-deletion status page, `/data-deletion/status?id=<code>`,
 stays on the site: Kongkow holds no Facebook, Instagram or Threads data yet.
 

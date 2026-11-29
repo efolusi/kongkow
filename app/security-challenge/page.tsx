@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { CONTACT_EMAIL, SITE_HOST } from "@/lib/addresses"
 import { BrandMark } from "@/components/shared/brand-mark"
 
 export const metadata: Metadata = {
@@ -68,7 +69,7 @@ export default function SecurityChallengePage() {
               In scope
             </h2>
             <ul className="text-sm text-muted-foreground space-y-1.5 list-disc list-outside pl-5 leading-relaxed">
-              <li>Kongkow production (kongkow.efolusi.com) and its APIs</li>
+              <li>Kongkow production ({SITE_HOST}) and its APIs</li>
               <li>Auth, publishing accounts and user data</li>
               <li>Any vulnerability affecting confidentiality, integrity, or availability of user data</li>
             </ul>
@@ -90,7 +91,7 @@ export default function SecurityChallengePage() {
           </div>
 
           <p className="text-center text-xs text-muted-foreground leading-relaxed break-words px-2">
-            Email hi@efolusi.com. Subject:{" "}
+            Email {CONTACT_EMAIL}. Subject:{" "}
             <span className="font-mono text-foreground">[Bug Bounty]</span> + description. Include steps to reproduce and the impact. See{" "}
             <Link href="/security-challenge/rules" className="font-medium text-foreground hover:underline">
               full rules

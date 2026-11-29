@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
-// The app has no host yet (lib/app-host.ts), so nothing the site renders may
+// The app has no host yet, so nothing the site renders may
 // link to one: a live page must not show dead links.
 const ROOTS = ["app", "components", "content", "middleware.ts"]
 
