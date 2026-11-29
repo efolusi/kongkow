@@ -1,3 +1,5 @@
+import { SITE_HOST } from "../addresses"
+
 /**
  * Which host this deployment serves, for the crawler-facing routes.
  *
@@ -6,7 +8,7 @@
  * localhost and previews are copies of the site and must never be indexed next
  * to it.
  */
-export const PRODUCTION_HOST = "kongkow.efolusi.com"
+export const PRODUCTION_HOST = SITE_HOST
 
 /** The site's own origin. It never follows the app's host (NEXT_PUBLIC_APP_URL). */
 export function siteOrigin(env: NodeJS.ProcessEnv = process.env): string {

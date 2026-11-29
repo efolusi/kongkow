@@ -32,7 +32,7 @@ export function isAppPath(pathname: string): boolean {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   if (!isAppPath(pathname)) return NextResponse.next()
-  // The app has no host yet (lib/app-host.ts), so its old routes land on the
+  // The app has no host yet, so its old routes land on the
   // site home. 307: temporary, until the app is live and they move there.
   return NextResponse.redirect(new URL("/", request.url), 307)
 }
