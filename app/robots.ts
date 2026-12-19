@@ -10,7 +10,9 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: { userAgent: "*", disallow: "/" } }
   }
   return {
-    rules: { userAgent: "*", allow: "/", disallow: [] },
+    // /healthz is for the deploy check; /_global-error is Next's page for a crash
+    // of a root layout, which answers 500 when opened directly.
+    rules: { userAgent: "*", allow: "/", disallow: ["/healthz", "/_global-error"] },
     sitemap: `https://${PRODUCTION_HOST}/sitemap.xml`,
     host: `https://${PRODUCTION_HOST}`,
   }

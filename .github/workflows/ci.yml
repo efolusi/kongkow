@@ -27,7 +27,13 @@ jobs:
       - run: npm install -g pnpm@11.24.0
       - run: test "$(pnpm --version)" = "11.24.0"
       - run: pnpm install --frozen-lockfile
+      # The landing page says what the command line does today; test/cli-claims.test.ts checks each
+      # of those sentences against the command line's source at the release commit, read from a
+      # clone of the public repository (no token, nothing else from it runs).
+      - run: git clone --quiet --filter=blob:none https://github.com/sgnd/kongkow "$RUNNER_TEMP/kongkow-cli"
       - run: pnpm test
+        env:
+          KONGKOW_CLI_DIR: ${{ runner.temp }}/kongkow-cli
       - run: pnpm lint
       - run: pnpm run build
 

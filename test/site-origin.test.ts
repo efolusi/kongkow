@@ -28,6 +28,11 @@ describe("the site's own origin", () => {
     expect(sitemap().every((e) => e.url.startsWith("https://kongkow.efolusi.com/"))).toBe(true)
   })
 
+  it("keeps the health route and the framework's error page out of search results", () => {
+    // /_global-error is Next's own page for a crash of a root layout; it answers 500 when opened.
+    expect(robots().rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/healthz", "/_global-error"] })
+  })
+
   it("lists the landing page in both languages and the legal pages", () => {
     expect(sitemap().map((e) => e.url)).toEqual([
       "https://kongkow.efolusi.com/",

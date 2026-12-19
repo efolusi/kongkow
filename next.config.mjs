@@ -5,6 +5,12 @@ const nextConfig = {
   },
   // Remove X-Powered-By to avoid server fingerprinting (ZAP 10037)
   poweredByHeader: false,
+  // The release marker /healthz reports. GitHub Actions sets GITHUB_SHA in every step, so the
+  // deploy build knows its commit without a change to the workflow; any other build says "dev".
+  // Inlined at build time: a Worker has no process environment to read.
+  env: {
+    RELEASE_SHA: /^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA ?? "") ? process.env.GITHUB_SHA : "dev",
+  },
   // The two languages are two root layouts (app/(en), app/(id)) and there is no
   // layout above them, so a path that matches no route has none to be rendered
   // in. app/global-not-found.tsx is a whole document for that case, prerendered
@@ -27,20 +33,24 @@ const nextConfig = {
         key: "Permissions-Policy",
         value: "camera=(), microphone=(), geolocation=(self), payment=(), usb=()",
       },
-      // Enforcing CSP (ZAP 10038). If critical violations appear, switch to Content-Security-Policy-Report-Only to log only. Optional: add report-uri / report-to for server-side violation reporting.
+      // The site is static and calls nothing, so it loads only from itself.
+      // static.cloudflareinsights.com and cloudflareinsights.com: Cloudflare adds
+      // its Web Analytics beacon to proxied HTML when analytics is on for the
+      // zone; the site allowed it before, so it stays allowed (nothing here
+      // switches analytics on).
       {
         key: "Content-Security-Policy",
         value: [
           "default-src 'self'",
-          // static.cloudflareinsights.com: Cloudflare auto-injects its Web
-          // Analytics beacon into proxied HTML, so the host must be allowed
-          // or the console fills with CSP violations.
           "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
-          "style-src 'self' 'unsafe-inline'",
-          "img-src 'self' data: blob: https:",
-          "media-src 'self' blob: https:",
-          "connect-src 'self' https: wss:",
+          // No inline event handler attribute (onclick="...") runs: React attaches its handlers itself.
+          "script-src-attr 'none'",
+          // Styles come from the site's own files only: no <style> element and no style attribute.
+          "style-src 'self'",
+          "img-src 'self'",
+          "connect-src 'self' https://cloudflareinsights.com",
           "font-src 'self'",
+          "object-src 'none'",
           "frame-ancestors 'none'",
           "base-uri 'self'",
           "form-action 'self'",

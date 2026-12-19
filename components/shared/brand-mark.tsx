@@ -1,5 +1,3 @@
-import type React from "react"
-
 /**
  * Canonical Kongkow mark (megaphone). Single source of truth for the geometry
  * used in-app; app/icon.svg and lib/landing/og-card.tsx mirror the same path.
@@ -15,65 +13,33 @@ export const KONGKOW_MARK_PATH =
 export const KONGKOW_MARK_TIGHT_VIEWBOX = "0 0 609 614"
 /** Canonical width/height ratio of the tight mark (matches efolusi landing products.js). */
 export const KONGKOW_MARK_RATIO = 609 / 614
-// Legacy tile geometry (kept for the `tile` prop; no in-app caller uses it).
-const TILE_MARK_RATIO = 0.62 * 0.9
 
-export function BrandMark({
-  size = 32,
-  tile = false,
-  className,
-  style,
-}: {
+/**
+ * Styled with classes only (no style attribute): the site's Content-Security-Policy
+ * allows styles from its own files and nothing inline.
+ */
+export function BrandMark({ size = 32, className }: {
   /**
    * Mark box B in px: the side of a square with the same area as the rendered
    * mark (width = B*sqrt(R), height = B/sqrt(R)). Standard: 24 nav, 20 footer, 40 auth.
    */
   size?: number
-  tile?: boolean
   className?: string
-  style?: React.CSSProperties
 }) {
-  const box = tile ? Math.round(size * TILE_MARK_RATIO) : size
   const sqrtR = Math.sqrt(KONGKOW_MARK_RATIO)
-  const svg = (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      viewBox={KONGKOW_MARK_TIGHT_VIEWBOX}
-      width={box * sqrtR}
-      height={box / sqrtR}
-      fill="currentColor"
-      style={{ display: "block", flexShrink: 0 }}
-    >
-      <path d={KONGKOW_MARK_PATH} fillRule="evenodd" clipRule="evenodd" />
-    </svg>
-  )
-  if (!tile) {
-    return (
-      <span aria-hidden="true" className={className} style={{ display: "inline-flex", color: "var(--logo-mark)", ...style }}>
-        {svg}
-      </span>
-    )
-  }
   return (
-    <span
-      aria-hidden="true"
-      className={className}
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        width: size,
-        height: size,
-        flexShrink: 0,
-        borderRadius: Math.round(size * 0.3),
-        background: "#ffffff",
-        color: "var(--brand-800)",
-        boxShadow: "var(--shadow-sm)",
-        ...style,
-      }}
-    >
-      {svg}
+    <span aria-hidden="true" className={`inline-flex text-[var(--logo-mark)] ${className ?? ""}`.trim()}>
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        viewBox={KONGKOW_MARK_TIGHT_VIEWBOX}
+        width={size * sqrtR}
+        height={size / sqrtR}
+        fill="currentColor"
+        className="block shrink-0"
+      >
+        <path d={KONGKOW_MARK_PATH} fillRule="evenodd" clipRule="evenodd" />
+      </svg>
     </span>
   )
 }

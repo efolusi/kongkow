@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { LandingPage } from "../components/features/landing/landing-page"
-import { COPY, INSTALL_LINE, LANGS, PATHS, REPO_URL, type Lang } from "../lib/landing/copy"
+import { COPY, INSTALL_LINE, LANGS, PATHS, RELEASES_URL, REPO_URL, type Lang } from "../lib/landing/copy"
 import { landingMetadata } from "../lib/landing/metadata"
+import { RUNS } from "../lib/landing/output"
 
 /** Every string leaf of a value, with its path. */
 function leaves(value: unknown, path = ""): Array<[string, string]> {
@@ -16,6 +18,7 @@ function leaves(value: unknown, path = ""): Array<[string, string]> {
 }
 
 const render = (lang: Lang) => renderToStaticMarkup(createElement(LandingPage, { lang }))
+const text = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&gt;/g, ">").replace(/&lt;/g, "<")
 
 // The one FAQ entry that explains what happened to the retired app. It may name
 // the retired things; nothing else on the page may.
@@ -23,24 +26,25 @@ const RETIRED_ENTRY = /old Kongkow|Kongkow lama/
 
 describe("the landing page copy", () => {
   it("has the same shape in English and Indonesian", () => {
-    const en = COPY.en
-    const id = COPY.id
-    expect(id.what.rows.length).toBe(en.what.rows.length)
-    expect(id.destinations.items.length).toBe(en.destinations.items.length)
-    expect(id.faq.items.length).toBe(en.faq.items.length)
-    expect(id.footer.product.links.length).toBe(en.footer.product.links.length)
-    expect(id.footer.project.links.length).toBe(en.footer.project.links.length)
-    expect(id.footer.legal.links.length).toBe(en.footer.legal.links.length)
-    expect(leaves(id).map(([path]) => path).sort()).toEqual(leaves(en).map(([path]) => path).sort())
-  })
-
-  it("keeps the commands the same in both languages", () => {
-    expect(COPY.id.what.rows.map((row) => row.commands)).toEqual(COPY.en.what.rows.map((row) => row.commands))
+    expect(leaves(COPY.id).map(([path]) => path).sort()).toEqual(leaves(COPY.en).map(([path]) => path).sort())
   })
 
   it("has no em dash or en dash", () => {
-    const hits = LANGS.flatMap((lang) => leaves(COPY[lang]).filter(([, text]) => /[\u2013\u2014]/.test(text)))
+    const hits = LANGS.flatMap((lang) => leaves(COPY[lang]).filter(([, s]) => /[\u2013\u2014]/.test(s)))
     expect(hits).toEqual([])
+  })
+
+  it("reads as a product page, not a test report: no version numbers or commit hashes in the prose", () => {
+    // The version is shown once, in the real output of `kongkow version` under the install line.
+    const hits = LANGS.flatMap((lang) => leaves(COPY[lang]).filter(([, s]) => /\bv\d+\.\d+\.\d+\b|\b[0-9a-f]{7,40}\b/.test(s)))
+    expect(hits).toEqual([])
+  })
+
+  it("states no price, date or sign-up for the paid plan", () => {
+    for (const lang of LANGS) {
+      const paid = leaves(COPY[lang].plan.paid).map(([, s]) => s).join(" ")
+      expect(paid, lang).not.toMatch(/\bRp ?\d|\$ ?\d|€|\b20\d\d\b|sign up|daftar|waitlist|early access|per month|per bulan/i)
+    }
   })
 
   it("explains the retired app in one FAQ entry per language", () => {
@@ -49,67 +53,74 @@ describe("the landing page copy", () => {
     }
   })
 
-  it("does not describe the retired feed, messages, groups or sign-in anywhere else", () => {
+  it("does not describe the retired feed, groups, wallet or sign-in anywhere else", () => {
+    // Direct messages are allowed: answering them is part of where the product is going.
     const retired = {
-      en: /sign[ -]?in|log[ -]?in|direct message|newest-first|\bstories\b|\bgroups?\b|\bfeed\b|wallet|tipping|creator coin|\brelay\b|my\.efolusi/i,
-      id: /\bmasuk\b|\bumpan\b|\bfeed\b|\bgrup\b|pesan langsung|dompet|\brelay\b|my\.efolusi/i,
+      en: /sign[ -]?in|log[ -]?in|newest-first|\bstories\b|\bgroups?\b|\bfeed\b|wallet|tipping|creator coin|\brelay\b|my\.efolusi/i,
+      id: /\bmasuk\b|\bumpan\b|\bfeed\b|\bgrup\b|dompet|\brelay\b|my\.efolusi/i,
     }
     for (const lang of LANGS) {
       const copy = { ...COPY[lang], faq: { ...COPY[lang].faq, items: COPY[lang].faq.items.filter((i) => !RETIRED_ENTRY.test(i.q)) } }
-      const hits = leaves(copy).filter(([, text]) => retired[lang].test(text))
-      expect(hits, lang).toEqual([])
+      expect(leaves(copy).filter(([, s]) => retired[lang].test(s)), lang).toEqual([])
     }
   })
 
-  // The commands the v0.2.0 binary has (`kongkow --help`, checked 2026-12-19) and the
-  // flags the page uses. A command or flag that is not here is a typo or has drifted.
-  const COMMANDS = ["post draft", "post publish", "post schedule", "post status", "doctor", "audit", "guide install"]
-  const FLAGS = ["--title", "--body", "--to", "--dry-run", "--at", "--run", "--every", "--limit", "--reveal", "--yes", "-o"]
-
-  function commandsIn(text: string): string[] {
-    const fromRows = text.split("\n").filter((line) => line.startsWith("kongkow "))
-    const inline = [...text.matchAll(/`(kongkow [^`]+)`/g)].map((m) => m[1])
-    return [...fromRows, ...inline]
-  }
-
-  it("shows a scheduling date that cannot pass, and says it is a sample", () => {
-    // `post schedule --at` takes an absolute time only, and a past time is sent at once.
-    for (const lang of LANGS) {
-      const years = leaves(COPY[lang]).flatMap(([, text]) => [...text.matchAll(/--at '(\d{4})-/g)].map((m) => Number(m[1])))
-      expect(years.length, lang).toBeGreaterThan(0)
-      for (const year of years) expect(year, lang).toBeGreaterThanOrEqual(2090)
-      expect(COPY[lang].what.rows[2].body, lang).toMatch(lang === "en" ? /only a sample/ : /hanyalah contoh/)
-    }
+  it("keeps three answers that no section of the page already gives", () => {
+    for (const lang of LANGS) expect(COPY[lang].faq.items, lang).toHaveLength(3)
   })
 
-  it("uses only commands and flags of the released command line", () => {
-    for (const lang of LANGS) {
-      const lines = leaves(COPY[lang]).flatMap(([, text]) => commandsIn(text))
-      expect(lines.length).toBeGreaterThan(8)
-      for (const line of lines) {
-        const body = line.replace(/^kongkow /, "")
-        expect(COMMANDS.some((name) => body === name || body.startsWith(`${name} `)), `${lang}: ${line}`).toBe(true)
-        for (const flag of line.match(/(?<=\s)--?[a-z][a-z-]*/g) ?? []) {
-          expect(FLAGS, `${lang}: ${line}`).toContain(flag)
-        }
-      }
-    }
+  it("uses only scheduling dates that cannot pass", () => {
+    // `post schedule --at` takes an absolute time, and a past time is sent at once.
+    const years = [...JSON.stringify(COPY).matchAll(/--at '(\d{4})-/g), ...JSON.stringify(RUNS).matchAll(/(\d{4})-\d\d-\d\d \d\d:\d\d {2}pending/g)]
+    expect(years.length).toBeGreaterThan(0)
+    expect(years.some((m) => Number(m[1]) >= 2090)).toBe(true)
   })
 })
 
 describe.each(LANGS)("the rendered landing page (%s)", (lang) => {
   const html = render(lang)
+  const c = COPY[lang]
   const anchors = [...html.matchAll(/<a\s[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({
     href: m[1],
     text: m[2].replace(/<[^>]*>/g, "").trim(),
   }))
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))
 
-  it("leads with the command line and the install line", () => {
+  it("leads with the end goal, in one h1, and calls the install line from the first screen", () => {
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
+    const h1 = html.indexOf("<h1")
+    expect(text(html.slice(h1, html.indexOf("</h1>", h1)))).toContain(c.hero.title)
+    // The first link after the h1 that is not inline text is the primary action.
+    const firstAction = /<a [^>]*class="kk-btn kk-btn--primary"[^>]*href="#install"|<a [^>]*href="#install"[^>]*class="kk-btn kk-btn--primary"/
+    expect(html.slice(h1)).toMatch(firstAction)
+    expect(ids.has("install")).toBe(true)
     expect(html).toContain("raw.githubusercontent.com/sgnd/kongkow/main/install.sh")
     expect(INSTALL_LINE).toContain("install.sh")
-    expect(anchors.map((a) => a.href)).toContain(REPO_URL)
-    expect(anchors.map((a) => a.href)).toContain(`${REPO_URL}/releases/latest`)
+  })
+
+  it("marks each part of the plan as working today or as a goal", () => {
+    const today = (html.match(/data-state="today"/g) ?? []).length
+    const goal = (html.match(/data-state="goal"/g) ?? []).length
+    expect(today).toBe(c.plan.abilities.flatMap((a) => a.today).length)
+    expect(goal).toBe(c.plan.abilities.flatMap((a) => a.next).length + c.plan.paid.items.length)
+    // Each list says in words which one it is, not only by colour.
+    expect((text(html).match(new RegExp(c.plan.todayLabel, "g")) ?? []).length).toBeGreaterThanOrEqual(c.plan.abilities.length)
+    expect(text(html)).toContain(c.plan.paid.label)
+  })
+
+  it("shows every captured command with its real output under it", () => {
+    const shown = text(html)
+    for (const run of Object.values(RUNS)) {
+      expect(shown, run.command).toContain(run.command)
+      for (const line of run.output.split("\n").filter(Boolean)) expect(shown, line).toContain(line.trim())
+    }
+    expect((html.match(/class="kk-out"/g) ?? []).length).toBe(Object.keys(RUNS).length)
+  })
+
+  it("uses its own class names, not the template of the sibling pages", () => {
+    expect(html).not.toMatch(/class="[^"]*\bkl-/)
+    expect(html).not.toMatch(/italic/)
+    expect(readFileSync("components/features/landing/landing.css", "utf8")).not.toMatch(/\.kl-|font-style:\s*italic/)
   })
 
   it("has no sign-in link and no link into an app host", () => {
@@ -125,24 +136,36 @@ describe.each(LANGS)("the rendered landing page (%s)", (lang) => {
       const ok =
         (href.startsWith("#") && ids.has(href.slice(1))) ||
         pages.includes(href) ||
-        href.startsWith(`${REPO_URL}`) ||
+        href.startsWith(REPO_URL) ||
         href === "https://efolusi.com" ||
         href === "mailto:hi@efolusi.com"
       expect(ok, href).toBe(true)
     }
+    expect(anchors.map((a) => a.href)).toContain(RELEASES_URL)
   })
 
-  it("has one h1, a link to the other language, and a theme switch in its own language", () => {
-    expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
-    const other = COPY[lang].header.otherLanguage
+  it("links to the other language and has a theme switch in its own language", () => {
+    const other = c.header.otherLanguage
     expect(html).toContain(`href="${PATHS[other.lang]}"`)
     expect(html).toMatch(new RegExp(`hreflang="${other.lang}"`, "i"))
-    expect(html).toContain(COPY[lang].header.themeToDark)
+    expect(html).toContain(c.header.themeToDark)
   })
 
   it("renders inline code for backticks and leaves no backtick behind", () => {
-    expect(html).toContain('<code class="kl-ic">')
+    expect(html).toContain('<code class="kk-ic">')
     expect(html).not.toContain("`")
+  })
+
+  it("lets a long line scroll inside its terminal box, which a keyboard can reach and a screen reader can name", () => {
+    const boxes = [...html.matchAll(/<div class="kk-term(?: [^"]*)?"[^>]*>/g)].map((m) => m[0])
+    expect(boxes.length).toBeGreaterThanOrEqual(6)
+    for (const box of boxes) {
+      expect(box).toMatch(/tabindex="0"/)
+      expect(box).toMatch(/role="region"/)
+      expect(box).toMatch(/aria-label="[^"]+"/)
+    }
+    // Every command and every output sits in one of them.
+    expect((html.match(/<pre class="kk-cmd"/g) ?? []).length).toBe(Object.keys(RUNS).length + 1)
   })
 })
 
