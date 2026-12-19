@@ -1,5 +1,5 @@
 /* Kongkow public landing — Efolusi flagship conformance.
-   Scoped to `.kl` so the signed-in app (Tailwind + shadcn radius scale) is untouched.
+   Scoped to `.kl` so the legal pages (Tailwind + shadcn radius scale) are untouched.
    Canonical values: container 1200/24, header 64, CTAs 52 (lg) / 40 (sm), icon 36,
    section padding clamp(64px,9vh,96px), cards radius 24, Meridian tokens only.
    Rules are UNLAYERED on purpose: they must beat Tailwind preflight (@layer base) and
@@ -75,8 +75,6 @@
 .kl-btn__arrow svg { width: 16px; height: 16px; display: block; }
 .kl-btn:hover .kl-btn__arrow { transform: rotate(45deg); }
 
-.kl-btn--sm { height: 40px; padding: 0 20px; font-size: 14px; line-height: 21px; }
-
 a.kl-btn--primary, a.kl-btn--primary:hover, .kl-btn--primary {
   background: var(--accent);
   color: var(--accent-contrast);
@@ -112,8 +110,6 @@ a.kl-btn--cream .kl-btn__arrow { background: var(--brand-900); color: var(--bran
 }
 a.kl-textlink, a.kl-textlink:hover { color: var(--text-primary); }
 a.kl-textlink:hover { background: var(--surface-sunken); }
-.kl-textlink svg { width: 16px; height: 16px; transition: transform 160ms var(--ease-out); }
-.kl-textlink:hover svg { transform: translateX(2px); }
 .kl-band a.kl-textlink, .kl-band a.kl-textlink:hover { color: var(--brand-50); }
 .kl-band a.kl-textlink:hover { background: rgba(248, 244, 230, 0.1); }
 
@@ -223,41 +219,8 @@ a.kl-brand, a.kl-brand:hover { color: var(--text-primary); }
   border-radius: 999px;
   background: var(--success-600);
 }
-.kl-dot--warn { background: var(--warning-600); }
-.kl-shot {
-  margin: 56px auto 0;
-  max-width: 1040px;
-  padding: 8px;
-  border: 1px solid var(--border-default);
-  border-radius: 24px;
-  background: var(--surface-card);
-  box-shadow: var(--shadow-md);
-}
-.kl-shot img { display: block; width: 100%; height: auto; border-radius: 16px; }
-.kl-hero .kl-figure { margin-top: 48px; }
-.kl-figure figcaption { text-wrap: pretty; }
-.kl-shot__caption { margin-top: 12px; font-size: 13px; line-height: 19.5px; color: var(--text-muted); }
-.kl-theme-light { display: block; }
-.kl-theme-dark { display: none !important; }
-[data-theme="dark"] .kl-theme-light { display: none !important; }
-[data-theme="dark"] .kl-theme-dark { display: block !important; }
 
-/* ── Cards & grids ─────────────────────────────────────── */
-.kl-grid { display: grid; gap: 24px; margin-top: 48px; }
-.kl-grid > * { min-width: 0; }
-.kl-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.kl-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.kl-card {
-  border: 1px solid var(--border-default);
-  border-radius: 24px;
-  background: var(--surface-card);
-  padding: 24px;
-}
-.kl-card h3 { font-size: 18px; font-weight: 700; line-height: 1.25; }
-.kl-card p { margin-top: 8px; font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
-.kl-card--lg { padding: 32px; }
-.kl-card--lg h3 { font-size: 22px; }
-
+/* ── Destinations ──────────────────────────────────────── */
 .kl-connectors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 48px; padding: 0; list-style: none; }
 .kl-connector {
   display: flex;
@@ -270,49 +233,7 @@ a.kl-brand, a.kl-brand:hover { color: var(--text-primary); }
   background: var(--surface-card);
 }
 .kl-connector__name { font-size: 16px; font-weight: 600; line-height: 24px; }
-.kl-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  height: 24px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: var(--warning-100);
-  color: var(--warning-600);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 18px;
-}
-.kl-tag .kl-dot { width: 6px; height: 6px; margin: 0; }
 .kl-note { max-width: 640px; margin: 32px auto 0; text-align: center; font-size: 14px; line-height: 1.65; color: var(--text-muted); }
-
-.kl-step__n {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 20px;
-  border-radius: 999px;
-  background: var(--surface-sunken);
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.kl-figure { margin: 0; }
-.kl-figure .kl-shot { margin: 0; }
-.kl-figure figcaption { margin-top: 12px; font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
-.kl-mobile {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  align-items: center;
-  gap: 48px;
-  margin-top: 24px;
-}
-.kl-mobile img { display: block; width: 220px; height: auto; border: 1px solid var(--border-default); border-radius: 16px; }
 
 /* FAQ */
 .kl-faq { max-width: 760px; margin: 48px auto 0; border-top: 1px solid var(--border-default); }
@@ -369,7 +290,6 @@ a.kl-flink:hover, .kl-flink:hover { color: var(--text-primary); }
 
 /* ── Responsive ────────────────────────────────────────── */
 @media (max-width: 1020px) {
-  .kl-grid--3, .kl-grid--2 { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .kl-connectors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
@@ -380,23 +300,99 @@ a.kl-flink:hover, .kl-flink:hover { color: var(--text-primary); }
 @media (max-width: 640px) {
   .kl-hero__ctas { flex-direction: column; align-items: stretch; }
   .kl-hero__ctas .kl-btn, .kl-hero__ctas .kl-textlink { justify-content: center; }
+  /* A button is as wide as its column and the label wraps inside it: a longer label
+     (the Indonesian one) must not push the arrow circle out of the column, where
+     `.kl` clips it. The height is a minimum for the same reason. */
+  .kl-hero__ctas .kl-btn {
+    height: auto;
+    min-height: 52px;
+    padding-block: 8px;
+    white-space: normal;
+    text-align: center;
+  }
   .kl-hero__ctas .kl-btn--arrow { padding-left: 52px; } /* keep the label optically centred */
   .kl-connectors { grid-template-columns: minmax(0, 1fr); }
-  .kl-mobile { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 24px; }
-  .kl-card--lg { padding: 24px; }
   .kl-footer__top { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .kl-footer ul { gap: 0; margin-top: 4px; }
   /* Tap targets ≥44 on phones without changing the canonical 36/40 visual heights. */
-  .kl-flink { min-height: 44px; }
-  .kl-iconbtn, .kl-header .kl-btn--sm { position: relative; }
-  .kl-iconbtn::after, .kl-header .kl-btn--sm::after {
+  .kl-flink { min-height: 44px; min-width: 44px; }
+  .kl-iconbtn { position: relative; }
+  .kl-iconbtn::after {
     content: "";
     position: absolute;
     inset: -4px;
   }
 }
 
+/* ── Install line, command blocks, rows, language link ──── */
+.kl-install { max-width: 880px; margin: 32px auto 0; }
+.kl-install .kl-note { margin-top: 12px; }
+.kl-note a, .kl-note a:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 2px; }
+.kl-code {
+  margin: 0;
+  padding: 16px 20px;
+  overflow-x: auto;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: left;
+  /* Wrap instead of scrolling sideways: the copied text stays one line per command. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.kl-code code { font: inherit; }
+.kl-code:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--focus-ring-color);
+}
+.kl-ic {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+.kl-rows { max-width: 1040px; margin: 48px auto 0; border-top: 1px solid var(--border-default); }
+.kl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 20px 48px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--border-default);
+}
+.kl-row > * { min-width: 0; }
+.kl-row h3 { font-size: 22px; font-weight: 700; line-height: 1.25; }
+.kl-row p { margin-top: 8px; font-size: 15px; line-height: 1.65; color: var(--text-secondary); }
+.kl-connector__note { font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
+.kl-lang {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19.5px;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+a.kl-lang, a.kl-lang:hover { color: var(--text-secondary); }
+a.kl-lang:hover { background: var(--surface-sunken); border-color: var(--border-strong); color: var(--text-primary); }
+.kl-lang::after { content: ""; position: absolute; inset: -4px; }
+@media (max-width: 1020px) {
+  .kl-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .kl-btn, .kl-btn__arrow, .kl-textlink svg { transition: none; }
+  .kl-btn, .kl-btn__arrow, .kl-lang { transition: none; }
   .kl-btn:hover .kl-btn__arrow { transform: none; }
 }

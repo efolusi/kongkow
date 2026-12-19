@@ -2,7 +2,7 @@ import type React from "react"
 
 /**
  * Canonical Kongkow mark (megaphone). Single source of truth for the geometry
- * used in-app; app/icon.svg and app/opengraph-image.tsx mirror the same path.
+ * used in-app; app/icon.svg and lib/landing/og-card.tsx mirror the same path.
  * Renders bare (no tile) inked in var(--logo-mark), which follows the theme
  * (brand-800 light / brand-300 dark, see app/globals.css). Decorative: the
  * wordmark text carries the name, so this is aria-hidden.

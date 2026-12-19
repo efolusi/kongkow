@@ -23,7 +23,7 @@ describe("app routes while the app has no host", () => {
   })
 
   it("leaves site pages and look-alikes alone", () => {
-    for (const path of ["/", "/privacy", "/terms", "/data-deletion", "/data-deletion/status", "/security-challenge", "/settingsx"]) {
+    for (const path of ["/", "/id", "/privacy", "/terms", "/data-deletion", "/data-deletion/status", "/security-challenge", "/settingsx"]) {
       expect(run(path).headers.get("location"), path).toBeNull()
     }
   })

@@ -5,6 +5,16 @@ const nextConfig = {
   },
   // Remove X-Powered-By to avoid server fingerprinting (ZAP 10037)
   poweredByHeader: false,
+  // The two languages are two root layouts (app/(en), app/(id)) and there is no
+  // layout above them, so a path that matches no route has none to be rendered
+  // in. app/global-not-found.tsx is a whole document for that case, prerendered
+  // at build time. Next 16 still marks the feature experimental. Without it the
+  // 404 is Next's bare page (no <html lang>, no branding) or, from a catch-all
+  // route, a client-painted shell; neither is acceptable. Remove the flag once
+  // Next ships it as stable.
+  experimental: {
+    globalNotFound: true,
+  },
   // Security headers (ZAP 10021, 10035, 10038, 10063, 90004). See docs/README.md.
   // On Vercel, vercel.json adds same headers for /robots.txt and /_next/static/*. With nginx, set headers only in nginx to avoid duplicates (10020, 10035).
   async headers() {

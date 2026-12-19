@@ -11,7 +11,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "The terms for using Kongkow, the social network and publishing hub operated by PT Efolusi Dunia Teknologi.",
+  description: "The terms of the retired hosted Kongkow service, operated by PT Efolusi Dunia Teknologi.",
   alternates: { canonical: "/terms" },
 }
 
@@ -19,6 +19,7 @@ export default function TermsPage() {
   return (
     <LegalDocument
       title="Terms of Service"
+      retiredService
       intro={
         <p>
           Kongkow is operated by {LEGAL_ENTITY}. Using Kongkow means you accept the{" "}

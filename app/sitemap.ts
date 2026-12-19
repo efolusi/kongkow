@@ -2,15 +2,16 @@ import type { MetadataRoute } from "next"
 import { PRODUCTION_HOST, isProductionHost } from "@/lib/seo/hosts"
 
 /**
- * Every page a signed-out visitor can read.
+ * Every page a visitor can read: the landing page in both languages and the
+ * legal pages.
  *
- * Deliberately short. Profiles and posts are public reads, but they are user
- * content that changes constantly and enumerating them would mean a database
- * query on every crawl; everything else Kongkow serves is behind a session and
- * is already disallowed in robots.ts. Listing a disallowed URL only burns crawl
+ * Deliberately short. Everything else the old app served is gone or sits behind
+ * a redirect (middleware.ts), and listing a redirecting URL only burns crawl
  * budget.
  */
-export const PUBLIC_PATHS = ["/", "/terms", "/privacy", "/data-deletion"]
+export const PUBLIC_PATHS = ["/", "/id", "/terms", "/privacy", "/data-deletion"]
+
+const LANDING_PATHS = ["/", "/id"]
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Non-production hosts answer Disallow: / in robots.txt, so there is nothing
@@ -18,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   if (!isProductionHost()) return []
   return PUBLIC_PATHS.map((path) => ({
     url: `https://${PRODUCTION_HOST}${path}`,
-    changeFrequency: path === "/" ? ("daily" as const) : ("monthly" as const),
-    priority: path === "/" ? 1 : 0.3,
+    changeFrequency: LANDING_PATHS.includes(path) ? ("daily" as const) : ("monthly" as const),
+    priority: LANDING_PATHS.includes(path) ? 1 : 0.3,
   }))
 }
