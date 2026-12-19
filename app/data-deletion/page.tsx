@@ -5,7 +5,7 @@ import { EFOLUSI_ACCOUNT_URL, LEGAL_CONTACT_EMAIL } from "@/lib/legal/constants"
 
 export const metadata: Metadata = {
   title: "Data Deletion",
-  description: "How to delete your Kongkow account and data yourself in Settings, or by asking us by email.",
+  description: "How to delete, or ask about, data from the retired hosted Kongkow service.",
   alternates: { canonical: "/data-deletion" },
 }
 
@@ -15,6 +15,7 @@ export default function DataDeletionPage() {
   return (
     <LegalDocument
       title="Delete your Kongkow data"
+      retiredService
       intro={<p>You can delete your Kongkow account and data yourself, at any time, without contacting us.</p>}
     >
       <LegalSection title="Delete your account in Settings">

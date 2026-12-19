@@ -3,6 +3,11 @@
 The website of Kongkow: the landing page, privacy, terms, data deletion and the security challenge.
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `kongkow` (`wrangler.jsonc`).
 
+The landing page presents the open-source command line (https://github.com/sgnd/kongkow). It is English at `/` and
+Indonesian at `/id`. All its text is in `lib/landing/copy.ts`, and every claim there must match the command line's
+README, CHANGELOG or `--help`. The middleware tells the root layout the language, so `<html lang>` is right on both.
+Terms, privacy and data deletion were written for the retired hosted service and say so in a note at the top.
+
 The site's own origin is `https://kongkow.efolusi.com` (`NEXT_PUBLIC_SITE_URL`). `lib/addresses.ts` holds every address the site shows; no other file spells a host out.
 
 The app (publishing, schedule, settings) will live on its own host under `efolusi.com`, which is not decided yet

@@ -1,7 +1,8 @@
 import type React from "react"
 import Link from "next/link"
 import { BrandMark } from "@/components/shared/brand-mark"
-import { LEGAL_EFFECTIVE_DATE, LEGAL_ENTITY } from "@/lib/legal/constants"
+import { REPO_URL } from "@/lib/landing/copy"
+import { LEGAL_CONTACT_EMAIL, LEGAL_EFFECTIVE_DATE, LEGAL_ENTITY } from "@/lib/legal/constants"
 
 const LEGAL_LINKS = [
   { href: "/terms", label: "Terms" },
@@ -14,11 +15,14 @@ export function LegalDocument({
   title,
   intro,
   showEffectiveDate = true,
+  retiredService = false,
   children,
 }: {
   title: string
   intro?: React.ReactNode
   showEffectiveDate?: boolean
+  /** The page was written for the retired hosted service: show the note about it. */
+  retiredService?: boolean
   children: React.ReactNode
 }) {
   return (
@@ -37,6 +41,7 @@ export function LegalDocument({
             ) : null}
           </div>
           {intro ? <div className="text-base leading-relaxed text-foreground/90">{intro}</div> : null}
+          {retiredService ? <RetiredServiceNotice /> : null}
         </header>
 
         <main id="main" tabIndex={-1} className="mt-8 outline-none space-y-8 text-[0.95rem] leading-relaxed text-foreground/90">{children}</main>
@@ -60,6 +65,24 @@ export function LegalDocument({
         </footer>
       </div>
     </div>
+  )
+}
+
+/**
+ * Shown at the top of the legal pages that were written for the hosted Kongkow
+ * service (feed, messages, groups, Settings), which is retired. The pages keep
+ * their text; this note says what Kongkow is now and where to ask.
+ */
+export function RetiredServiceNotice() {
+  return (
+    <p role="note" className="mt-4 rounded-xl border border-border bg-muted/30 p-4 text-sm leading-relaxed">
+      Kongkow is now an open-source command line (
+      <ExternalLink href={REPO_URL}>source on GitHub</ExternalLink>) that runs on your own computer. It has no account
+      and no sign-in, and it contacts a service only to publish what you ask it to publish and to test a token. The
+      hosted Kongkow service that this page describes, with its feed, messages, groups and Settings page, is retired.
+      For a question about data from that service, email{" "}
+      <ExternalLink href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</ExternalLink>.
+    </p>
   )
 }
 

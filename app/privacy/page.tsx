@@ -5,7 +5,7 @@ import { LEGAL_ADDRESS, LEGAL_CONTACT_EMAIL, LEGAL_ENTITY, PLATFORM_PRIVACY_URL 
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "What Kongkow stores, what it does with connected social accounts, how long data is kept and how to delete it.",
+  description: "What the retired hosted Kongkow service stored, what it did with connected social accounts, and how long data was kept.",
   alternates: { canonical: "/privacy" },
 }
 
@@ -15,6 +15,7 @@ export default function PrivacyPage() {
   return (
     <LegalDocument
       title="Privacy Policy"
+      retiredService
       intro={
         <p>
           {LEGAL_ENTITY} runs Kongkow and is responsible for the personal data it handles. The{" "}

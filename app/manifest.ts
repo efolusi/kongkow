@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next"
+import { COPY } from "@/lib/landing/copy"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Kongkow",
     short_name: "Kongkow",
-    description: "Connect, share, and discover with your community",
+    description: COPY.en.meta.description,
     start_url: "/",
     display: "standalone",
     background_color: "#F8F4E6",

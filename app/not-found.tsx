@@ -6,8 +6,8 @@ import { NOT_FOUND_TITLE } from "@/lib/seo/not-found"
 import "@/components/features/landing/landing.css"
 
 // Also the <title> of the document Next sends when a page calls notFound() during
-// a dynamic render (an unknown profile): that document's body is painted on the
-// client, so the title is what crawlers and no-JS readers see.
+// a dynamic render: that document's body is painted on the client, so the title
+// is what crawlers and no-JS readers see.
 
 export const metadata: Metadata = {
   title: { absolute: NOT_FOUND_TITLE },
@@ -30,7 +30,7 @@ export default function NotFound() {
           <span className="kl-eyebrow">Error 404</span>
           <h2>This page is not here.</h2>
           <p className="kl-lede">
-            The link may be old, or the post or profile may have been removed.
+            The link may be old, or the page may have moved.
           </p>
           <div className="kl-hero__ctas">
             <Link href="/" className="kl-btn kl-btn--primary">

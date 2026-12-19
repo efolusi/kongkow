@@ -8,13 +8,19 @@ import { useTheme } from "@/components/shared/theme-provider"
  * ThemeProvider, so an anonymous visitor still gets the system preference by
  * default and their explicit choice carries into the product after sign-in.
  */
-export function LandingThemeToggle() {
+export function LandingThemeToggle({
+  labelToLight = "Switch to light theme",
+  labelToDark = "Switch to dark theme",
+}: {
+  labelToLight?: string
+  labelToDark?: string
+}) {
   const { theme, toggleTheme } = useTheme()
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={theme === "dark" ? labelToLight : labelToDark}
       className="kl-iconbtn"
     >
       <Sun className="size-4 dark:hidden" aria-hidden />

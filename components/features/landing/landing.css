@@ -387,7 +387,7 @@ a.kl-flink:hover, .kl-flink:hover { color: var(--text-primary); }
   .kl-footer__top { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .kl-footer ul { gap: 0; margin-top: 4px; }
   /* Tap targets ≥44 on phones without changing the canonical 36/40 visual heights. */
-  .kl-flink { min-height: 44px; }
+  .kl-flink { min-height: 44px; min-width: 44px; }
   .kl-iconbtn, .kl-header .kl-btn--sm { position: relative; }
   .kl-iconbtn::after, .kl-header .kl-btn--sm::after {
     content: "";
@@ -396,7 +396,75 @@ a.kl-flink:hover, .kl-flink:hover { color: var(--text-primary); }
   }
 }
 
+/* ── Install line, command blocks, rows, language link ──── */
+.kl-install { max-width: 880px; margin: 32px auto 0; }
+.kl-install .kl-note { margin-top: 12px; }
+.kl-note a, .kl-note a:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 2px; }
+.kl-code {
+  margin: 0;
+  padding: 16px 20px;
+  overflow-x: auto;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: left;
+  /* Wrap instead of scrolling sideways: the copied text stays one line per command. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.kl-code code { font: inherit; }
+.kl-code:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--focus-ring-color);
+}
+.kl-ic {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+.kl-rows { max-width: 1040px; margin: 48px auto 0; border-top: 1px solid var(--border-default); }
+.kl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 20px 48px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--border-default);
+}
+.kl-row > * { min-width: 0; }
+.kl-row h3 { font-size: 22px; font-weight: 700; line-height: 1.25; }
+.kl-row p { margin-top: 8px; font-size: 15px; line-height: 1.65; color: var(--text-secondary); }
+.kl-connector__note { font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
+.kl-lang {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19.5px;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+a.kl-lang, a.kl-lang:hover { color: var(--text-secondary); }
+a.kl-lang:hover { background: var(--surface-sunken); border-color: var(--border-strong); color: var(--text-primary); }
+.kl-lang::after { content: ""; position: absolute; inset: -4px; }
+@media (max-width: 1020px) {
+  .kl-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .kl-btn, .kl-btn__arrow, .kl-textlink svg { transition: none; }
+  .kl-btn, .kl-btn__arrow, .kl-textlink svg, .kl-lang { transition: none; }
   .kl-btn:hover .kl-btn__arrow { transform: none; }
 }
