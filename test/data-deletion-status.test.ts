@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import DataDeletionStatusPage, { confirmationCode } from "../app/data-deletion/status/page"
+import DataDeletionStatusPage, { confirmationCode } from "../app/(en)/data-deletion/status/page"
 
 const render = async (id?: string) =>
   renderToStaticMarkup(await DataDeletionStatusPage({ searchParams: Promise.resolve(id === undefined ? {} : { id }) }))

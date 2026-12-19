@@ -3,9 +3,9 @@ import { join } from "node:path"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import DataDeletionPage from "../app/data-deletion/page"
-import PrivacyPage from "../app/privacy/page"
-import TermsPage from "../app/terms/page"
+import DataDeletionPage from "../app/(en)/data-deletion/page"
+import PrivacyPage from "../app/(en)/privacy/page"
+import TermsPage from "../app/(en)/terms/page"
 
 // The app has no host yet, so nothing the site renders may
 // link to one: a live page must not show dead links.
@@ -29,8 +29,8 @@ describe("links to the app", () => {
     expect(source).not.toMatch(/sign[ -]?in|ACCOUNT_URL/i)
   })
 
-  it("the landing page uses plain anchors, so <html lang> is right after every navigation", () => {
-    // A client-side navigation does not re-render the root layout, which writes the language.
+  it("the landing page uses plain anchors, so a click between / and /id is a full page load", () => {
+    // The two languages are two root layouts, each with its own <html lang>.
     expect(readFileSync("components/features/landing/landing-page.tsx", "utf8")).not.toMatch(/from "next\/link"/)
   })
 

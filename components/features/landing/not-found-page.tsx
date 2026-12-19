@@ -1,20 +1,10 @@
-import type { Metadata } from "next"
 import Link from "next/link"
 import { BrandMark } from "@/components/shared/brand-mark"
-import { NOT_FOUND_TITLE } from "@/lib/seo/not-found"
 
 import "@/components/features/landing/landing.css"
 
-// Also the <title> of the document Next sends when a page calls notFound() during
-// a dynamic render: that document's body is painted on the client, so the title
-// is what crawlers and no-JS readers see.
-
-export const metadata: Metadata = {
-  title: { absolute: NOT_FOUND_TITLE },
-  robots: { index: false },
-}
-
-export default function NotFound() {
+/** Body of the 404 page (app/not-found.tsx). */
+export function NotFoundPage() {
   return (
     <div className="kl">
       <header className="kl-header">

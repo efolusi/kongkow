@@ -3,7 +3,8 @@
  *
  * COPY RULE: every claim here is backed by the README, the CHANGELOG or the
  * `--help` of the released command line (https://github.com/sgnd/kongkow, tag
- * v0.2.0). The earlier hosted app (feed, messages, groups, sign-in) is retired:
+ * CHECKED_RELEASE). A new release is read again before CHECKED_RELEASE moves.
+ * The earlier hosted app (feed, messages, groups, sign-in) is retired:
  * test/landing-copy.test.ts fails when it comes back. Nothing planned is
  * advertised as existing.
  *
@@ -18,6 +19,9 @@ export type Lang = "en" | "id"
 export const LANGS: readonly Lang[] = ["en", "id"]
 
 export const PATHS: Record<Lang, string> = { en: "/", id: "/id" }
+
+/** The release whose `--help`, README and CHANGELOG the page was checked against. */
+export const CHECKED_RELEASE = "v0.2.0"
 
 export const REPO_URL = "https://github.com/sgnd/kongkow"
 export const RELEASES_URL = `${REPO_URL}/releases`
@@ -34,9 +38,11 @@ type Link = { label: string; href: string }
 export type Copy = {
   htmlLang: string
   ogLocale: string
-  meta: { title: string; description: string }
+  /** `card` is the tagline printed on the social card. */
+  meta: { title: string; description: string; card: string }
   header: {
     homeLabel: string
+    skipLabel: string
     navLabel: string
     nav: { install: string; what: string; destinations: string; faq: string }
     otherLanguage: { label: string; lang: Lang }
@@ -76,9 +82,11 @@ const en: Copy = {
     title: "Kongkow · draft, schedule and publish from one command",
     description:
       "An open-source command line that drafts, schedules and publishes your posts to Telegram, Mastodon, Bluesky and a folder. Used by you and by your AI agent.",
+    card: "Draft, schedule and publish your posts from one command",
   },
   header: {
     homeLabel: "Kongkow home",
+    skipLabel: "Skip to content",
     navLabel: "Page sections",
     nav: { install: "Install", what: "What it does", destinations: "Destinations", faq: "FAQ" },
     otherLanguage: { label: "Bahasa Indonesia", lang: "id" },
@@ -99,7 +107,7 @@ const en: Copy = {
   },
   what: {
     title: "What it does",
-    lede: "Every example below is a command the current release runs.",
+    lede: `Every example below runs on Kongkow ${CHECKED_RELEASE}.`,
     rows: [
       {
         title: "Keep your drafts on your own computer",
@@ -118,10 +126,10 @@ const en: Copy = {
       },
       {
         title: "Schedule it, and send it from your own machine",
-        body: "Pick a time, or take the next daily slot of a destination. A scheduler you run yourself sends the posts that are due. There is no cloud service.",
+        body: "Pick a time (the date in the example is only a sample), or take the next daily slot of a destination. A scheduler you run yourself sends the posts that are due. There is no cloud service.",
         label: "Commands: schedule, then run the scheduler",
         commands: [
-          "kongkow post schedule hello --to tg --at '2026-12-24 09:00'",
+          "kongkow post schedule hello --to tg --at '2099-01-15 09:00'",
           "kongkow post status --run --every 1m",
         ],
       },
@@ -151,7 +159,7 @@ const en: Copy = {
     note: "Tokens live in an encrypted vault in `~/.kongkow`, sealed with a key on this computer. A command shows a secret only when a person at a terminal asks with `--reveal`.",
   },
   faq: {
-    title: "Straight answers",
+    title: "Short answers",
     items: [
       {
         q: "Which networks can I post to?",
@@ -230,10 +238,12 @@ const id: Copy = {
   meta: {
     title: "Kongkow · tulis draf, jadwalkan, dan terbitkan dari satu perintah",
     description:
-      "Baris perintah sumber terbuka untuk menulis draf, menjadwalkan, dan menerbitkan kiriman ke Telegram, Mastodon, Bluesky, dan satu map. Dipakai oleh Anda dan oleh agen AI.",
+      "Baris perintah sumber terbuka untuk menulis draf, menjadwalkan, dan menerbitkan kiriman ke Telegram, Mastodon, Bluesky, dan satu map. Bisa dipakai oleh orang maupun agen AI.",
+    card: "Tulis draf, jadwalkan, dan terbitkan kiriman dari satu perintah",
   },
   header: {
     homeLabel: "Beranda Kongkow",
+    skipLabel: "Lompat ke konten",
     navLabel: "Bagian halaman",
     nav: { install: "Pasang", what: "Fungsi", destinations: "Tujuan", faq: "Tanya jawab" },
     otherLanguage: { label: "English", lang: "en" },
@@ -250,15 +260,15 @@ const id: Copy = {
     releasesLabel: "GitHub Releases",
     github: "Lihat kode sumber di GitHub",
     latest: "Rilis terbaru",
-    proof: "Tanpa akun dan tanpa telemetri. Token tetap di komputer Anda.",
+    proof: "Tanpa akun dan tanpa telemetri. Token tetap di komputer sendiri.",
   },
   what: {
     title: "Fungsi Kongkow",
-    lede: "Setiap contoh di bawah adalah perintah yang dijalankan rilis saat ini.",
+    lede: `Setiap contoh di bawah berjalan di Kongkow ${CHECKED_RELEASE}.`,
     rows: [
       {
         title: "Simpan draf di komputer sendiri",
-        body: "Tulis kiriman sekali, lengkap dengan judul, tag, gambar, dan teks alternatif. Kiriman tersimpan di penyimpanan lokal sampai Anda mengirimnya.",
+        body: "Tulis kiriman sekali, lengkap dengan judul, tag, gambar, dan teks alternatif. Kiriman tersimpan di penyimpanan lokal sampai dikirim.",
         label: "Perintah: menulis draf kiriman",
         commands: ["kongkow post draft hello --title Hi --body 'Hello from kongkow'"],
       },
@@ -273,10 +283,10 @@ const id: Copy = {
       },
       {
         title: "Jadwalkan, dan kirim dari komputer sendiri",
-        body: "Pilih waktu, atau ambil slot harian berikutnya dari sebuah tujuan. Penjadwal yang Anda jalankan sendiri mengirim kiriman yang sudah waktunya. Tidak ada layanan cloud.",
+        body: "Pilih waktu (tanggal pada contoh hanyalah contoh), atau ambil slot harian berikutnya dari sebuah tujuan. Penjadwal yang berjalan di komputer sendiri mengirim kiriman yang sudah tiba waktunya. Tidak ada layanan cloud.",
         label: "Perintah: menjadwalkan, lalu menjalankan penjadwal",
         commands: [
-          "kongkow post schedule hello --to tg --at '2026-12-24 09:00'",
+          "kongkow post schedule hello --to tg --at '2099-01-15 09:00'",
           "kongkow post status --run --every 1m",
         ],
       },
@@ -298,10 +308,10 @@ const id: Copy = {
     title: "Empat tujuan",
     lede: "Tambahkan tujuan dengan nama, sasaran, dan, jika perlu, token dari brankas.",
     items: [
-      { name: "Telegram", note: "Mengirim ke obrolan atau kanal yang Anda tentukan lewat ID. Perlu token bot." },
-      { name: "Mastodon", note: "Mengirim ke peladen Mastodon Anda. Perlu token akses dengan izin `write:statuses`. Gambar didukung." },
-      { name: "Bluesky", note: "Mengirim ke akun Anda lewat handle. Perlu kata sandi aplikasi. Gambar didukung." },
-      { name: "Map", note: "Menulis setiap kiriman sebagai berkas di map yang Anda pilih. Tidak perlu token." },
+      { name: "Telegram", note: "Mengirim ke obrolan atau kanal yang ditentukan lewat ID. Perlu token bot." },
+      { name: "Mastodon", note: "Mengirim ke peladen Mastodon sendiri. Perlu token akses dengan izin `write:statuses`. Gambar didukung." },
+      { name: "Bluesky", note: "Mengirim ke akun sendiri lewat handle. Perlu kata sandi aplikasi. Gambar didukung." },
+      { name: "Map", note: "Menulis setiap kiriman sebagai berkas di map yang dipilih. Tidak perlu token." },
     ],
     note: "Token disimpan di brankas terenkripsi di `~/.kongkow`, disegel dengan kunci di komputer ini. Nilai rahasia hanya ditampilkan jika orang di terminal memintanya dengan `--reveal`.",
   },
@@ -310,11 +320,11 @@ const id: Copy = {
     items: [
       {
         q: "Ke jaringan mana saja saya bisa mengirim?",
-        a: "Telegram, Mastodon, Bluesky, dan satu map di disk Anda. Gambar didukung di Mastodon dan Bluesky. Jaringan lain belum didukung.",
+        a: "Telegram, Mastodon, Bluesky, dan satu map di disk. Gambar didukung di Mastodon dan Bluesky. Jaringan lain tidak didukung.",
       },
       {
         q: "Apakah saya perlu akun?",
-        a: "Tidak. Kongkow tidak punya akun dan tidak punya telemetri. Kongkow hanya menghubungi layanan untuk kiriman yang Anda kirim dan untuk menguji token.",
+        a: "Tidak. Kongkow tidak punya akun dan tidak punya telemetri. Kongkow hanya menghubungi layanan saat mengirim kiriman dan saat menguji token.",
       },
       {
         q: "Bagaimana cara memasangnya?",
@@ -333,7 +343,7 @@ const id: Copy = {
         a: "Baris perintahnya gratis dan bersumber terbuka di bawah AGPL-3.0. Lisensi komersial tersedia jika AGPL tidak cocok. Gagasan sinkronisasi dan tim baru sebatas sketsa di repositori, belum ada yang dibangun.",
       },
       {
-        q: "Bagaimana nasib Kongkow lama yang punya umpan dan pesan?",
+        q: "Bagaimana nasib Kongkow lama yang punya feed dan pesan?",
         a: "Layanan itu sudah dihentikan, dan situs ini tidak lagi punya fitur masuk. Halaman ketentuan dan privasi masih menjelaskan layanan tersebut, dengan catatan di bagian atas masing-masing.",
       },
     ],
@@ -345,7 +355,7 @@ const id: Copy = {
     body: "Kongkow berlisensi AGPL-3.0 dan ada di GitHub. Arsip rilis dilengkapi berkas checksum.",
   },
   footer: {
-    tag: "Baris perintah sumber terbuka untuk kiriman Anda, dibuat oleh Efolusi.",
+    tag: "Baris perintah sumber terbuka untuk kiriman, dibuat oleh Efolusi.",
     product: {
       title: "Kongkow",
       links: [
@@ -366,7 +376,7 @@ const id: Copy = {
       ],
     },
     legal: {
-      title: "Hukum",
+      title: "Legal",
       links: [
         { label: "Ketentuan layanan (Inggris)", href: "/terms" },
         { label: "Kebijakan privasi (Inggris)", href: "/privacy" },

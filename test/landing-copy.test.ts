@@ -52,7 +52,7 @@ describe("the landing page copy", () => {
   it("does not describe the retired feed, messages, groups or sign-in anywhere else", () => {
     const retired = {
       en: /sign[ -]?in|log[ -]?in|direct message|newest-first|\bstories\b|\bgroups?\b|\bfeed\b|wallet|tipping|creator coin|\brelay\b|my\.efolusi/i,
-      id: /\bmasuk\b|\bumpan\b|\bgrup\b|pesan langsung|dompet|\brelay\b|my\.efolusi/i,
+      id: /\bmasuk\b|\bumpan\b|\bfeed\b|\bgrup\b|pesan langsung|dompet|\brelay\b|my\.efolusi/i,
     }
     for (const lang of LANGS) {
       const copy = { ...COPY[lang], faq: { ...COPY[lang].faq, items: COPY[lang].faq.items.filter((i) => !RETIRED_ENTRY.test(i.q)) } }
@@ -71,6 +71,16 @@ describe("the landing page copy", () => {
     const inline = [...text.matchAll(/`(kongkow [^`]+)`/g)].map((m) => m[1])
     return [...fromRows, ...inline]
   }
+
+  it("shows a scheduling date that cannot pass, and says it is a sample", () => {
+    // `post schedule --at` takes an absolute time only, and a past time is sent at once.
+    for (const lang of LANGS) {
+      const years = leaves(COPY[lang]).flatMap(([, text]) => [...text.matchAll(/--at '(\d{4})-/g)].map((m) => Number(m[1])))
+      expect(years.length, lang).toBeGreaterThan(0)
+      for (const year of years) expect(year, lang).toBeGreaterThanOrEqual(2090)
+      expect(COPY[lang].what.rows[2].body, lang).toMatch(lang === "en" ? /only a sample/ : /hanyalah contoh/)
+    }
+  })
 
   it("uses only commands and flags of the released command line", () => {
     for (const lang of LANGS) {

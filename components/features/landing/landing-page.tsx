@@ -30,11 +30,11 @@ import "./landing.css"
  */
 
 /*
- * Links on this page are plain anchors, not next/link, on purpose: a client-side
- * navigation does not re-render the root layout, so `<html lang>` would stay
- * "en" after a click from "/" to "/id" (or "id" on the way to the English legal
- * pages). A full page load gets the right language from the server.
- * test/no-app-links.test.ts keeps next/link out of this file.
+ * Links on this page are plain anchors, not next/link, on purpose: "/" and "/id"
+ * have different root layouts (app/(en), app/(id)), each with its own `<html
+ * lang>`, so a click between them has to be a full page load. Next makes one
+ * for a link across root layouts anyway; a plain anchor does it without
+ * relying on that. test/no-app-links.test.ts keeps next/link out of this file.
  */
 
 /** Renders `code` spans: a backtick in the copy opens and closes inline code. */

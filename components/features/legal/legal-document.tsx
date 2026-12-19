@@ -21,7 +21,7 @@ export function LegalDocument({
   title: string
   intro?: React.ReactNode
   showEffectiveDate?: boolean
-  /** The page was written for the retired hosted service: show the note about it. */
+  /** The page was written for the retired hosted service: show the note about it, before the intro. */
   retiredService?: boolean
   children: React.ReactNode
 }) {
@@ -40,8 +40,8 @@ export function LegalDocument({
               </p>
             ) : null}
           </div>
-          {intro ? <div className="text-base leading-relaxed text-foreground/90">{intro}</div> : null}
           {retiredService ? <RetiredServiceNotice /> : null}
+          {intro ? <div className="text-base leading-relaxed text-foreground/90">{intro}</div> : null}
         </header>
 
         <main id="main" tabIndex={-1} className="mt-8 outline-none space-y-8 text-[0.95rem] leading-relaxed text-foreground/90">{children}</main>
