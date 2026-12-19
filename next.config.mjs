@@ -14,6 +14,9 @@ const nextConfig = {
   // Next ships it as stable.
   experimental: {
     globalNotFound: true,
+    // Meridian 2.12 guide (guidelines/frameworks.md): Next does not shake the
+    // package's barrel in a client graph without this.
+    optimizePackageImports: ["@efolusi/meridian"],
   },
   // Security headers (ZAP 10021, 10035, 10038, 10063, 90004). See docs/README.md.
   // On Vercel, vercel.json adds same headers for /robots.txt and /_next/static/*. With nginx, set headers only in nginx to avoid duplicates (10020, 10035).

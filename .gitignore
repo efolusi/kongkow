@@ -10,3 +10,6 @@ logs
 .open-next/
 .wrangler/
 .dev.vars
+
+# Local scratch: screenshots, sheets, server
+.scratch/
