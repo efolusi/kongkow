@@ -48,6 +48,11 @@ const PAIRS: { doc: Doc; section: string; en: string; id: string }[] = [
   { doc: "privacy", section: "site", en: "Cloudflare can set cookies of its own", id: "Cloudflare dapat memasang cookie miliknya sendiri" },
   { doc: "privacy", section: "site", en: "Legal basis: legitimate interests", id: "Dasar pemrosesan: kepentingan yang sah" },
   { doc: "privacy", section: "site", en: "we keep no other copy", id: "kami tidak menyimpan salinan lain" },
+  { doc: "privacy", section: "networks", en: "Images go to Mastodon and Bluesky", id: "Gambar dikirim ke Mastodon dan Bluesky" },
+  { doc: "privacy", section: "kongkow", en: "stored encrypted", id: "disimpan terenkripsi" },
+  { doc: "privacy", section: "kongkow", en: "contacts a network only to", id: "menghubungi sebuah jejaring hanya untuk" },
+  { doc: "privacy", section: "site", en: "never leaves your browser", id: "tidak pernah keluar dari peramban Anda" },
+  { doc: "privacy", section: "deletion", en: "to have it deleted", id: "meminta data itu dihapus" },
 ]
 
 describe.each(DOCS)("the Kongkow part of %s", (doc) => {

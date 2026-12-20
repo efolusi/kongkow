@@ -28,7 +28,7 @@ export const termsPart: LegalPart = {
       head: "Kongkow",
       blocks: [
         "Kongkow adalah baris perintah untuk menulis draf, menjadwalkan, dan menerbitkan kiriman Anda ke jejaring sosial yang Anda hubungkan. Kongkow berjalan di komputer atau server Anda sendiri, sehingga bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya. Kami tidak menjalankan layanan Kongkow untuk Anda, dan untuk memakai Kongkow, Anda tidak memerlukan akun di kami.",
-        "Draf, jadwal, dan token Anda tetap berada di map `~/.kongkow` di perangkat Anda, atau di map yang disebut `KONGKOW_HOME`. Kongkow mengirim kiriman hanya ke tujuan yang Anda sebut, pada waktu yang Anda tentukan. Untuk menghapus apa yang disimpan Kongkow, hapus map itu. Kiriman yang ditulis Kongkow ke tujuan berupa map tetap berada di map pilihan Anda sampai Anda menghapusnya.",
+        "Draf, jadwal, dan token Anda tetap berada di map `~/.kongkow` di perangkat Anda, atau di map yang ditetapkan `KONGKOW_HOME`. Kongkow mengirim kiriman hanya ke tujuan yang Anda sebut, pada waktu yang Anda tentukan. Untuk menghapus apa yang disimpan Kongkow, hapus map itu. Kiriman yang ditulis Kongkow ke tujuan berupa map tetap berada di map pilihan Anda sampai Anda menghapusnya.",
         "Kode sumbernya diterbitkan di bawah GNU Affero General Public License versi 3 (AGPL-3.0). Lisensi komersial tersedia untuk pemakaian yang tidak cocok dengan AGPL. Lihat [Lisensi open source](#licences).",
       ],
     },
@@ -78,7 +78,7 @@ export const privacyPart: LegalPart = {
       id: "kongkow",
       head: "Kongkow",
       blocks: [
-        "Kongkow berjalan di perangkat Anda, sehingga bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Kami tidak menerima data apa pun yang ditanganinya: baik draf, jadwal, token, maupun catatan kiriman yang Anda terbitkan. Semuanya tetap berada di `~/.kongkow` di perangkat Anda, atau di map yang disebut `KONGKOW_HOME`.",
+        "Kongkow berjalan di perangkat Anda, sehingga bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Kami tidak menerima data apa pun yang ditanganinya: baik draf, jadwal, token, maupun catatan kiriman yang Anda terbitkan. Semuanya tetap berada di `~/.kongkow` di perangkat Anda, atau di map yang ditetapkan `KONGKOW_HOME`.",
         "Kongkow tidak mengirim data pemakaian. Kongkow menghubungi sebuah jejaring hanya untuk menerbitkan apa yang Anda minta atau untuk menguji token yang Anda berikan.",
         "Token disimpan terenkripsi dalam brankas di dalam map itu. Kunci brankas itu tetap berada di perangkat Anda.",
       ],
