@@ -29,8 +29,8 @@ export const termsPart: LegalPart = {
       id: "kongkow",
       head: "Kongkow",
       blocks: [
-        "Kongkow is a command line that drafts, schedules and publishes your posts to the social networks you connect. It runs on your own computer or server, so [Software that runs on your device](#device) applies to it. We run no Kongkow service for you, and Kongkow has no account with us.",
-        "Your drafts, your schedule and your tokens stay in the folder `~/.kongkow` on your device. Kongkow sends a post only to the destinations you name, at the time you set. To remove what Kongkow stored, delete that folder.",
+        "Kongkow is a command line that drafts, schedules and publishes your posts to the social networks you connect. It runs on your own computer or server, so [Software that runs on your device](#device) applies to it. We run no Kongkow service for you, and you need no account with us to use Kongkow.",
+        "Your drafts, your schedule and your tokens stay in the folder `~/.kongkow` on your device, or in the folder that `KONGKOW_HOME` names. Kongkow sends a post only to the destinations you name, at the time you set. To remove what Kongkow stored, delete that folder. A post that Kongkow wrote to a folder destination stays in the folder you chose until you delete it.",
         "The source code is published under the GNU Affero General Public License, version 3 (AGPL-3.0). A commercial licence is available for uses the AGPL does not fit. See [Open-source licences](#licences).",
       ],
     },
@@ -54,7 +54,7 @@ export const termsPart: LegalPart = {
       id: "reports",
       head: "Security reports",
       blocks: [
-        `Report a security problem in Kongkow or in this website privately, to ${CONTACT_EMAIL}. Do not open a public issue for it. We run no paid bug bounty.`,
+        "Security reports about Kongkow and about this website go to the address in [Contact](#contact). We run no paid bug bounty.",
       ],
     },
   ],
@@ -80,32 +80,33 @@ export const privacyPart: LegalPart = {
       id: "kongkow",
       head: "Kongkow",
       blocks: [
-        "Kongkow runs on your device, so [Software on your device](#device) applies to it. We receive none of the data it handles: not your drafts, not your schedule, not your tokens, not the record of what you published.",
+        "Kongkow runs on your device, so [Software on your device](#device) applies to it. We receive none of the data it handles: not your drafts, not your schedule, not your tokens, not the record of what you published. All of it stays in `~/.kongkow` on your device, or in the folder that `KONGKOW_HOME` names.",
         "Kongkow sends no usage data. It contacts a network only to publish what you asked for or to test a token you gave it.",
-        "Tokens are stored encrypted in a vault inside `~/.kongkow`. The key of that vault stays on your device.",
+        "Tokens are stored encrypted in a vault inside that folder. The key of that vault stays on your device.",
       ],
     },
     {
       id: "networks",
       head: "The networks you post to",
       blocks: [
-        "When Kongkow publishes a post, your device sends the text, the images and your token straight to the network you chose: Telegram, Mastodon or Bluesky. That network processes this data under its own privacy notice. We take no part in it.",
+        "When Kongkow publishes a post, your device sends the text and your token straight to the network you chose: Telegram, Mastodon or Bluesky. Images go to Mastodon and Bluesky. That network processes this data under its own privacy notice. We take no part in it.",
       ],
     },
     {
       id: "deletion",
       head: "Deleting your data",
       blocks: [
-        "We hold no Kongkow data about you, so there is nothing for us to delete. To delete what Kongkow stored, delete the folder `~/.kongkow` on your device. To delete a published post, delete it at the network that holds it.",
-        `If you wrote to us, you can ask us to delete that message: ${CONTACT_EMAIL}.`,
+        "The Kongkow command line gives us no data about you, so there is nothing of it for us to delete. To delete what Kongkow stored, delete its folder on your device. To delete a published post, delete it at the network that holds it.",
+        `Kongkow was earlier a hosted service, which is retired. If you had an account there, write to ${CONTACT_EMAIL} to ask what is still held about you and to have it deleted.`,
+        `If you wrote to us, we keep your message for as long as we need it to answer you and to keep a record of the exchange. Legal basis: legitimate interests. You can ask us to delete it: ${CONTACT_EMAIL}.`,
       ],
     },
     {
       id: "site",
       head: "This website",
       blocks: [
-        "This website sets no cookie and runs no analytics script. It keeps one value in your browser, your choice of a light or dark theme, which never leaves your browser.",
-        "Cloudflare serves the website for us. As with any website, it processes the address your device connects from and the request it makes, to deliver the page and to keep the website secure. Legal basis: legitimate interests.",
+        "This website sets no cookie of its own, and we run no analytics on it. It keeps one value in your browser, your choice of a light or dark theme, which never leaves your browser.",
+        "Cloudflare serves the website for us. As with any website, it processes the IP address of your device and the request it makes, to deliver the page and to keep the website secure. To protect the website, Cloudflare can set cookies of its own. Legal basis: legitimate interests. Request logs stay in our Cloudflare account for the period Cloudflare sets for them, and we keep no other copy. See [How long we keep data](#retention).",
       ],
     },
   ],

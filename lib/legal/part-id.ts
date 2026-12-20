@@ -27,8 +27,8 @@ export const termsPart: LegalPart = {
       id: "kongkow",
       head: "Kongkow",
       blocks: [
-        "Kongkow adalah baris perintah untuk menulis draf, menjadwalkan, dan menerbitkan kiriman Anda ke jejaring sosial yang Anda hubungkan. Kongkow berjalan di komputer atau server Anda sendiri, sehingga bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya. Kami tidak menjalankan layanan Kongkow untuk Anda, dan Kongkow tidak memakai akun di tempat kami.",
-        "Draf, jadwal, dan token Anda tetap berada di folder `~/.kongkow` di perangkat Anda. Kongkow mengirim kiriman hanya ke tujuan yang Anda sebut, pada waktu yang Anda tentukan. Untuk menghapus apa yang disimpan Kongkow, hapus folder itu.",
+        "Kongkow adalah baris perintah untuk menulis draf, menjadwalkan, dan menerbitkan kiriman Anda ke jejaring sosial yang Anda hubungkan. Kongkow berjalan di komputer atau server Anda sendiri, sehingga bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya. Kami tidak menjalankan layanan Kongkow untuk Anda, dan untuk memakai Kongkow, Anda tidak memerlukan akun di kami.",
+        "Draf, jadwal, dan token Anda tetap berada di map `~/.kongkow` di perangkat Anda, atau di map yang disebut `KONGKOW_HOME`. Kongkow mengirim kiriman hanya ke tujuan yang Anda sebut, pada waktu yang Anda tentukan. Untuk menghapus apa yang disimpan Kongkow, hapus map itu. Kiriman yang ditulis Kongkow ke tujuan berupa map tetap berada di map pilihan Anda sampai Anda menghapusnya.",
         "Kode sumbernya diterbitkan di bawah GNU Affero General Public License versi 3 (AGPL-3.0). Lisensi komersial tersedia untuk pemakaian yang tidak cocok dengan AGPL. Lihat [Lisensi open source](#licences).",
       ],
     },
@@ -52,7 +52,7 @@ export const termsPart: LegalPart = {
       id: "reports",
       head: "Laporan keamanan",
       blocks: [
-        `Laporkan masalah keamanan di Kongkow atau di situs web ini secara tertutup, ke ${CONTACT_EMAIL}. Jangan membuka isu publik untuk itu. Kami tidak menjalankan program hadiah temuan celah.`,
+        "Laporan keamanan tentang Kongkow dan tentang situs web ini dikirim ke alamat di bagian [Kontak](#contact). Kami tidak menjalankan program hadiah temuan celah.",
       ],
     },
   ],
@@ -78,32 +78,33 @@ export const privacyPart: LegalPart = {
       id: "kongkow",
       head: "Kongkow",
       blocks: [
-        "Kongkow berjalan di perangkat Anda, sehingga bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Kami tidak menerima data apa pun yang ditanganinya: draf, jadwal, token, maupun catatan kiriman yang Anda terbitkan.",
+        "Kongkow berjalan di perangkat Anda, sehingga bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Kami tidak menerima data apa pun yang ditanganinya: baik draf, jadwal, token, maupun catatan kiriman yang Anda terbitkan. Semuanya tetap berada di `~/.kongkow` di perangkat Anda, atau di map yang disebut `KONGKOW_HOME`.",
         "Kongkow tidak mengirim data pemakaian. Kongkow menghubungi sebuah jejaring hanya untuk menerbitkan apa yang Anda minta atau untuk menguji token yang Anda berikan.",
-        "Token disimpan terenkripsi dalam brankas di dalam `~/.kongkow`. Kunci brankas itu tetap berada di perangkat Anda.",
+        "Token disimpan terenkripsi dalam brankas di dalam map itu. Kunci brankas itu tetap berada di perangkat Anda.",
       ],
     },
     {
       id: "networks",
       head: "Jejaring tujuan kiriman Anda",
       blocks: [
-        "Saat Kongkow menerbitkan kiriman, perangkat Anda mengirim teks, gambar, dan token Anda langsung ke jejaring yang Anda pilih: Telegram, Mastodon, atau Bluesky. Jejaring itu memproses data tersebut menurut pemberitahuan privasinya sendiri. Kami tidak terlibat di dalamnya.",
+        "Saat Kongkow menerbitkan kiriman, perangkat Anda mengirim teks dan token Anda langsung ke jejaring yang Anda pilih: Telegram, Mastodon, atau Bluesky. Gambar dikirim ke Mastodon dan Bluesky. Jejaring itu memproses data tersebut menurut pemberitahuan privasinya sendiri. Kami tidak terlibat di dalamnya.",
       ],
     },
     {
       id: "deletion",
       head: "Menghapus data Anda",
       blocks: [
-        "Kami tidak menyimpan data Kongkow tentang Anda, sehingga tidak ada yang perlu kami hapus. Untuk menghapus apa yang disimpan Kongkow, hapus folder `~/.kongkow` di perangkat Anda. Untuk menghapus kiriman yang sudah terbit, hapus di jejaring yang menyimpannya.",
-        `Jika Anda pernah menulis kepada kami, Anda dapat meminta kami menghapus pesan itu: ${CONTACT_EMAIL}.`,
+        "Baris perintah Kongkow tidak memberi kami data tentang Anda, sehingga tidak ada yang perlu kami hapus darinya. Untuk menghapus apa yang disimpan Kongkow, hapus map Kongkow di perangkat Anda. Untuk menghapus kiriman yang sudah terbit, hapus di jejaring yang menyimpannya.",
+        `Kongkow dahulu adalah layanan yang kami jalankan, dan layanan itu sudah dihentikan. Bila Anda pernah punya akun di sana, tulis ke ${CONTACT_EMAIL} untuk menanyakan data apa yang masih disimpan tentang Anda dan meminta data itu dihapus.`,
+        `Bila Anda pernah menulis kepada kami, kami menyimpan pesan Anda selama diperlukan untuk menjawab Anda dan untuk mencatat surat-menyurat itu. Dasar pemrosesan: kepentingan yang sah. Anda dapat meminta kami menghapusnya: ${CONTACT_EMAIL}.`,
       ],
     },
     {
       id: "site",
       head: "Situs web ini",
       blocks: [
-        "Situs web ini tidak memasang cookie dan tidak menjalankan skrip analitik. Situs ini menyimpan satu nilai di peramban Anda, yaitu pilihan tema terang atau gelap, yang tidak pernah keluar dari peramban Anda.",
-        "Cloudflare menyajikan situs web ini untuk kami. Seperti situs web lain, Cloudflare memproses alamat asal perangkat Anda dan permintaan yang dibuatnya, untuk mengirim halaman dan menjaga keamanan situs. Dasar pemrosesan: kepentingan yang sah.",
+        "Situs web ini tidak memasang cookie sendiri, dan kami tidak menjalankan analitik di situs ini. Situs ini menyimpan satu nilai di peramban Anda, yaitu pilihan tema terang atau gelap, yang tidak pernah keluar dari peramban Anda.",
+        "Cloudflare menyajikan situs web ini untuk kami. Seperti pada situs web mana pun, Cloudflare memproses alamat IP perangkat Anda dan permintaan yang dibuatnya, untuk mengirim halaman dan menjaga keamanan situs. Untuk melindungi situs, Cloudflare dapat memasang cookie miliknya sendiri. Dasar pemrosesan: kepentingan yang sah. Log permintaan tersimpan di akun Cloudflare kami selama jangka waktu yang ditetapkan Cloudflare untuk log itu, dan kami tidak menyimpan salinan lain. Lihat [Berapa lama kami menyimpan data](#retention).",
       ],
     },
   ],
