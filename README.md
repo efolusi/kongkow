@@ -9,6 +9,15 @@ README, CHANGELOG or `--help`. Each language has its own root layout, `app/(en)`
 right on both and every page is prerendered at build time (no page reads the request).
 Terms, privacy and data deletion were written for the retired hosted service and say so in a note at the top.
 
+Three rules keep the pages honest and fast, each held by a test:
+
+- Wording: no page calls a part of itself a sample, example or placeholder, or hedges with early, beta or planned;
+  something not built yet is "Coming soon" / "Segera hadir". `test/site-words.test.ts` reads the source files, the
+  rendered landing page and, after `pnpm build`, every built page (CI runs it again after the build).
+- Fonts: Meridian's files, no `next/font`. The body font is preloaded (`lib/fonts.ts`); the display font has a
+  size-matched stand-in in `app/globals.css`, so the heading keeps its lines when the font arrives.
+- Links: plain `<a>`, never `next/link`, which would make every page prefetch the pages it links to.
+
 The site's own origin is `https://kongkow.efolusi.com` (`NEXT_PUBLIC_SITE_URL`). `lib/addresses.ts` holds every address the site shows; no other file spells a host out.
 
 The app (publishing, schedule, settings) will live on its own host under `efolusi.com`, which is not decided yet

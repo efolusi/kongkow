@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { CHECKED_RELEASE, COPY, LANGS, type Lang } from "../lib/landing/copy"
+import { CHECKED_RELEASE, COPY, HOME_PATH, LANGS, type Lang } from "../lib/landing/copy"
 
 /**
  * Every command the page shows, held to the released command line.
@@ -139,5 +139,27 @@ describe.each(LANGS)("the output the page shows (%s)", (lang) => {
 
   it("is the same in both languages", () => {
     expect(COPY[lang].what.rows.map((row) => row.runs)).toEqual(COPY.en.what.rows.map((row) => row.runs))
+  })
+})
+
+describe.each(LANGS)("the flow figure (%s)", (lang) => {
+  const flow = COPY[lang].flow
+
+  it("draws a flag of `post publish` in the release", () => {
+    const publish = commands.get("post publish") as Command
+    expect(knows(publish, flow.checkFlag), flow.checkFlag).toBe(true)
+  })
+
+  it("draws the vault folder the page names elsewhere, the release's default home", () => {
+    // internal/store/store.go at v1.0.0: the home is ~/.kongkow unless KONGKOW_HOME is set.
+    expect(flow.vaultPath).toBe(HOME_PATH)
+    expect(HOME_PATH).toBe("~/.kongkow")
+    expect(COPY[lang].destinations.note).toContain(`\`${HOME_PATH}\``)
+    expect(flow.label).toContain(HOME_PATH)
+  })
+
+  it("takes every flag and path from the copy, so none is drawn unchecked", () => {
+    const source = readFileSync("components/features/landing/publish-flow.tsx", "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")
+    expect(source).not.toMatch(/>\s*--[a-z]|>\s*~\//)
   })
 })

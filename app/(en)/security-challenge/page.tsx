@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { CONTACT_EMAIL, SITE_HOST } from "@/lib/addresses"
 import { BrandMark } from "@/components/shared/brand-mark"
+import { PATHS } from "@/lib/landing/copy"
 
 export const metadata: Metadata = {
   title: "Security Challenge: Bug Bounty",
@@ -23,9 +23,9 @@ export default function SecurityChallengePage() {
       <main id="main" tabIndex={-1} className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8 outline-none">
         <div className="w-full max-w-lg min-w-0 space-y-6 sm:space-y-8">
           <div className="flex justify-center">
-            <Link href="/" className="focus:outline-none focus:ring-2 focus:ring-ring rounded-lg">
+            <a href={PATHS.en} className="focus:outline-none focus:ring-2 focus:ring-ring rounded-lg">
               <BrandMark size={40} />
-            </Link>
+            </a>
           </div>
 
           <div className="text-center space-y-3">
@@ -76,26 +76,26 @@ export default function SecurityChallengePage() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center flex-wrap">
-            <Link
+            <a
               href="/security-challenge/rules"
               className="ef-btn ef-btn--primary ef-btn--md"
             >
               Full rules & scope
-            </Link>
-            <Link
-              href="/"
+            </a>
+            <a
+              href={PATHS.en}
               className="ef-btn ef-btn--secondary ef-btn--md"
             >
               Back to Kongkow
-            </Link>
+            </a>
           </div>
 
           <p className="text-center text-xs text-muted-foreground leading-relaxed break-words px-2">
             Email {CONTACT_EMAIL}. Subject:{" "}
             <span className="font-mono text-foreground">[Bug Bounty]</span> + description. Include steps to reproduce and the impact. See{" "}
-            <Link href="/security-challenge/rules" className="font-medium text-foreground hover:underline">
+            <a href="/security-challenge/rules" className="font-medium text-foreground hover:underline">
               full rules
-            </Link>{" "}
+            </a>{" "}
             for details.
           </p>
         </div>

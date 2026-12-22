@@ -30,4 +30,8 @@ jobs:
       - run: pnpm test
       - run: pnpm lint
       - run: pnpm run build
+      # The words test again, now on the pages the build wrote (test/site-words.test.ts).
+      - run: pnpm exec vitest run test/site-words.test.ts
+        env:
+          KONGKOW_REQUIRE_BUILD: "1"
 

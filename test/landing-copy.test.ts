@@ -57,14 +57,20 @@ describe("the landing page copy", () => {
     }
   })
 
-  it("shows a scheduling date that cannot pass, and says it is a sample", () => {
+  it("shows a scheduling date a reader can still run, and says dates and IDs differ", () => {
     // `post publish --at` takes an absolute time only and refuses a past one
-    // (internal/cli/post.go at v1.0.0), so a sample date must stay in the future.
+    // (internal/cli/post.go at v1.0.0), so the date shown is ahead of the build
+    // and close enough to read as a real one.
+    const now = new Date()
     for (const lang of LANGS) {
-      const years = leaves(COPY[lang]).flatMap(([, text]) => [...text.matchAll(/--at '(\d{4})-/g)].map((m) => Number(m[1])))
-      expect(years.length, lang).toBeGreaterThan(0)
-      for (const year of years) expect(year, lang).toBeGreaterThanOrEqual(2090)
-      expect(COPY[lang].what.rows[2].body, lang).toMatch(lang === "en" ? /only a sample/ : /hanyalah contoh/)
+      const dates = leaves(COPY[lang]).flatMap(([, text]) => [...text.matchAll(/--at '(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})'/g)])
+      expect(dates.length, lang).toBeGreaterThan(0)
+      for (const [, y, mo, d, h, mi] of dates) {
+        const at = new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi))
+        expect(at.getTime(), lang).toBeGreaterThan(now.getTime())
+        expect(at.getFullYear(), lang).toBeLessThanOrEqual(now.getFullYear() + 1)
+      }
+      expect(COPY[lang].what.lede, lang).toMatch(lang === "en" ? /Dates and IDs differ on your machine\./ : /Tanggal dan ID di mesin Anda akan berbeda\./)
     }
   })
 
@@ -120,6 +126,30 @@ describe.each(LANGS)("the rendered landing page (%s)", (lang) => {
     expect(html).toContain(`href="${PATHS[other.lang]}"`)
     expect(html).toMatch(new RegExp(`hreflang="${other.lang}"`, "i"))
     expect(html).toContain(COPY[lang].header.themeToDark)
+  })
+
+  it("gives every command block a copy button, and a status line for what it did", () => {
+    const buttons = html.match(/class="kl-iconbtn kl-copy"/g) ?? []
+    expect(buttons).toHaveLength(COPY[lang].what.rows.length + 1)
+    expect(html.match(/role="status" class="kl-copy__status"/g)).toHaveLength(buttons.length)
+    expect(html).toContain(`aria-label="${COPY[lang].code.copyOne}: ${COPY[lang].hero.installLabel}"`)
+  })
+
+  it("sets the install line one word per span, so it breaks only at a space", () => {
+    const code = /<pre class="kl-code kl-code--install"[^>]*><code>([\s\S]*?)<\/code>/.exec(html)?.[1] ?? ""
+    expect(code.replace(/<[^>]*>/g, "").replace(/&#x27;/g, "'")).toBe(INSTALL_LINE)
+    expect(code.match(/class="kl-nowrap"/g)).toHaveLength(INSTALL_LINE.split(" ").length)
+  })
+
+  it("has a section menu for narrow screens, closed, that names its four sections", () => {
+    expect(html).toMatch(new RegExp(`aria-expanded="false" aria-controls="kl-menu-panel" aria-label="${COPY[lang].header.menuOpen}"`))
+    const panel = /<nav id="kl-menu-panel"[^>]*hidden=""[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? ""
+    expect(panel.match(/<a href="#(install|what|destinations|faq)"/g)).toHaveLength(4)
+  })
+
+  it("names the other language in full, after its short code", () => {
+    const other = COPY[lang].header.otherLanguage
+    expect(html).toContain(`<span class="kl-lang__short">${other.short}</span><span class="kl-lang__long">${other.label}</span>`)
   })
 
   it("renders inline code for backticks and leaves no backtick behind", () => {

@@ -1,7 +1,6 @@
 import type React from "react"
-import Link from "next/link"
 import { BrandMark } from "@/components/shared/brand-mark"
-import { REPO_URL } from "@/lib/landing/copy"
+import { PATHS, REPO_URL } from "@/lib/landing/copy"
 import { LEGAL_CONTACT_EMAIL, LEGAL_EFFECTIVE_DATE, LEGAL_ENTITY } from "@/lib/legal/constants"
 
 const LEGAL_LINKS = [
@@ -29,9 +28,9 @@ export function LegalDocument({
     <div className="min-h-screen bg-background min-w-0">
       <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
         <header className="space-y-4">
-          <Link href="/" className="inline-flex rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" aria-label="Kongkow home">
+          <a href={PATHS.en} className="inline-flex rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" aria-label="Kongkow home">
             <BrandMark size={36} />
-          </Link>
+          </a>
           <div className="space-y-2">
             <h1 className="text-2xl font-bold leading-tight text-foreground sm:text-3xl">{title}</h1>
             {showEffectiveDate ? (
@@ -51,13 +50,13 @@ export function LegalDocument({
             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
               {LEGAL_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="font-medium text-foreground hover:underline">
+                  <a href={link.href} className="font-medium text-foreground hover:underline">
                     {link.label}
-                  </Link>
+                  </a>
                 </li>
               ))}
               <li>
-                <Link href="/" className="text-muted-foreground hover:underline">Back to Kongkow</Link>
+                <a href={PATHS.en} className="text-muted-foreground hover:underline">Back to Kongkow</a>
               </li>
             </ul>
           </nav>

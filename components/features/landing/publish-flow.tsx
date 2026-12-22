@@ -19,6 +19,10 @@ import type { Copy, DestinationKind } from "@/lib/landing/copy"
  * words stay readable. CSS shows one of them. Both are hidden from screen
  * readers; the wrapper carries the name, in the page's language.
  *
+ * Every word in it comes from the copy (lib/landing/copy.ts, `flow`), so the
+ * flag and the folder it names are checked with the rest of the page
+ * (test/cli-commands.test.ts).
+ *
  * Motion: the sent lines draw once, then the proof comes back. Only under
  * `prefers-reduced-motion: no-preference` (landing.css); otherwise it is still.
  */
@@ -81,7 +85,7 @@ function Wide({ t, dests }: { t: Labels; dests: readonly Dest[] }) {
 
       <Box x={36} y={96} w={152} h={96}>
         <FileText x={52} y={110} width={18} height={18} className="kl-flow__icon" aria-hidden />
-        <text className="kl-flow__t kl-flow__t--mono" x={78} y={124}>{t.post}</text>
+        <text className="kl-flow__t kl-flow__t--label" x={78} y={124}>{t.post}</text>
         <text className="kl-flow__t kl-flow__t--title" x={52} y={154}>Hi</text>
         <text className="kl-flow__t kl-flow__t--note" x={52} y={176}>Hello from kongkow</text>
       </Box>
@@ -90,14 +94,14 @@ function Wide({ t, dests }: { t: Labels; dests: readonly Dest[] }) {
       <Box x={236} y={96} w={184} h={96} strong>
         <ShieldCheck x={252} y={110} width={20} height={20} className="kl-flow__icon kl-flow__icon--brand" aria-hidden />
         <text className="kl-flow__t kl-flow__t--title" x={280} y={126}>{t.check}</text>
-        <text className="kl-flow__t kl-flow__t--mono" x={252} y={156}>--dry-run</text>
+        <text className="kl-flow__t kl-flow__t--mono" x={252} y={156}>{t.checkFlag}</text>
         <text className="kl-flow__t kl-flow__t--note" x={252} y={178}>{t.checkNote}</text>
       </Box>
 
       <Box x={236} y={236} w={184} h={92}>
         <LockKeyhole x={252} y={250} width={20} height={20} className="kl-flow__icon" aria-hidden />
         <text className="kl-flow__t kl-flow__t--title" x={280} y={266}>{t.vault}</text>
-        <text className="kl-flow__t kl-flow__t--mono" x={252} y={294}>~/.kongkow</text>
+        <text className="kl-flow__t kl-flow__t--mono" x={252} y={294}>{t.vaultPath}</text>
         <text className="kl-flow__t kl-flow__t--note" x={252} y={314}>{t.vaultNote}</text>
       </Box>
       <path className="kl-flow__key" d="M328 236V200" />
@@ -170,7 +174,7 @@ function Tall({ t, dests }: { t: Labels; dests: readonly Dest[] }) {
 
       <Box x={44} y={76} w={296} h={76}>
         <FileText x={60} y={90} width={18} height={18} className="kl-flow__icon" aria-hidden />
-        <text className="kl-flow__t kl-flow__t--mono" x={86} y={104}>{t.post}</text>
+        <text className="kl-flow__t kl-flow__t--label" x={86} y={104}>{t.post}</text>
         <text className="kl-flow__t kl-flow__t--title" x={60} y={130}>Hi</text>
         <text className="kl-flow__t kl-flow__t--note" x={88} y={130}>Hello from kongkow</text>
       </Box>
@@ -179,14 +183,14 @@ function Tall({ t, dests }: { t: Labels; dests: readonly Dest[] }) {
       <Box x={44} y={180} w={296} h={76} strong>
         <ShieldCheck x={60} y={192} width={20} height={20} className="kl-flow__icon kl-flow__icon--brand" aria-hidden />
         <text className="kl-flow__t kl-flow__t--title" x={88} y={208}>{t.check}</text>
-        <text className="kl-flow__t kl-flow__t--mono" x={324} y={208} textAnchor="end">--dry-run</text>
+        <text className="kl-flow__t kl-flow__t--mono" x={324} y={208} textAnchor="end">{t.checkFlag}</text>
         <text className="kl-flow__t kl-flow__t--note" x={60} y={238}>{t.checkNote}</text>
       </Box>
 
       <Box x={44} y={280} w={296} h={64}>
         <LockKeyhole x={60} y={292} width={20} height={20} className="kl-flow__icon" aria-hidden />
         <text className="kl-flow__t kl-flow__t--title" x={88} y={308}>{t.vault}</text>
-        <text className="kl-flow__t kl-flow__t--mono" x={324} y={308} textAnchor="end">~/.kongkow</text>
+        <text className="kl-flow__t kl-flow__t--mono" x={324} y={308} textAnchor="end">{t.vaultPath}</text>
         <text className="kl-flow__t kl-flow__t--note" x={60} y={332}>{t.vaultNote}</text>
       </Box>
       <path className="kl-flow__key" d="M300 280V264" />

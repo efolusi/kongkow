@@ -5,6 +5,43 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* A stand-in for Bricolage Grotesque while its file loads: a local face scaled to
+   the same width, so a heading keeps its line count when the real font swaps in
+   and nothing under it moves (layout shift). Measured in headless Chromium on the
+   hero headings, weight 700, letter-spacing -0.02em: at 38 px, the hero's size on
+   a phone, Bricolage is 98 to 99% as wide as Arial Bold (its optical-size axis
+   makes it narrower at larger sizes). 99.3% keeps the hero heading on the same
+   number of lines at every width from 320 to 1440 px, in both languages. Ascent
+   and descent are Bricolage's own (930 and 270 per 1000) divided by that scale.
+   Helvetica Neue and Liberation Sans have about Arial's widths.
+   test/landing-css.test.ts keeps this face ahead of Figtree in every display
+   stack: Figtree is preloaded and would otherwise stand in.
+   Meridian sets --font-display on :root and its unlayered h1 to h4 rule reads it,
+   so the token is set again here, after Meridian, for the stand-in to apply. */
+@font-face {
+  font-family: "Bricolage Grotesque Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica Neue"), local("Liberation Sans");
+  font-weight: 200 549;
+  size-adjust: 99.3%;
+  ascent-override: 93.66%;
+  descent-override: 27.19%;
+  line-gap-override: 0%;
+}
+/* Headings are 680 to 700: a bold local face, not a regular one made bold by the
+   browser, which is narrower and would break the lines in other places. */
+@font-face {
+  font-family: "Bricolage Grotesque Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"), local("Liberation Sans Bold");
+  font-weight: 550 800;
+  size-adjust: 99.3%;
+  ascent-override: 93.66%;
+  descent-override: 27.19%;
+  line-gap-override: 0%;
+}
+:root {
+  --font-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", "Figtree", ui-sans-serif, system-ui, sans-serif;
+}
+
 /* shadcn/ui palette mapped onto Meridian's semantic tokens so the two systems
    share ONE source of truth (the Meridian coffee ramp). Meridian remaps its own
    semantic tokens under [data-theme="dark"], so every value below flips with the
@@ -55,8 +92,8 @@
   /* Meridian type ramp: Figtree (body) / Bricolage (display) / JetBrains (mono) */
   --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --font-serif: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Bricolage Grotesque", "Bricolage Grotesque Fallback", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", "Figtree", ui-sans-serif, system-ui, sans-serif;
 
   /* Meridian type ramp adopted as Tailwind's font-size scale so every `text-*`
      utility (and thus every heading) resolves to a Meridian --text-* value

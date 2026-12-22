@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { ExternalLink, LegalDocument, LegalList, LegalSection } from "@/components/features/legal/legal-document"
 import { LEGAL_ADDRESS, LEGAL_CONTACT_EMAIL, LEGAL_ENTITY, PLATFORM_PRIVACY_URL } from "@/lib/legal/constants"
 
@@ -122,7 +121,7 @@ export default function PrivacyPage() {
           included) and delete your Kongkow account. Deleting your account removes your profile, posts, comments, likes,
           follows, messages you sent, stories, uploaded files and connected accounts with their tokens. Details and other
           ways to ask are on the{" "}
-          <Link href="/data-deletion" className={inlineLink}>data deletion</Link> page.
+          <a href="/data-deletion" className={inlineLink}>data deletion</a> page.
         </p>
       </LegalSection>
 

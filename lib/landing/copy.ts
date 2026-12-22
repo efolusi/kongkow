@@ -6,11 +6,12 @@
  * CHECKED_RELEASE). A new release is read again before CHECKED_RELEASE moves,
  * and its `kongkow schema` replaces test/fixtures/kongkow-schema.json:
  * test/cli-commands.test.ts fails on a command or flag the fixture lacks.
- * Sample output follows the text format of that release (`post publish`:
- * internal/cli/post.go, publishResult.Text); IDs in it are placeholders.
- * The earlier hosted app (feed, messages, groups, sign-in) is retired:
- * test/landing-copy.test.ts fails when it comes back. Nothing planned is
- * advertised as existing.
+ * Output lines follow the text format of that release (`post publish`:
+ * internal/cli/post.go, publishResult.Text); the page says that dates and IDs
+ * differ on the reader's machine. The earlier hosted app (feed, messages,
+ * groups, sign-in) is retired: test/landing-copy.test.ts fails when it comes
+ * back. Nothing unbuilt is advertised as existing, and test/site-words.test.ts
+ * keeps the page free of words that hedge it.
  *
  * Both languages share one type, so a missing key fails the type check.
  * Backticks in a string render as inline code (see Inline in the landing page).
@@ -24,6 +25,9 @@ export const LANGS: readonly Lang[] = ["en", "id"]
 
 export const PATHS: Record<Lang, string> = { en: "/", id: "/id" }
 
+/** The folder Kongkow keeps its data and vault in by default (internal/store/store.go, HomeDir). */
+export const HOME_PATH = "~/.kongkow"
+
 /** The release whose schema, README and source the page was checked against. */
 export const CHECKED_RELEASE = "v1.0.0"
 
@@ -31,10 +35,17 @@ export const REPO_URL = "https://github.com/sgnd/kongkow"
 export const RELEASES_URL = `${REPO_URL}/releases`
 export const LATEST_RELEASE_URL = `${RELEASES_URL}/latest`
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`
+/**
+ * The time in the scheduling command: 15 January of the year after the build,
+ * 09:00. `post publish --at` refuses a time in the past (internal/cli/post.go),
+ * so the line stays one a reader can run for at least a year after a deploy.
+ */
+export const SCHEDULE_AT = `${new Date().getFullYear() + 1}-01-15 09:00`
+
 export const INSTALL_LINE =
   "curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/sgnd/kongkow/main/install.sh | sh"
 
-/** One command, and the lines it prints when the example shows them. */
+/** One command, and the lines it prints when the page shows them. */
 export type Run = { command: string; output?: readonly string[] }
 type Row = { title: string; body: string; runs: readonly Run[]; label: string }
 export type DestinationKind = "telegram" | "mastodon" | "bluesky" | "folder"
@@ -46,8 +57,12 @@ type Flow = {
   computer: string
   post: string
   check: string
+  /** The flag of the check, drawn in the figure; test/cli-commands.test.ts holds it to the release. */
+  checkFlag: string
   checkNote: string
   vault: string
+  /** Where the vault lives, drawn in the figure: HOME_PATH. */
+  vaultPath: string
   vaultNote: string
   link: string
   linkTelegram: string
@@ -68,7 +83,10 @@ export type Copy = {
     skipLabel: string
     navLabel: string
     nav: { install: string; what: string; destinations: string; faq: string }
-    otherLanguage: { label: string; lang: Lang }
+    menuOpen: string
+    menuClose: string
+    /** `short` is shown on a phone, with `label` kept for screen readers. */
+    otherLanguage: { label: string; short: string; lang: Lang }
     themeToLight: string
     themeToDark: string
   }
@@ -84,6 +102,8 @@ export type Copy = {
     latest: string
     proof: string
   }
+  /** The copy button on each command block, and what it says after a click. */
+  code: { copyOne: string; copyMany: string; copied: string; failed: string }
   flow: Flow
   what: { title: string; lede: string; rows: readonly Row[] }
   destinations: { title: string; lede: string; items: readonly Destination[]; note: string }
@@ -113,7 +133,9 @@ const en: Copy = {
     skipLabel: "Skip to content",
     navLabel: "Page sections",
     nav: { install: "Install", what: "What it does", destinations: "Destinations", faq: "FAQ" },
-    otherLanguage: { label: "Bahasa Indonesia", lang: "id" },
+    menuOpen: "Open the section menu",
+    menuClose: "Close the section menu",
+    otherLanguage: { label: "Bahasa Indonesia", short: "ID", lang: "id" },
     themeToLight: "Switch to light theme",
     themeToDark: "Switch to dark theme",
   },
@@ -129,15 +151,23 @@ const en: Copy = {
     latest: "Latest release",
     proof: "No account and no telemetry. Your tokens stay on your computer.",
   },
+  code: {
+    copyOne: "Copy the command",
+    copyMany: "Copy the commands",
+    copied: "Copied",
+    failed: "Copy did not work. Select the text and copy it.",
+  },
   flow: {
     label:
-      "How a post goes out. On your computer, one post goes through a dry run that checks every destination, with the tokens from the vault in ~/.kongkow on the same computer. Then it is sent to Telegram, Mastodon and Bluesky, and written to a folder on the computer. Each destination gives back its proof: a live link, a Telegram message number, or the file path.",
+      `How a post goes out. On your computer, one post goes through a dry run that checks every destination, with the tokens from the vault in ${HOME_PATH} on the same computer. Then it is sent to Telegram, Mastodon and Bluesky, and written to a folder on the computer. Each destination gives back its proof: a live link, a Telegram message number, or the file path.`,
     caption: "One post, one check, four destinations. Each one gives back its proof.",
     computer: "Your computer",
     post: "post hello",
     check: "Dry run",
+    checkFlag: "--dry-run",
     checkNote: "every destination checked",
     vault: "Vault",
+    vaultPath: HOME_PATH,
     vaultNote: "tokens, sealed",
     link: "live link",
     linkTelegram: "link or message no.",
@@ -147,7 +177,7 @@ const en: Copy = {
   },
   what: {
     title: "What it does",
-    lede: `Every example below runs on Kongkow ${CHECKED_RELEASE}.`,
+    lede: `Every command below runs on Kongkow ${CHECKED_RELEASE}. Dates and IDs differ on your machine.`,
     rows: [
       {
         title: "Keep your drafts on your own computer",
@@ -157,7 +187,7 @@ const en: Copy = {
       },
       {
         title: "Send one post to several places",
-        body: "Add each destination once, with its own token. Run a dry run first, then publish. Every destination is checked before anything is sent, and `post publish` prints the live link of each post (the IDs in the example are placeholders).",
+        body: "Add each destination once, with its own token. Run a dry run first, then publish. Every destination is checked before anything is sent, and `post publish` prints the live link of each post.",
         label: "Commands and their output: dry run, then publish",
         runs: [
           {
@@ -167,18 +197,18 @@ const en: Copy = {
           {
             command: "kongkow post publish hello --to masto,bsky",
             output: [
-              "hello → masto  done  https://mastodon.social/@you/STATUS_ID",
-              "hello → bsky  done  https://bsky.app/profile/you.bsky.social/post/POST_ID",
+              "hello → masto  done  https://mastodon.social/@you/113702846391027515",
+              "hello → bsky  done  https://bsky.app/profile/you.bsky.social/post/3ldvqk7xz2c2s",
             ],
           },
         ],
       },
       {
         title: "Schedule it, and send it from your own machine",
-        body: "Pick a time (the date in the example is only a sample), or take the next daily slot of a destination with `--next-slot`. A scheduler you run yourself sends the posts that are due. There is no cloud service.",
+        body: "Pick a time with `--at`, or take the next daily slot of a destination with `--next-slot`. A scheduler you run yourself sends the posts that are due. There is no cloud service.",
         label: "Commands: schedule, then run the scheduler",
         runs: [
-          { command: "kongkow post publish hello --to tg --at '2099-01-15 09:00'" },
+          { command: `kongkow post publish hello --to tg --at '${SCHEDULE_AT}'` },
           { command: "kongkow schedule start --every 1m" },
         ],
       },
@@ -210,7 +240,7 @@ const en: Copy = {
       { kind: "bluesky", name: "Bluesky", note: "Posts to your handle. Needs an app password. Images work." },
       { kind: "folder", name: "Folder", note: "Writes each post as a file in a directory you choose. Needs no token." },
     ],
-    note: "Tokens live in an encrypted vault in `~/.kongkow`, sealed with a key on this computer. No Kongkow command prints a stored token.",
+    note: `Tokens live in an encrypted vault in \`${HOME_PATH}\`, sealed with a key on this computer. No Kongkow command prints a stored token.`,
   },
   faq: {
     title: "Short answers",
@@ -300,7 +330,9 @@ const id: Copy = {
     skipLabel: "Lompat ke konten",
     navLabel: "Bagian halaman",
     nav: { install: "Pasang", what: "Fungsi", destinations: "Tujuan", faq: "Tanya jawab" },
-    otherLanguage: { label: "English", lang: "en" },
+    menuOpen: "Buka menu bagian",
+    menuClose: "Tutup menu bagian",
+    otherLanguage: { label: "English", short: "EN", lang: "en" },
     themeToLight: "Ganti ke tema terang",
     themeToDark: "Ganti ke tema gelap",
   },
@@ -316,15 +348,23 @@ const id: Copy = {
     latest: "Rilis terbaru",
     proof: "Tanpa akun dan tanpa telemetri. Token tetap di komputer sendiri.",
   },
+  code: {
+    copyOne: "Salin perintah",
+    copyMany: "Salin semua perintah",
+    copied: "Disalin",
+    failed: "Gagal menyalin. Pilih teksnya, lalu salin.",
+  },
   flow: {
     label:
-      "Cara kiriman terbit. Di komputer Anda, satu kiriman melewati simulasi yang memeriksa semua tujuan, dengan token dari brankas di ~/.kongkow di komputer yang sama. Lalu kiriman dikirim ke Telegram, Mastodon, dan Bluesky, dan ditulis ke sebuah map di komputer itu. Setiap tujuan mengembalikan buktinya: tautan langsung, nomor pesan Telegram, atau jalur berkas.",
+      `Cara kiriman terbit. Di komputer Anda, satu kiriman melewati simulasi yang memeriksa semua tujuan, dengan token dari brankas di ${HOME_PATH} di komputer yang sama. Lalu kiriman dikirim ke Telegram, Mastodon, dan Bluesky, dan ditulis ke sebuah map di komputer itu. Setiap tujuan mengembalikan buktinya: tautan langsung, nomor pesan Telegram, atau jalur berkas.`,
     caption: "Satu kiriman, satu pemeriksaan, empat tujuan. Setiap tujuan mengembalikan buktinya.",
     computer: "Komputer Anda",
     post: "kiriman hello",
     check: "Simulasi",
+    checkFlag: "--dry-run",
     checkNote: "semua tujuan diperiksa",
     vault: "Brankas",
+    vaultPath: HOME_PATH,
     vaultNote: "token, tersegel",
     link: "tautan langsung",
     linkTelegram: "tautan atau no. pesan",
@@ -334,7 +374,7 @@ const id: Copy = {
   },
   what: {
     title: "Fungsi Kongkow",
-    lede: `Setiap contoh di bawah berjalan di Kongkow ${CHECKED_RELEASE}.`,
+    lede: `Setiap perintah di bawah berjalan di Kongkow ${CHECKED_RELEASE}. Tanggal dan ID di mesin Anda akan berbeda.`,
     rows: [
       {
         title: "Simpan draf di komputer sendiri",
@@ -344,7 +384,7 @@ const id: Copy = {
       },
       {
         title: "Kirim ke beberapa tempat sekaligus",
-        body: "Tambahkan setiap tujuan sekali, lengkap dengan tokennya. Jalankan simulasi dulu, lalu terbitkan. Semua tujuan diperiksa sebelum ada yang terkirim, dan `post publish` mencetak tautan langsung setiap kiriman (ID pada contoh hanyalah pengganti).",
+        body: "Tambahkan setiap tujuan sekali, lengkap dengan tokennya. Jalankan simulasi dulu, lalu terbitkan. Semua tujuan diperiksa sebelum ada yang terkirim, dan `post publish` mencetak tautan langsung setiap kiriman.",
         label: "Perintah dan keluarannya: simulasi, lalu terbitkan",
         runs: [
           {
@@ -354,18 +394,18 @@ const id: Copy = {
           {
             command: "kongkow post publish hello --to masto,bsky",
             output: [
-              "hello → masto  done  https://mastodon.social/@you/STATUS_ID",
-              "hello → bsky  done  https://bsky.app/profile/you.bsky.social/post/POST_ID",
+              "hello → masto  done  https://mastodon.social/@you/113702846391027515",
+              "hello → bsky  done  https://bsky.app/profile/you.bsky.social/post/3ldvqk7xz2c2s",
             ],
           },
         ],
       },
       {
         title: "Jadwalkan, dan kirim dari komputer sendiri",
-        body: "Pilih waktu (tanggal pada contoh hanyalah contoh), atau ambil slot harian berikutnya dari sebuah tujuan dengan `--next-slot`. Penjadwal yang berjalan di komputer sendiri mengirim kiriman yang sudah tiba waktunya. Tidak ada layanan cloud.",
+        body: "Pilih waktu dengan `--at`, atau ambil slot harian berikutnya dari sebuah tujuan dengan `--next-slot`. Penjadwal yang berjalan di komputer sendiri mengirim kiriman yang sudah tiba waktunya. Tidak ada layanan cloud.",
         label: "Perintah: menjadwalkan, lalu menjalankan penjadwal",
         runs: [
-          { command: "kongkow post publish hello --to tg --at '2099-01-15 09:00'" },
+          { command: `kongkow post publish hello --to tg --at '${SCHEDULE_AT}'` },
           { command: "kongkow schedule start --every 1m" },
         ],
       },
@@ -397,7 +437,7 @@ const id: Copy = {
       { kind: "bluesky", name: "Bluesky", note: "Mengirim ke akun sendiri lewat handle. Perlu kata sandi aplikasi. Gambar didukung." },
       { kind: "folder", name: "Map", note: "Menulis setiap kiriman sebagai berkas di map yang dipilih. Tidak perlu token." },
     ],
-    note: "Token disimpan di brankas terenkripsi di `~/.kongkow`, disegel dengan kunci di komputer ini. Tidak ada perintah Kongkow yang menampilkan token yang tersimpan.",
+    note: `Token disimpan di brankas terenkripsi di \`${HOME_PATH}\`, disegel dengan kunci di komputer ini. Tidak ada perintah Kongkow yang menampilkan token yang tersimpan.`,
   },
   faq: {
     title: "Jawaban singkat",

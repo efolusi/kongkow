@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { ExternalLink, LegalDocument, LegalSection } from "@/components/features/legal/legal-document"
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal/constants"
 
@@ -49,7 +48,7 @@ export default async function DataDeletionStatusPage({
       <LegalSection title="Delete your Kongkow account">
         <p>
           To delete your Kongkow account and everything in it, follow the steps on{" "}
-          <Link href="/data-deletion" className={inlineLink}>data deletion</Link>, or email{" "}
+          <a href="/data-deletion" className={inlineLink}>data deletion</a>, or email{" "}
           <ExternalLink href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</ExternalLink>
           {code ? <> with the code above</> : null}.
         </p>
