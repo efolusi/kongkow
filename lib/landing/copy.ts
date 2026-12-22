@@ -2,8 +2,12 @@
  * All text of the landing page, in English and Indonesian.
  *
  * COPY RULE: every claim here is backed by the README, the CHANGELOG or the
- * `--help` of the released command line (https://github.com/sgnd/kongkow, tag
- * CHECKED_RELEASE). A new release is read again before CHECKED_RELEASE moves.
+ * source of the released command line (https://github.com/sgnd/kongkow, tag
+ * CHECKED_RELEASE). A new release is read again before CHECKED_RELEASE moves,
+ * and its `kongkow schema` replaces test/fixtures/kongkow-schema.json:
+ * test/cli-commands.test.ts fails on a command or flag the fixture lacks.
+ * Sample output follows the text format of that release (`post publish`:
+ * internal/cli/post.go, publishResult.Text); IDs in it are placeholders.
  * The earlier hosted app (feed, messages, groups, sign-in) is retired:
  * test/landing-copy.test.ts fails when it comes back. Nothing planned is
  * advertised as existing.
@@ -20,8 +24,8 @@ export const LANGS: readonly Lang[] = ["en", "id"]
 
 export const PATHS: Record<Lang, string> = { en: "/", id: "/id" }
 
-/** The release whose `--help`, README and CHANGELOG the page was checked against. */
-export const CHECKED_RELEASE = "v0.2.0"
+/** The release whose schema, README and source the page was checked against. */
+export const CHECKED_RELEASE = "v1.0.0"
 
 export const REPO_URL = "https://github.com/sgnd/kongkow"
 export const RELEASES_URL = `${REPO_URL}/releases`
@@ -30,8 +34,27 @@ export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`
 export const INSTALL_LINE =
   "curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/sgnd/kongkow/main/install.sh | sh"
 
-type Row = { title: string; body: string; commands: readonly string[]; label: string }
-type Destination = { name: string; note: string }
+/** One command, and the lines it prints when the example shows them. */
+export type Run = { command: string; output?: readonly string[] }
+type Row = { title: string; body: string; runs: readonly Run[]; label: string }
+export type DestinationKind = "telegram" | "mastodon" | "bluesky" | "folder"
+type Destination = { kind: DestinationKind; name: string; note: string }
+/** The flow figure: its name for a screen reader, its caption, and the words drawn in it. */
+type Flow = {
+  label: string
+  caption: string
+  computer: string
+  post: string
+  check: string
+  checkNote: string
+  vault: string
+  vaultNote: string
+  link: string
+  linkTelegram: string
+  path: string
+  sent: string
+  proof: string
+}
 type Faq = { q: string; a: string }
 type Link = { label: string; href: string }
 
@@ -61,6 +84,7 @@ export type Copy = {
     latest: string
     proof: string
   }
+  flow: Flow
   what: { title: string; lede: string; rows: readonly Row[] }
   destinations: { title: string; lede: string; items: readonly Destination[]; note: string }
   faq: { title: string; items: readonly Faq[] }
@@ -105,6 +129,22 @@ const en: Copy = {
     latest: "Latest release",
     proof: "No account and no telemetry. Your tokens stay on your computer.",
   },
+  flow: {
+    label:
+      "How a post goes out. On your computer, one post goes through a dry run that checks every destination, with the tokens from the vault in ~/.kongkow on the same computer. Then it is sent to Telegram, Mastodon and Bluesky, and written to a folder on the computer. Each destination gives back its proof: a live link, a Telegram message number, or the file path.",
+    caption: "One post, one check, four destinations. Each one gives back its proof.",
+    computer: "Your computer",
+    post: "post hello",
+    check: "Dry run",
+    checkNote: "every destination checked",
+    vault: "Vault",
+    vaultNote: "tokens, sealed",
+    link: "live link",
+    linkTelegram: "link or message no.",
+    path: "file path",
+    sent: "sent",
+    proof: "proof back",
+  },
   what: {
     title: "What it does",
     lede: `Every example below runs on Kongkow ${CHECKED_RELEASE}.`,
@@ -112,38 +152,52 @@ const en: Copy = {
       {
         title: "Keep your drafts on your own computer",
         body: "Write a post once, with a title, tags, images and alt text. It stays in a local store until you send it.",
-        label: "Command: draft a post",
-        commands: ["kongkow post draft hello --title Hi --body 'Hello from kongkow'"],
+        label: "Command: create a post",
+        runs: [{ command: "kongkow post create hello --title Hi --body 'Hello from kongkow'" }],
       },
       {
         title: "Send one post to several places",
-        body: "Add each destination once, with its own token. Run a dry run first, then publish. Every destination is checked before anything is sent.",
-        label: "Commands: dry run, then publish",
-        commands: [
-          "kongkow post publish hello --to masto,bsky --dry-run",
-          "kongkow post publish hello --to masto,bsky",
+        body: "Add each destination once, with its own token. Run a dry run first, then publish. Every destination is checked before anything is sent, and `post publish` prints the live link of each post (the IDs in the example are placeholders).",
+        label: "Commands and their output: dry run, then publish",
+        runs: [
+          {
+            command: "kongkow post publish hello --to masto,bsky --dry-run",
+            output: ["hello → masto  would_publish", "hello → bsky  would_publish"],
+          },
+          {
+            command: "kongkow post publish hello --to masto,bsky",
+            output: [
+              "hello → masto  done  https://mastodon.social/@you/STATUS_ID",
+              "hello → bsky  done  https://bsky.app/profile/you.bsky.social/post/POST_ID",
+            ],
+          },
         ],
       },
       {
         title: "Schedule it, and send it from your own machine",
-        body: "Pick a time (the date in the example is only a sample), or take the next daily slot of a destination. A scheduler you run yourself sends the posts that are due. There is no cloud service.",
+        body: "Pick a time (the date in the example is only a sample), or take the next daily slot of a destination with `--next-slot`. A scheduler you run yourself sends the posts that are due. There is no cloud service.",
         label: "Commands: schedule, then run the scheduler",
-        commands: [
-          "kongkow post schedule hello --to tg --at '2099-01-15 09:00'",
-          "kongkow post status --run --every 1m",
+        runs: [
+          { command: "kongkow post publish hello --to tg --at '2099-01-15 09:00'" },
+          { command: "kongkow schedule start --every 1m" },
         ],
       },
       {
         title: "Know that it went out",
-        body: "Every published post keeps its proof: a live link on Mastodon, Bluesky and public Telegram channels, or the file path of a folder. `doctor` tests the token of every destination with a scheduled post, so a dead token shows up before the post is due.",
-        label: "Commands: status, doctor and audit",
-        commands: ["kongkow post status", "kongkow doctor", "kongkow audit --limit 10"],
+        body: "Every published post keeps its proof: a live link on Mastodon, Bluesky and public Telegram channels, or the file path of a folder. `post show` says where a post has gone. `doctor` tests the token of every destination with a scheduled post, so a dead token shows up before the post is due.",
+        label: "Commands: post show, status, doctor and audit",
+        runs: [
+          { command: "kongkow post show hello" },
+          { command: "kongkow status" },
+          { command: "kongkow doctor" },
+          { command: "kongkow audit list --limit 10" },
+        ],
       },
       {
         title: "Let your AI agent use it",
         body: "One command teaches Claude Code, Codex, Cursor and Gemini CLI to use Kongkow. It writes a skill file in two places and sends nothing anywhere. Agents read plain text or JSON with `-o json`.",
         label: "Command: teach your AI agent",
-        commands: ["kongkow guide install"],
+        runs: [{ command: "kongkow agent skill install" }],
       },
     ],
   },
@@ -151,12 +205,12 @@ const en: Copy = {
     title: "Four destinations",
     lede: "Add a destination with a name, a target and, where it needs one, a token from the vault.",
     items: [
-      { name: "Telegram", note: "Posts to a chat or channel you name by id. Needs a bot token." },
-      { name: "Mastodon", note: "Posts to your instance. Needs an access token with `write:statuses`. Images work." },
-      { name: "Bluesky", note: "Posts to your handle. Needs an app password. Images work." },
-      { name: "Folder", note: "Writes each post as a file in a directory you choose. Needs no token." },
+      { kind: "telegram", name: "Telegram", note: "Posts to a chat or channel you name by id. Needs a bot token." },
+      { kind: "mastodon", name: "Mastodon", note: "Posts to your instance. Needs an access token with `write:statuses`. Images work." },
+      { kind: "bluesky", name: "Bluesky", note: "Posts to your handle. Needs an app password. Images work." },
+      { kind: "folder", name: "Folder", note: "Writes each post as a file in a directory you choose. Needs no token." },
     ],
-    note: "Tokens live in an encrypted vault in `~/.kongkow`, sealed with a key on this computer. A command shows a secret only when a person at a terminal asks with `--reveal`.",
+    note: "Tokens live in an encrypted vault in `~/.kongkow`, sealed with a key on this computer. No Kongkow command prints a stored token.",
   },
   faq: {
     title: "Short answers",
@@ -167,7 +221,7 @@ const en: Copy = {
       },
       {
         q: "Do I need an account?",
-        a: "No. Kongkow has no account and no telemetry. It contacts a service only for the posts you send and to test a token.",
+        a: "No. Kongkow has no account and no telemetry. It contacts a service only for the posts you send, to test a token and to read an account you added.",
       },
       {
         q: "How do I install it?",
@@ -175,11 +229,11 @@ const en: Copy = {
       },
       {
         q: "Who sends my scheduled posts?",
-        a: "You do, with `kongkow post status --run --every 1m` on a computer that stays on. The repository has a guide for launchd and systemd. There is no scheduler in the cloud.",
+        a: "You do, with `kongkow schedule start --every 1m` on a computer that stays on, and `kongkow status` says whether it runs. The repository has a guide for launchd and systemd. There is no scheduler in the cloud.",
       },
       {
         q: "What does my AI agent get?",
-        a: "`kongkow guide install` writes the Kongkow skill file for Claude Code, Codex, Cursor and Gemini CLI, and sends nothing anywhere. Agents are told to prefer `-o json` and never to add `--yes` or `--reveal` on their own.",
+        a: "`kongkow agent skill install` writes the Kongkow skill file for Claude Code, Codex, Cursor and Gemini CLI, and sends nothing anywhere. Agents are told to prefer `-o json` and never to add `--yes` on their own.",
       },
       {
         q: "Is it free?",
@@ -262,6 +316,22 @@ const id: Copy = {
     latest: "Rilis terbaru",
     proof: "Tanpa akun dan tanpa telemetri. Token tetap di komputer sendiri.",
   },
+  flow: {
+    label:
+      "Cara kiriman terbit. Di komputer Anda, satu kiriman melewati simulasi yang memeriksa semua tujuan, dengan token dari brankas di ~/.kongkow di komputer yang sama. Lalu kiriman dikirim ke Telegram, Mastodon, dan Bluesky, dan ditulis ke sebuah map di komputer itu. Setiap tujuan mengembalikan buktinya: tautan langsung, nomor pesan Telegram, atau jalur berkas.",
+    caption: "Satu kiriman, satu pemeriksaan, empat tujuan. Setiap tujuan mengembalikan buktinya.",
+    computer: "Komputer Anda",
+    post: "kiriman hello",
+    check: "Simulasi",
+    checkNote: "semua tujuan diperiksa",
+    vault: "Brankas",
+    vaultNote: "token, tersegel",
+    link: "tautan langsung",
+    linkTelegram: "tautan atau no. pesan",
+    path: "jalur berkas",
+    sent: "terkirim",
+    proof: "bukti kembali",
+  },
   what: {
     title: "Fungsi Kongkow",
     lede: `Setiap contoh di bawah berjalan di Kongkow ${CHECKED_RELEASE}.`,
@@ -269,38 +339,52 @@ const id: Copy = {
       {
         title: "Simpan draf di komputer sendiri",
         body: "Tulis kiriman sekali, lengkap dengan judul, tag, gambar, dan teks alternatif. Kiriman tersimpan di penyimpanan lokal sampai dikirim.",
-        label: "Perintah: menulis draf kiriman",
-        commands: ["kongkow post draft hello --title Hi --body 'Hello from kongkow'"],
+        label: "Perintah: membuat kiriman",
+        runs: [{ command: "kongkow post create hello --title Hi --body 'Hello from kongkow'" }],
       },
       {
         title: "Kirim ke beberapa tempat sekaligus",
-        body: "Tambahkan setiap tujuan sekali, lengkap dengan tokennya. Jalankan simulasi dulu, lalu terbitkan. Semua tujuan diperiksa sebelum ada yang terkirim.",
-        label: "Perintah: simulasi, lalu terbitkan",
-        commands: [
-          "kongkow post publish hello --to masto,bsky --dry-run",
-          "kongkow post publish hello --to masto,bsky",
+        body: "Tambahkan setiap tujuan sekali, lengkap dengan tokennya. Jalankan simulasi dulu, lalu terbitkan. Semua tujuan diperiksa sebelum ada yang terkirim, dan `post publish` mencetak tautan langsung setiap kiriman (ID pada contoh hanyalah pengganti).",
+        label: "Perintah dan keluarannya: simulasi, lalu terbitkan",
+        runs: [
+          {
+            command: "kongkow post publish hello --to masto,bsky --dry-run",
+            output: ["hello → masto  would_publish", "hello → bsky  would_publish"],
+          },
+          {
+            command: "kongkow post publish hello --to masto,bsky",
+            output: [
+              "hello → masto  done  https://mastodon.social/@you/STATUS_ID",
+              "hello → bsky  done  https://bsky.app/profile/you.bsky.social/post/POST_ID",
+            ],
+          },
         ],
       },
       {
         title: "Jadwalkan, dan kirim dari komputer sendiri",
-        body: "Pilih waktu (tanggal pada contoh hanyalah contoh), atau ambil slot harian berikutnya dari sebuah tujuan. Penjadwal yang berjalan di komputer sendiri mengirim kiriman yang sudah tiba waktunya. Tidak ada layanan cloud.",
+        body: "Pilih waktu (tanggal pada contoh hanyalah contoh), atau ambil slot harian berikutnya dari sebuah tujuan dengan `--next-slot`. Penjadwal yang berjalan di komputer sendiri mengirim kiriman yang sudah tiba waktunya. Tidak ada layanan cloud.",
         label: "Perintah: menjadwalkan, lalu menjalankan penjadwal",
-        commands: [
-          "kongkow post schedule hello --to tg --at '2099-01-15 09:00'",
-          "kongkow post status --run --every 1m",
+        runs: [
+          { command: "kongkow post publish hello --to tg --at '2099-01-15 09:00'" },
+          { command: "kongkow schedule start --every 1m" },
         ],
       },
       {
         title: "Pastikan kiriman sudah terbit",
-        body: "Setiap kiriman yang terbit menyimpan buktinya: tautan langsung di Mastodon, Bluesky, dan kanal Telegram publik, atau jalur berkas untuk map. `doctor` menguji token setiap tujuan yang punya kiriman terjadwal, jadi token yang mati ketahuan sebelum waktunya.",
-        label: "Perintah: status, doctor, dan audit",
-        commands: ["kongkow post status", "kongkow doctor", "kongkow audit --limit 10"],
+        body: "Setiap kiriman yang terbit menyimpan buktinya: tautan langsung di Mastodon, Bluesky, dan kanal Telegram publik, atau jalur berkas untuk map. `post show` menunjukkan ke mana saja sebuah kiriman sudah terkirim. `doctor` menguji token setiap tujuan yang punya kiriman terjadwal, jadi token yang mati ketahuan sebelum waktunya.",
+        label: "Perintah: post show, status, doctor, dan audit",
+        runs: [
+          { command: "kongkow post show hello" },
+          { command: "kongkow status" },
+          { command: "kongkow doctor" },
+          { command: "kongkow audit list --limit 10" },
+        ],
       },
       {
         title: "Biarkan agen AI memakainya",
         body: "Satu perintah mengajari Claude Code, Codex, Cursor, dan Gemini CLI memakai Kongkow. Perintah itu menulis berkas skill di dua tempat dan tidak mengirim apa pun ke luar. Agen membaca teks biasa atau JSON dengan `-o json`.",
         label: "Perintah: mengajari agen AI",
-        commands: ["kongkow guide install"],
+        runs: [{ command: "kongkow agent skill install" }],
       },
     ],
   },
@@ -308,12 +392,12 @@ const id: Copy = {
     title: "Empat tujuan",
     lede: "Tambahkan tujuan dengan nama, sasaran, dan, jika perlu, token dari brankas.",
     items: [
-      { name: "Telegram", note: "Mengirim ke obrolan atau kanal yang ditentukan lewat ID. Perlu token bot." },
-      { name: "Mastodon", note: "Mengirim ke peladen Mastodon sendiri. Perlu token akses dengan izin `write:statuses`. Gambar didukung." },
-      { name: "Bluesky", note: "Mengirim ke akun sendiri lewat handle. Perlu kata sandi aplikasi. Gambar didukung." },
-      { name: "Map", note: "Menulis setiap kiriman sebagai berkas di map yang dipilih. Tidak perlu token." },
+      { kind: "telegram", name: "Telegram", note: "Mengirim ke obrolan atau kanal yang ditentukan lewat ID. Perlu token bot." },
+      { kind: "mastodon", name: "Mastodon", note: "Mengirim ke peladen Mastodon sendiri. Perlu token akses dengan izin `write:statuses`. Gambar didukung." },
+      { kind: "bluesky", name: "Bluesky", note: "Mengirim ke akun sendiri lewat handle. Perlu kata sandi aplikasi. Gambar didukung." },
+      { kind: "folder", name: "Map", note: "Menulis setiap kiriman sebagai berkas di map yang dipilih. Tidak perlu token." },
     ],
-    note: "Token disimpan di brankas terenkripsi di `~/.kongkow`, disegel dengan kunci di komputer ini. Nilai rahasia hanya ditampilkan jika orang di terminal memintanya dengan `--reveal`.",
+    note: "Token disimpan di brankas terenkripsi di `~/.kongkow`, disegel dengan kunci di komputer ini. Tidak ada perintah Kongkow yang menampilkan token yang tersimpan.",
   },
   faq: {
     title: "Jawaban singkat",
@@ -324,7 +408,7 @@ const id: Copy = {
       },
       {
         q: "Apakah saya perlu akun?",
-        a: "Tidak. Kongkow tidak punya akun dan tidak punya telemetri. Kongkow hanya menghubungi layanan saat mengirim kiriman dan saat menguji token.",
+        a: "Tidak. Kongkow tidak punya akun dan tidak punya telemetri. Kongkow hanya menghubungi layanan saat mengirim kiriman, saat menguji token, dan saat membaca akun yang sudah ditambahkan.",
       },
       {
         q: "Bagaimana cara memasangnya?",
@@ -332,11 +416,11 @@ const id: Copy = {
       },
       {
         q: "Siapa yang mengirim kiriman terjadwal?",
-        a: "Anda sendiri, dengan `kongkow post status --run --every 1m` di komputer yang tetap menyala. Repositori punya panduan untuk launchd dan systemd. Tidak ada penjadwal di cloud.",
+        a: "Anda sendiri, dengan `kongkow schedule start --every 1m` di komputer yang tetap menyala, dan `kongkow status` menunjukkan apakah penjadwal sedang berjalan. Repositori punya panduan untuk launchd dan systemd. Tidak ada penjadwal di cloud.",
       },
       {
         q: "Apa yang didapat agen AI saya?",
-        a: "`kongkow guide install` menulis berkas skill Kongkow untuk Claude Code, Codex, Cursor, dan Gemini CLI, dan tidak mengirim apa pun ke luar. Agen diminta memakai `-o json` dan tidak menambahkan `--yes` atau `--reveal` sendiri.",
+        a: "`kongkow agent skill install` menulis berkas skill Kongkow untuk Claude Code, Codex, Cursor, dan Gemini CLI, dan tidak mengirim apa pun ke luar. Agen diminta memakai `-o json` dan tidak menambahkan `--yes` sendiri.",
       },
       {
         q: "Apakah gratis?",

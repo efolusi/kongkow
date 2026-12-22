@@ -1,0 +1,2041 @@
+{
+  "ok": true,
+  "command": "schema",
+  "data": {
+    "contract": 2,
+    "commands": [
+      {
+        "path": "agent skill install",
+        "use": "kongkow agent skill install",
+        "short": "Write the kongkow skill for Claude Code, Codex, Cursor and Gemini CLI",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "agent",
+            "type": "string",
+            "default": "all",
+            "usage": "claude-code, codex, cursor, gemini-cli or all"
+          },
+          {
+            "name": "project",
+            "type": "bool",
+            "default": "false",
+            "usage": "the current folder instead of your home folder"
+          }
+        ],
+        "data": [
+          "files",
+          "files[].action",
+          "files[].backup",
+          "files[].path"
+        ]
+      },
+      {
+        "path": "agent skill uninstall",
+        "use": "kongkow agent skill uninstall",
+        "short": "Remove what install wrote, and nothing else",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "agent",
+            "type": "string",
+            "default": "all",
+            "usage": "claude-code, codex, cursor, gemini-cli or all"
+          },
+          {
+            "name": "project",
+            "type": "bool",
+            "default": "false",
+            "usage": "the current folder instead of your home folder"
+          }
+        ],
+        "data": [
+          "files",
+          "files[].action",
+          "files[].backup",
+          "files[].path"
+        ]
+      },
+      {
+        "path": "audit check",
+        "use": "kongkow audit check",
+        "short": "Check that the audit chain was not changed; exit 1 with the first bad entry when it was",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "entries",
+          "ok"
+        ]
+      },
+      {
+        "path": "audit export",
+        "use": "kongkow audit export",
+        "short": "Save the audit log as JSON lines",
+        "agent": "refused",
+        "flags": [
+          {
+            "name": "file",
+            "type": "string",
+            "usage": "the file to write; it must not exist"
+          },
+          {
+            "name": "since",
+            "type": "string",
+            "usage": "only entries from this time on (RFC 3339 or 2006-01-02 15:04)"
+          }
+        ],
+        "data": [
+          "action",
+          "entries",
+          "file"
+        ]
+      },
+      {
+        "path": "audit list",
+        "use": "kongkow audit list",
+        "short": "The newest entries: who, what command, on what, the result",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "limit",
+            "type": "int",
+            "default": "20",
+            "usage": "how many newest entries to show (0 is all)"
+          },
+          {
+            "name": "since",
+            "type": "string",
+            "usage": "only entries from this time on (RFC 3339 or 2006-01-02 15:04)"
+          }
+        ],
+        "data": [
+          "entries",
+          "entries[].record",
+          "entries[].seq",
+          "entries[].time"
+        ]
+      },
+      {
+        "path": "bookmark add",
+        "use": "kongkow bookmark add NAME",
+        "short": "Save a link",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "usage": "title"
+          },
+          {
+            "name": "url",
+            "type": "string",
+            "usage": "the link"
+          }
+        ],
+        "data": [
+          "action",
+          "name"
+        ]
+      },
+      {
+        "path": "bookmark edit",
+        "use": "kongkow bookmark edit NAME",
+        "short": "Change a bookmark",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "usage": "title"
+          },
+          {
+            "name": "url",
+            "type": "string",
+            "usage": "the link"
+          }
+        ],
+        "data": [
+          "action",
+          "name"
+        ]
+      },
+      {
+        "path": "bookmark list",
+        "use": "kongkow bookmark list",
+        "short": "List bookmarks",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "only the bookmarks with every one of these comma-separated tags"
+          }
+        ],
+        "data": [
+          "bookmarks",
+          "bookmarks[].name",
+          "bookmarks[].tags",
+          "bookmarks[].title",
+          "bookmarks[].url"
+        ]
+      },
+      {
+        "path": "bookmark remove",
+        "use": "kongkow bookmark remove NAME",
+        "short": "Forget a bookmark",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "action",
+          "name"
+        ]
+      },
+      {
+        "path": "bookmark rename",
+        "use": "kongkow bookmark rename NAME NEW",
+        "short": "Rename a bookmark",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "action",
+          "name",
+          "new"
+        ]
+      },
+      {
+        "path": "bookmark show",
+        "use": "kongkow bookmark show NAME",
+        "short": "Show one bookmark",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "created_at",
+          "name",
+          "notes",
+          "tags",
+          "title",
+          "updated_at",
+          "url"
+        ]
+      },
+      {
+        "path": "channel bluesky add",
+        "use": "kongkow channel bluesky add NAME",
+        "short": "Add a bluesky channel",
+        "agent": "refused",
+        "flags": [
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the password credential the channel logs in with"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel bluesky edit",
+        "use": "kongkow channel bluesky edit NAME",
+        "short": "Change some fields of a bluesky channel",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the password credential the channel logs in with"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00; empty clears them"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel bluesky info",
+        "use": "kongkow channel bluesky info NAME",
+        "short": "Read the account and its limits from the bluesky network; changes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "account",
+          "action",
+          "channel",
+          "image_bytes",
+          "images",
+          "provider",
+          "text_limit"
+        ]
+      },
+      {
+        "path": "channel bluesky list",
+        "use": "kongkow channel bluesky list",
+        "short": "List the bluesky channels",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "channels",
+          "channels[].chat",
+          "channels[].created_at",
+          "channels[].credential",
+          "channels[].dir",
+          "channels[].name",
+          "channels[].notes",
+          "channels[].protected",
+          "channels[].provider",
+          "channels[].server",
+          "channels[].slots",
+          "channels[].tags",
+          "channels[].updated_at"
+        ]
+      },
+      {
+        "path": "channel bluesky remove",
+        "use": "kongkow channel bluesky remove NAME",
+        "short": "Forget a bluesky channel and cancel its pending scheduled items; the account is not touched",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "cancelled",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel bluesky rename",
+        "use": "kongkow channel bluesky rename NAME NEW",
+        "short": "Rename a bluesky channel in every scheduled item and group",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "name",
+          "new",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel bluesky show",
+        "use": "kongkow channel bluesky show NAME",
+        "short": "Show one bluesky channel; its credential by name, never a value",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "chat",
+          "created_at",
+          "credential",
+          "dir",
+          "groups",
+          "name",
+          "notes",
+          "protected",
+          "provider",
+          "server",
+          "slots",
+          "tags",
+          "updated_at"
+        ]
+      },
+      {
+        "path": "channel bluesky test",
+        "use": "kongkow channel bluesky test NAME",
+        "short": "Check that the network answers and lets kongkow in; publishes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "channel",
+          "code",
+          "detail",
+          "error",
+          "ok",
+          "provider",
+          "to"
+        ]
+      },
+      {
+        "path": "channel file add",
+        "use": "kongkow channel file add NAME",
+        "short": "Add a file channel",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "dir",
+            "type": "string",
+            "usage": "the folder posts are written to; a relative one is kept as a full path"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel file edit",
+        "use": "kongkow channel file edit NAME",
+        "short": "Change some fields of a file channel",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "dir",
+            "type": "string",
+            "usage": "the folder posts are written to; a relative one is kept as a full path"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00; empty clears them"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel file list",
+        "use": "kongkow channel file list",
+        "short": "List the file channels",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "channels",
+          "channels[].chat",
+          "channels[].created_at",
+          "channels[].credential",
+          "channels[].dir",
+          "channels[].name",
+          "channels[].notes",
+          "channels[].protected",
+          "channels[].provider",
+          "channels[].server",
+          "channels[].slots",
+          "channels[].tags",
+          "channels[].updated_at"
+        ]
+      },
+      {
+        "path": "channel file remove",
+        "use": "kongkow channel file remove NAME",
+        "short": "Forget a file channel and cancel its pending scheduled items; the folder is not touched",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "cancelled",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel file rename",
+        "use": "kongkow channel file rename NAME NEW",
+        "short": "Rename a file channel in every scheduled item and group",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "name",
+          "new",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel file show",
+        "use": "kongkow channel file show NAME",
+        "short": "Show one file channel",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "chat",
+          "created_at",
+          "credential",
+          "dir",
+          "groups",
+          "name",
+          "notes",
+          "protected",
+          "provider",
+          "server",
+          "slots",
+          "tags",
+          "updated_at"
+        ]
+      },
+      {
+        "path": "channel file test",
+        "use": "kongkow channel file test NAME",
+        "short": "Check that the folder is there and kongkow may write in it",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "channel",
+          "code",
+          "detail",
+          "error",
+          "ok",
+          "provider",
+          "to"
+        ]
+      },
+      {
+        "path": "channel mastodon add",
+        "use": "kongkow channel mastodon add NAME",
+        "short": "Add a mastodon channel",
+        "agent": "refused",
+        "flags": [
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the token credential the channel logs in with"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "the instance, like https://mastodon.social (https only)"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel mastodon edit",
+        "use": "kongkow channel mastodon edit NAME",
+        "short": "Change some fields of a mastodon channel",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the token credential the channel logs in with"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "the instance, like https://mastodon.social (https only)"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00; empty clears them"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel mastodon info",
+        "use": "kongkow channel mastodon info NAME",
+        "short": "Read the account and its limits from the mastodon network; changes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "account",
+          "action",
+          "channel",
+          "image_bytes",
+          "images",
+          "provider",
+          "text_limit"
+        ]
+      },
+      {
+        "path": "channel mastodon list",
+        "use": "kongkow channel mastodon list",
+        "short": "List the mastodon channels",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "channels",
+          "channels[].chat",
+          "channels[].created_at",
+          "channels[].credential",
+          "channels[].dir",
+          "channels[].name",
+          "channels[].notes",
+          "channels[].protected",
+          "channels[].provider",
+          "channels[].server",
+          "channels[].slots",
+          "channels[].tags",
+          "channels[].updated_at"
+        ]
+      },
+      {
+        "path": "channel mastodon remove",
+        "use": "kongkow channel mastodon remove NAME",
+        "short": "Forget a mastodon channel and cancel its pending scheduled items; the account is not touched",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "cancelled",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel mastodon rename",
+        "use": "kongkow channel mastodon rename NAME NEW",
+        "short": "Rename a mastodon channel in every scheduled item and group",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "name",
+          "new",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel mastodon show",
+        "use": "kongkow channel mastodon show NAME",
+        "short": "Show one mastodon channel; its credential by name, never a value",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "chat",
+          "created_at",
+          "credential",
+          "dir",
+          "groups",
+          "name",
+          "notes",
+          "protected",
+          "provider",
+          "server",
+          "slots",
+          "tags",
+          "updated_at"
+        ]
+      },
+      {
+        "path": "channel mastodon test",
+        "use": "kongkow channel mastodon test NAME",
+        "short": "Check that the network answers and lets kongkow in; publishes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "channel",
+          "code",
+          "detail",
+          "error",
+          "ok",
+          "provider",
+          "to"
+        ]
+      },
+      {
+        "path": "channel telegram add",
+        "use": "kongkow channel telegram add NAME",
+        "short": "Add a telegram channel",
+        "agent": "refused",
+        "flags": [
+          {
+            "name": "chat",
+            "type": "string",
+            "usage": "the chat ID the bot posts to"
+          },
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the token credential the channel logs in with"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel telegram edit",
+        "use": "kongkow channel telegram edit NAME",
+        "short": "Change some fields of a telegram channel",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "chat",
+            "type": "string",
+            "usage": "the chat ID the bot posts to"
+          },
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the token credential the channel logs in with"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00; empty clears them"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel telegram info",
+        "use": "kongkow channel telegram info NAME",
+        "short": "Read the account and its limits from the telegram network; changes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "account",
+          "action",
+          "channel",
+          "image_bytes",
+          "images",
+          "provider",
+          "text_limit"
+        ]
+      },
+      {
+        "path": "channel telegram list",
+        "use": "kongkow channel telegram list",
+        "short": "List the telegram channels",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "channels",
+          "channels[].chat",
+          "channels[].created_at",
+          "channels[].credential",
+          "channels[].dir",
+          "channels[].name",
+          "channels[].notes",
+          "channels[].protected",
+          "channels[].provider",
+          "channels[].server",
+          "channels[].slots",
+          "channels[].tags",
+          "channels[].updated_at"
+        ]
+      },
+      {
+        "path": "channel telegram remove",
+        "use": "kongkow channel telegram remove NAME",
+        "short": "Forget a telegram channel and cancel its pending scheduled items; the account is not touched",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "cancelled",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel telegram rename",
+        "use": "kongkow channel telegram rename NAME NEW",
+        "short": "Rename a telegram channel in every scheduled item and group",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "name",
+          "new",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel telegram show",
+        "use": "kongkow channel telegram show NAME",
+        "short": "Show one telegram channel; its credential by name, never a value",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "chat",
+          "created_at",
+          "credential",
+          "dir",
+          "groups",
+          "name",
+          "notes",
+          "protected",
+          "provider",
+          "server",
+          "slots",
+          "tags",
+          "updated_at"
+        ]
+      },
+      {
+        "path": "channel telegram test",
+        "use": "kongkow channel telegram test NAME",
+        "short": "Check that the network answers and lets kongkow in; publishes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "channel",
+          "code",
+          "detail",
+          "error",
+          "ok",
+          "provider",
+          "to"
+        ]
+      },
+      {
+        "path": "config get",
+        "use": "kongkow config get KEY",
+        "short": "Print one setting",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "default",
+          "key",
+          "meaning",
+          "safety",
+          "value"
+        ]
+      },
+      {
+        "path": "config set",
+        "use": "kongkow config set KEY VALUE",
+        "short": "Change one setting; a safety setting needs a person and --yes",
+        "agent": "depends",
+        "flags": [],
+        "data": [
+          "default",
+          "key",
+          "meaning",
+          "safety",
+          "value"
+        ]
+      },
+      {
+        "path": "config show",
+        "use": "kongkow config show",
+        "short": "Every setting, its default, and where kongkow keeps its files",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "home",
+          "settings",
+          "settings[].default",
+          "settings[].key",
+          "settings[].meaning",
+          "settings[].safety",
+          "settings[].value",
+          "store"
+        ]
+      },
+      {
+        "path": "credential list",
+        "use": "kongkow credential list",
+        "short": "List every credential: name, kind, host, when it changed and the channels that use it",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "credentials",
+          "credentials[].host",
+          "credentials[].kind",
+          "credentials[].name",
+          "credentials[].provider",
+          "credentials[].updated_at",
+          "credentials[].used_by",
+          "credentials[].user"
+        ]
+      },
+      {
+        "path": "credential password add",
+        "use": "kongkow credential password add NAME",
+        "short": "Add a password: typed hidden at a terminal, or piped on stdin",
+        "agent": "refused",
+        "flags": [
+          {
+            "name": "user",
+            "type": "string",
+            "usage": "the user name, for Bluesky the handle"
+          }
+        ],
+        "data": [
+          "action",
+          "host",
+          "kind",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "credential password edit",
+        "use": "kongkow credential password edit NAME",
+        "short": "Replace the value of a password, the same way as add; every channel using it follows",
+        "agent": "refused",
+        "flags": [
+          {
+            "name": "user",
+            "type": "string",
+            "usage": "the user name, for Bluesky the handle"
+          }
+        ],
+        "data": [
+          "action",
+          "host",
+          "kind",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "credential password list",
+        "use": "kongkow credential password list",
+        "short": "List the passwords",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "credentials",
+          "credentials[].host",
+          "credentials[].kind",
+          "credentials[].name",
+          "credentials[].provider",
+          "credentials[].updated_at",
+          "credentials[].used_by",
+          "credentials[].user"
+        ]
+      },
+      {
+        "path": "credential password remove",
+        "use": "kongkow credential password remove NAME",
+        "short": "Forget a password; refused while a channel uses it",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "name"
+        ]
+      },
+      {
+        "path": "credential password rename",
+        "use": "kongkow credential password rename NAME NEW",
+        "short": "Rename a password in every channel",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "name",
+          "new"
+        ]
+      },
+      {
+        "path": "credential password show",
+        "use": "kongkow credential password show NAME",
+        "short": "Show one password: no value, no part of it",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "host",
+          "kind",
+          "name",
+          "provider",
+          "updated_at",
+          "used_by",
+          "user"
+        ]
+      },
+      {
+        "path": "credential token add",
+        "use": "kongkow credential token add NAME",
+        "short": "Add a token: typed hidden at a terminal, or piped on stdin",
+        "agent": "refused",
+        "flags": [
+          {
+            "name": "provider",
+            "type": "string",
+            "usage": "the provider it is for: telegram or mastodon"
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "mastodon: the instance it is for, like https://mastodon.social"
+          }
+        ],
+        "data": [
+          "action",
+          "host",
+          "kind",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "credential token edit",
+        "use": "kongkow credential token edit NAME",
+        "short": "Replace the value of a token, the same way as add; every channel using it follows",
+        "agent": "refused",
+        "flags": [
+          {
+            "name": "provider",
+            "type": "string",
+            "usage": "the provider it is for: telegram or mastodon"
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "mastodon: the instance it is for, like https://mastodon.social"
+          }
+        ],
+        "data": [
+          "action",
+          "host",
+          "kind",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "credential token list",
+        "use": "kongkow credential token list",
+        "short": "List the tokens",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "credentials",
+          "credentials[].host",
+          "credentials[].kind",
+          "credentials[].name",
+          "credentials[].provider",
+          "credentials[].updated_at",
+          "credentials[].used_by",
+          "credentials[].user"
+        ]
+      },
+      {
+        "path": "credential token remove",
+        "use": "kongkow credential token remove NAME",
+        "short": "Forget a token; refused while a channel uses it",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "name"
+        ]
+      },
+      {
+        "path": "credential token rename",
+        "use": "kongkow credential token rename NAME NEW",
+        "short": "Rename a token in every channel",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "name",
+          "new"
+        ]
+      },
+      {
+        "path": "credential token show",
+        "use": "kongkow credential token show NAME",
+        "short": "Show one token: no value, no part of it",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "host",
+          "kind",
+          "name",
+          "provider",
+          "updated_at",
+          "used_by",
+          "user"
+        ]
+      },
+      {
+        "path": "doctor",
+        "use": "kongkow doctor",
+        "short": "Check the setup, the store, the vault, and the credential of every channel with a pending item",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "offline",
+            "type": "bool",
+            "default": "false",
+            "usage": "do not test credentials (no network)"
+          }
+        ],
+        "data": [
+          "checks",
+          "checks[].detail",
+          "checks[].name",
+          "checks[].ok"
+        ]
+      },
+      {
+        "path": "group create",
+        "use": "kongkow group create NAME",
+        "short": "Make an empty group",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "usage": "title"
+          }
+        ],
+        "data": [
+          "action",
+          "name"
+        ]
+      },
+      {
+        "path": "group edit",
+        "use": "kongkow group edit NAME",
+        "short": "Change the members and fields of a group",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "add",
+            "type": "string",
+            "usage": "posts and channels to put in the group, separated by commas"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "remove",
+            "type": "string",
+            "usage": "posts and channels to take out of the group, separated by commas"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "usage": "title"
+          }
+        ],
+        "data": [
+          "action",
+          "name"
+        ]
+      },
+      {
+        "path": "group list",
+        "use": "kongkow group list",
+        "short": "List groups with their member counts",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "groups",
+          "groups[].channels",
+          "groups[].name",
+          "groups[].posts",
+          "groups[].title"
+        ]
+      },
+      {
+        "path": "group remove",
+        "use": "kongkow group remove NAME",
+        "short": "Forget a group; its posts and channels stay",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "action",
+          "name"
+        ]
+      },
+      {
+        "path": "group rename",
+        "use": "kongkow group rename NAME NEW",
+        "short": "Rename a group",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "action",
+          "name",
+          "new"
+        ]
+      },
+      {
+        "path": "group show",
+        "use": "kongkow group show NAME",
+        "short": "Show a group and its members, by kind",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "channels",
+          "created_at",
+          "name",
+          "notes",
+          "posts",
+          "tags",
+          "title",
+          "updated_at"
+        ]
+      },
+      {
+        "path": "list",
+        "use": "kongkow list",
+        "short": "List every channel, post, group, bookmark and credential, one line each",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "only the things with every one of these comma-separated tags"
+          }
+        ],
+        "data": [
+          "items",
+          "items[].info",
+          "items[].name",
+          "items[].type"
+        ]
+      },
+      {
+        "path": "post create",
+        "use": "kongkow post create NAME",
+        "short": "Save a new post",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "alt",
+            "type": "stringArray",
+            "default": "[]",
+            "usage": "alt text, once per image, in --media order"
+          },
+          {
+            "name": "body",
+            "type": "string",
+            "usage": "the text of the post"
+          },
+          {
+            "name": "body-file",
+            "type": "string",
+            "usage": "read the text from a file; - reads stdin"
+          },
+          {
+            "name": "group",
+            "type": "string",
+            "usage": "put the post in this group"
+          },
+          {
+            "name": "media",
+            "type": "string",
+            "usage": "comma-separated image files, up to 4; each must be there, and is kept as a full path"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "usage": "title"
+          }
+        ],
+        "data": [
+          "action",
+          "name"
+        ]
+      },
+      {
+        "path": "post edit",
+        "use": "kongkow post edit NAME",
+        "short": "Change a post; an empty value clears a field",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "alt",
+            "type": "stringArray",
+            "default": "[]",
+            "usage": "alt text, once per image, in --media order"
+          },
+          {
+            "name": "body",
+            "type": "string",
+            "usage": "the text of the post"
+          },
+          {
+            "name": "body-file",
+            "type": "string",
+            "usage": "read the text from a file; - reads stdin"
+          },
+          {
+            "name": "group",
+            "type": "string",
+            "usage": "put the post in this group; empty takes it out of every group"
+          },
+          {
+            "name": "media",
+            "type": "string",
+            "usage": "comma-separated image files, up to 4; each must be there, and is kept as a full path"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "usage": "title"
+          }
+        ],
+        "data": [
+          "action",
+          "name"
+        ]
+      },
+      {
+        "path": "post list",
+        "use": "kongkow post list",
+        "short": "List posts",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "group",
+            "type": "string",
+            "usage": "only the posts of this group"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "only the posts with every one of these comma-separated tags"
+          }
+        ],
+        "data": [
+          "posts",
+          "posts[].bytes",
+          "posts[].groups",
+          "posts[].media",
+          "posts[].name",
+          "posts[].tags",
+          "posts[].title"
+        ]
+      },
+      {
+        "path": "post publish",
+        "use": "kongkow post publish NAME",
+        "short": "Send a post to channels now, at a time, or at each channel's next free slot",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "at",
+            "type": "string",
+            "usage": "send at this time (RFC 3339 or 2006-01-02 15:04, local)"
+          },
+          {
+            "name": "next-slot",
+            "type": "bool",
+            "default": "false",
+            "usage": "send at the next free slot of each channel"
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "usage": "channel names separated by commas, or @GROUP for the channels of a group"
+          }
+        ],
+        "data": [
+          "post",
+          "results",
+          "results[].at",
+          "results[].channel",
+          "results[].detail",
+          "results[].error",
+          "results[].id",
+          "results[].path",
+          "results[].provider",
+          "results[].status",
+          "results[].url"
+        ]
+      },
+      {
+        "path": "post remove",
+        "use": "kongkow post remove NAME",
+        "short": "Forget a post; what is live on a network stays",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "action",
+          "name"
+        ]
+      },
+      {
+        "path": "post rename",
+        "use": "kongkow post rename NAME NEW",
+        "short": "Rename a post in every scheduled item and group",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "action",
+          "name",
+          "new"
+        ]
+      },
+      {
+        "path": "post show",
+        "use": "kongkow post show NAME",
+        "short": "Show a post, where it has gone and what is still scheduled",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "alt",
+          "body",
+          "created_at",
+          "groups",
+          "media",
+          "name",
+          "notes",
+          "published",
+          "published[].at",
+          "published[].channel",
+          "published[].url",
+          "scheduled",
+          "tags",
+          "title",
+          "updated_at"
+        ]
+      },
+      {
+        "path": "schedule edit",
+        "use": "kongkow schedule edit ID",
+        "short": "Move a pending item to --at TIME or to its channel's --next-slot",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "at",
+            "type": "string",
+            "usage": "the new time (RFC 3339 or 2006-01-02 15:04, local)"
+          },
+          {
+            "name": "next-slot",
+            "type": "bool",
+            "default": "false",
+            "usage": "the next free slot of the item's channel"
+          }
+        ],
+        "data": [
+          "action",
+          "at",
+          "id"
+        ]
+      },
+      {
+        "path": "schedule list",
+        "use": "kongkow schedule list",
+        "short": "List scheduled items, soonest first",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "channel",
+            "type": "string",
+            "usage": "only the items of this channel"
+          },
+          {
+            "name": "post",
+            "type": "string",
+            "usage": "only the items of this post"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "usage": "only items in this state: pending, running, done, failed or cancelled"
+          }
+        ],
+        "data": [
+          "items",
+          "items[].approved",
+          "items[].at",
+          "items[].channel",
+          "items[].created_at",
+          "items[].held_by",
+          "items[].id",
+          "items[].post",
+          "items[].result",
+          "items[].status",
+          "items[].updated_at",
+          "items[].url"
+        ]
+      },
+      {
+        "path": "schedule remove",
+        "use": "kongkow schedule remove ID",
+        "short": "Cancel a pending or stuck item; a done item stays as history",
+        "agent": "depends",
+        "flags": [],
+        "data": [
+          "action",
+          "id"
+        ]
+      },
+      {
+        "path": "schedule show",
+        "use": "kongkow schedule show ID",
+        "short": "Show one scheduled item: post, channel, time, state, result and the live link",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "approved",
+          "at",
+          "channel",
+          "created_at",
+          "held_by",
+          "id",
+          "post",
+          "result",
+          "status",
+          "updated_at",
+          "url"
+        ]
+      },
+      {
+        "path": "schedule start",
+        "use": "kongkow schedule start",
+        "short": "Run the scheduler in the foreground: send what is due, then wait",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "every",
+            "type": "duration",
+            "default": "1m0s",
+            "usage": "how long to wait between rounds"
+          },
+          {
+            "name": "once",
+            "type": "bool",
+            "default": "false",
+            "usage": "run one round and exit"
+          }
+        ],
+        "data": [
+          "pending",
+          "ran",
+          "ran[].approved",
+          "ran[].at",
+          "ran[].channel",
+          "ran[].created_at",
+          "ran[].held_by",
+          "ran[].id",
+          "ran[].post",
+          "ran[].result",
+          "ran[].status",
+          "ran[].updated_at",
+          "ran[].url"
+        ]
+      },
+      {
+        "path": "schedule stop",
+        "use": "kongkow schedule stop",
+        "short": "Tell the running scheduler to finish its round and exit",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "action"
+        ]
+      },
+      {
+        "path": "schema",
+        "use": "kongkow schema",
+        "short": "Every command with its flags and data fields, every error code and exit code, machine-readable",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "commands",
+          "commands[].agent",
+          "commands[].data",
+          "commands[].flags",
+          "commands[].flags[].default",
+          "commands[].flags[].name",
+          "commands[].flags[].short",
+          "commands[].flags[].type",
+          "commands[].flags[].usage",
+          "commands[].path",
+          "commands[].short",
+          "commands[].use",
+          "contract",
+          "errors",
+          "errors[].code",
+          "errors[].exit",
+          "exits",
+          "exits[].code",
+          "exits[].meaning",
+          "global_flags",
+          "global_flags[].default",
+          "global_flags[].name",
+          "global_flags[].short",
+          "global_flags[].type",
+          "global_flags[].usage"
+        ]
+      },
+      {
+        "path": "status",
+        "use": "kongkow status",
+        "short": "Whether the scheduler runs, the next items and those that failed in the last 7 days; it only shows",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "failed",
+          "failed[].approved",
+          "failed[].at",
+          "failed[].channel",
+          "failed[].created_at",
+          "failed[].held_by",
+          "failed[].id",
+          "failed[].post",
+          "failed[].result",
+          "failed[].status",
+          "failed[].updated_at",
+          "failed[].url",
+          "next",
+          "next[].approved",
+          "next[].at",
+          "next[].channel",
+          "next[].created_at",
+          "next[].held_by",
+          "next[].id",
+          "next[].post",
+          "next[].result",
+          "next[].status",
+          "next[].updated_at",
+          "next[].url",
+          "scheduler",
+          "scheduler.last_round",
+          "scheduler.running"
+        ]
+      },
+      {
+        "path": "test",
+        "use": "kongkow test \"[NAME|@GROUP|PATTERN\" \"...]\"",
+        "short": "Test channels: each one's own test; none named tests every channel",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "results",
+          "results[].channel",
+          "results[].code",
+          "results[].detail",
+          "results[].error",
+          "results[].ok",
+          "results[].provider",
+          "results[].to"
+        ]
+      },
+      {
+        "path": "version",
+        "use": "kongkow version",
+        "short": "Print kongkow's version, its output contract and its home folder",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "arch",
+          "contract",
+          "go",
+          "home",
+          "os",
+          "version"
+        ]
+      }
+    ],
+    "global_flags": [
+      {
+        "name": "dry-run",
+        "type": "bool",
+        "default": "false",
+        "usage": "show what would change or be sent; write and send nothing"
+      },
+      {
+        "name": "output",
+        "short": "o",
+        "type": "string",
+        "usage": "json|text (default: text at a terminal, json when piped)"
+      },
+      {
+        "name": "pretty",
+        "type": "bool",
+        "default": "false",
+        "usage": "indent JSON"
+      },
+      {
+        "name": "yes",
+        "type": "bool",
+        "default": "false",
+        "usage": "a person confirmed an action that needs one"
+      }
+    ],
+    "errors": [
+      {
+        "code": "BOOKMARK_NOT_FOUND",
+        "exit": 3
+      },
+      {
+        "code": "CHANNEL_NOT_FOUND",
+        "exit": 3
+      },
+      {
+        "code": "CONFIRM_REQUIRED",
+        "exit": 6
+      },
+      {
+        "code": "CONNECT_FAILED",
+        "exit": 4
+      },
+      {
+        "code": "CREDENTIAL_IN_USE",
+        "exit": 8
+      },
+      {
+        "code": "CREDENTIAL_KIND",
+        "exit": 2
+      },
+      {
+        "code": "CREDENTIAL_NOT_FOR_HOST",
+        "exit": 6
+      },
+      {
+        "code": "CREDENTIAL_NOT_FOUND",
+        "exit": 3
+      },
+      {
+        "code": "ERROR",
+        "exit": 1
+      },
+      {
+        "code": "EXISTS",
+        "exit": 8
+      },
+      {
+        "code": "GROUP_NOT_FOUND",
+        "exit": 3
+      },
+      {
+        "code": "MEDIA_NOT_ALLOWED",
+        "exit": 2
+      },
+      {
+        "code": "MIGRATION_PENDING",
+        "exit": 8
+      },
+      {
+        "code": "NEEDS_PERSON",
+        "exit": 6
+      },
+      {
+        "code": "NO_FOLDER",
+        "exit": 1
+      },
+      {
+        "code": "NO_SLOTS",
+        "exit": 2
+      },
+      {
+        "code": "OTHER_HOME",
+        "exit": 6
+      },
+      {
+        "code": "POST_NOT_FOUND",
+        "exit": 3
+      },
+      {
+        "code": "POST_SCHEDULED",
+        "exit": 8
+      },
+      {
+        "code": "POST_TOO_LONG",
+        "exit": 2
+      },
+      {
+        "code": "PROTECTED_CHANNEL",
+        "exit": 6
+      },
+      {
+        "code": "QUEUE_FULL",
+        "exit": 8
+      },
+      {
+        "code": "REMOTE_REFUSED",
+        "exit": 5
+      },
+      {
+        "code": "SAFETY_SETTING",
+        "exit": 6
+      },
+      {
+        "code": "SCHEDULER_RUNNING",
+        "exit": 8
+      },
+      {
+        "code": "SCHEDULE_NOT_FOUND",
+        "exit": 3
+      },
+      {
+        "code": "SCHEDULE_NOT_PENDING",
+        "exit": 8
+      },
+      {
+        "code": "STATE_CORRUPT",
+        "exit": 1
+      },
+      {
+        "code": "STORE_KEY_CHANGED",
+        "exit": 1
+      },
+      {
+        "code": "STORE_NEWER",
+        "exit": 1
+      },
+      {
+        "code": "TIMEOUT",
+        "exit": 7
+      },
+      {
+        "code": "USAGE",
+        "exit": 2
+      },
+      {
+        "code": "VAULT_LOCKED",
+        "exit": 1
+      },
+      {
+        "code": "WRITE_FAILED",
+        "exit": 1
+      }
+    ],
+    "exits": [
+      {
+        "code": 0,
+        "meaning": "ok"
+      },
+      {
+        "code": 1,
+        "meaning": "error"
+      },
+      {
+        "code": 2,
+        "meaning": "usage: the command, an argument or a flag is wrong"
+      },
+      {
+        "code": 3,
+        "meaning": "not found"
+      },
+      {
+        "code": 4,
+        "meaning": "could not connect"
+      },
+      {
+        "code": 5,
+        "meaning": "the network refused, or some channels of a publish failed"
+      },
+      {
+        "code": 6,
+        "meaning": "policy: a person must agree, or do it"
+      },
+      {
+        "code": 7,
+        "meaning": "timeout"
+      },
+      {
+        "code": 8,
+        "meaning": "conflict: the state is not what the command expected"
+      }
+    ]
+  },
+  "meta": {
+    "contract": 2,
+    "version": "v1.0.0",
+    "duration_ms": 2
+  }
+}

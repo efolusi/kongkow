@@ -1,7 +1,9 @@
 import type { ReactNode } from "react"
 import { ArrowRight } from "lucide-react"
 import { BrandMark } from "@/components/shared/brand-mark"
+import { DestinationIcon } from "@/components/features/landing/destination-icon"
 import { LandingThemeToggle } from "@/components/features/landing/landing-theme-toggle"
+import { PublishFlow } from "@/components/features/landing/publish-flow"
 import {
   COPY,
   INSTALL_LINE,
@@ -10,6 +12,7 @@ import {
   RELEASES_URL,
   REPO_URL,
   type Lang,
+  type Run,
 } from "@/lib/landing/copy"
 import { LEGAL_ENTITY } from "@/lib/legal/constants"
 
@@ -58,6 +61,28 @@ function Code({ lines, label, className = "" }: { lines: readonly string[]; labe
   return (
     <pre className={`kl-code ${className}`.trim()} role="group" aria-label={label}>
       <code>{lines.join("\n")}</code>
+    </pre>
+  )
+}
+
+/** Commands with the lines they print. A command is marked with a prompt (CSS, not copied), its output is quieter. */
+function Runs({ runs, label }: { runs: readonly Run[]; label: string }) {
+  return (
+    <pre className="kl-code" role="group" aria-label={label}>
+      <code>
+        {runs.map((run, index) => (
+          <span key={run.command} className="kl-run">
+            {index === 0 ? null : run.output || runs[index - 1]?.output ? "\n\n" : "\n"}
+            <span className="kl-run__cmd">{run.command}</span>
+            {run.output?.map((line) => (
+              <span key={line} className="kl-run__out">
+                {"\n"}
+                {line}
+              </span>
+            ))}
+          </span>
+        ))}
+      </code>
     </pre>
   )
 }
@@ -118,7 +143,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
               <a href={REPO_URL} className="kl-btn kl-btn--primary kl-btn--arrow">
                 {c.hero.github}
                 <span className="kl-btn__arrow" aria-hidden>
-                  <ArrowRight />
+                  <ArrowRight aria-hidden />
                 </span>
               </a>
               <a href={LATEST_RELEASE_URL} className="kl-btn kl-btn--outline">
@@ -129,6 +154,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
               <span className="kl-dot" aria-hidden />
               <span>{c.hero.proof}</span>
             </p>
+            <PublishFlow labels={c.flow} destinations={c.destinations.items} />
           </div>
         </section>
 
@@ -147,7 +173,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
                       <Inline text={row.body} />
                     </p>
                   </div>
-                  <Code lines={row.commands} label={row.label} />
+                  <Runs runs={row.runs} label={row.label} />
                 </div>
               ))}
             </div>
@@ -163,7 +189,12 @@ export function LandingPage({ lang }: { lang: Lang }) {
             <ul className="kl-connectors">
               {c.destinations.items.map((item) => (
                 <li key={item.name} className="kl-connector">
-                  <span className="kl-connector__name">{item.name}</span>
+                  <span className="kl-connector__name">
+                    <span className="kl-connector__icon">
+                      <DestinationIcon kind={item.kind} />
+                    </span>
+                    {item.name}
+                  </span>
                   <p className="kl-connector__note">
                     <Inline text={item.note} />
                   </p>
@@ -206,7 +237,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
               <a href={REPO_URL} className="kl-btn kl-btn--cream kl-btn--arrow">
                 {c.hero.github}
                 <span className="kl-btn__arrow" aria-hidden>
-                  <ArrowRight />
+                  <ArrowRight aria-hidden />
                 </span>
               </a>
               <a href={LATEST_RELEASE_URL} className="kl-textlink">

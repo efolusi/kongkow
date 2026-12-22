@@ -34,10 +34,6 @@ describe("the landing page copy", () => {
     expect(leaves(id).map(([path]) => path).sort()).toEqual(leaves(en).map(([path]) => path).sort())
   })
 
-  it("keeps the commands the same in both languages", () => {
-    expect(COPY.id.what.rows.map((row) => row.commands)).toEqual(COPY.en.what.rows.map((row) => row.commands))
-  })
-
   it("has no em dash or en dash", () => {
     const hits = LANGS.flatMap((lang) => leaves(COPY[lang]).filter(([, text]) => /[\u2013\u2014]/.test(text)))
     expect(hits).toEqual([])
@@ -61,19 +57,9 @@ describe("the landing page copy", () => {
     }
   })
 
-  // The commands the v0.2.0 binary has (`kongkow --help`, checked 2026-12-19) and the
-  // flags the page uses. A command or flag that is not here is a typo or has drifted.
-  const COMMANDS = ["post draft", "post publish", "post schedule", "post status", "doctor", "audit", "guide install"]
-  const FLAGS = ["--title", "--body", "--to", "--dry-run", "--at", "--run", "--every", "--limit", "--reveal", "--yes", "-o"]
-
-  function commandsIn(text: string): string[] {
-    const fromRows = text.split("\n").filter((line) => line.startsWith("kongkow "))
-    const inline = [...text.matchAll(/`(kongkow [^`]+)`/g)].map((m) => m[1])
-    return [...fromRows, ...inline]
-  }
-
   it("shows a scheduling date that cannot pass, and says it is a sample", () => {
-    // `post schedule --at` takes an absolute time only, and a past time is sent at once.
+    // `post publish --at` takes an absolute time only and refuses a past one
+    // (internal/cli/post.go at v1.0.0), so a sample date must stay in the future.
     for (const lang of LANGS) {
       const years = leaves(COPY[lang]).flatMap(([, text]) => [...text.matchAll(/--at '(\d{4})-/g)].map((m) => Number(m[1])))
       expect(years.length, lang).toBeGreaterThan(0)
@@ -82,17 +68,13 @@ describe("the landing page copy", () => {
     }
   })
 
-  it("uses only commands and flags of the released command line", () => {
+  it("names the commands only where test/cli-commands.test.ts checks them", () => {
+    // That test reads the rows' runs and inline code. A command in any other form would slip past it.
     for (const lang of LANGS) {
-      const lines = leaves(COPY[lang]).flatMap(([, text]) => commandsIn(text))
-      expect(lines.length).toBeGreaterThan(8)
-      for (const line of lines) {
-        const body = line.replace(/^kongkow /, "")
-        expect(COMMANDS.some((name) => body === name || body.startsWith(`${name} `)), `${lang}: ${line}`).toBe(true)
-        for (const flag of line.match(/(?<=\s)--?[a-z][a-z-]*/g) ?? []) {
-          expect(FLAGS, `${lang}: ${line}`).toContain(flag)
-        }
-      }
+      const bare = leaves(COPY[lang])
+        .filter(([path]) => !/\.runs\[\d+\]\./.test(path))
+        .filter(([, text]) => /\bkongkow (post|schedule|agent|channel|credential|audit|status|doctor) /i.test(text.replace(/`[^`]*`/g, "")))
+      expect(bare, lang).toEqual([])
     }
   })
 })
