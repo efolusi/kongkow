@@ -232,7 +232,21 @@ a.kl-brand, a.kl-brand:hover { color: var(--text-primary); }
   border-radius: 16px;
   background: var(--surface-card);
 }
-.kl-connector__name { font-size: 16px; font-weight: 600; line-height: 24px; }
+.kl-connector__name { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; line-height: 24px; }
+/* One icon per destination, one family (destination-icon.tsx), on a quiet disc. */
+.kl-connector__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--brand-700);
+}
+[data-theme="dark"] .kl-connector__icon { color: var(--brand-300); }
+.kl-connector__icon svg { width: 18px; height: 18px; display: block; }
 .kl-note { max-width: 640px; margin: 32px auto 0; text-align: center; font-size: 14px; line-height: 1.65; color: var(--text-muted); }
 
 /* FAQ */
@@ -345,6 +359,9 @@ a.kl-flink:hover, .kl-flink:hover { color: var(--text-primary); }
   overflow-wrap: anywhere;
 }
 .kl-code code { font: inherit; }
+/* A command and the lines it prints (landing-page.tsx, Runs). The prompt is generated, so a copy holds the command only. */
+.kl-run__cmd::before { content: "$ "; color: var(--text-muted); }
+.kl-run__out { color: var(--text-secondary); }
 .kl-code:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--focus-ring-color);
@@ -391,6 +408,63 @@ a.kl-lang:hover { background: var(--surface-sunken); border-color: var(--border-
 @media (max-width: 1020px) {
   .kl-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
+
+/* ── Flow figure (publish-flow.tsx) ─────────────────────── */
+.kl-flow { max-width: 1000px; margin: 48px auto 0; }
+.kl-flow__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.kl-flow__svg--tall { display: none; max-width: 420px; margin: 0 auto; }
+.kl-flow__cap { max-width: 560px; margin: 16px auto 0; font-size: 14px; line-height: 1.65; color: var(--text-muted); }
+.kl-flow__frame { fill: var(--surface-subtle); stroke: var(--border-strong); stroke-width: 1; }
+.kl-flow__box { fill: var(--surface-card); stroke: var(--border-default); stroke-width: 1; }
+.kl-flow__box--check { stroke: var(--brand-600); stroke-width: 1.5; }
+.kl-flow__t { fill: var(--text-primary); font-family: "Figtree", ui-sans-serif, system-ui, sans-serif; font-size: 13px; }
+.kl-flow__t--frame { fill: var(--text-secondary); font-size: 14px; font-weight: 600; }
+.kl-flow__t--title { font-family: "Bricolage Grotesque", "Figtree", sans-serif; font-size: 16px; font-weight: 700; }
+.kl-flow__t--name { font-size: 15px; font-weight: 600; }
+.kl-flow__t--note { fill: var(--text-secondary); font-size: 12.5px; }
+.kl-flow__t--mono { fill: var(--text-secondary); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; }
+.kl-flow__t--proof { fill: var(--success-600); font-size: 12.5px; font-weight: 600; }
+.kl-flow__icon { color: var(--text-primary); }
+.kl-flow__icon--muted { color: var(--text-secondary); }
+.kl-flow__icon--brand { color: var(--brand-600); }
+.kl-flow__icon--ok { color: var(--success-600); }
+.kl-flow__sent, .kl-flow__tip { fill: none; stroke: var(--brand-600); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.kl-flow__proof { fill: none; stroke: var(--success-600); stroke-width: 1.5; stroke-dasharray: 4 5; stroke-linecap: round; }
+.kl-flow__proof--tip { stroke-dasharray: none; stroke-linejoin: round; }
+.kl-flow__key { fill: none; stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 3 4; stroke-linecap: round; stroke-linejoin: round; }
+.kl-flow__key--tip { stroke-dasharray: none; }
+[data-theme="dark"] .kl-flow__box--check,
+[data-theme="dark"] .kl-flow__sent,
+[data-theme="dark"] .kl-flow__tip { stroke: var(--brand-400); }
+[data-theme="dark"] .kl-flow__icon--brand { color: var(--brand-400); }
+/* Below 900 px the wide drawing would shrink its words under 11 px: the tall one takes over. */
+@media (max-width: 900px) {
+  .kl-flow { margin-top: 40px; }
+  .kl-flow__svg--wide { display: none; }
+  .kl-flow__svg--tall { display: block; }
+  /* The tall drawing is 360 units wide and shown at the column's width: larger words keep it readable on a phone. */
+  .kl-flow__svg--tall .kl-flow__t { font-size: 14px; }
+  .kl-flow__svg--tall .kl-flow__t--frame { font-size: 15px; }
+  .kl-flow__svg--tall .kl-flow__t--title { font-size: 17px; }
+  .kl-flow__svg--tall .kl-flow__t--name { font-size: 16px; }
+  .kl-flow__svg--tall .kl-flow__t--mono { font-size: 13px; }
+}
+@media (max-width: 640px) {
+  /* Into the 24 px gutter: the frame inside the drawing keeps its own margin. */
+  .kl-flow__svg--tall { width: calc(100% + 32px); margin-inline: -16px; }
+}
+/* The one moment of the page: the post goes out, then the proof comes back. Once, under 2 s. */
+@media (prefers-reduced-motion: no-preference) {
+  .kl-flow__sent:not(.kl-flow__sent--still) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: kl-flow-draw 520ms var(--ease-out) var(--kl-flow-delay, 0ms) both;
+  }
+  .kl-flow__tip { animation: kl-flow-in 160ms var(--ease-out) calc(var(--kl-flow-delay, 0ms) + 460ms) both; }
+  .kl-flow__back { animation: kl-flow-in 320ms var(--ease-out) var(--kl-flow-delay, 0ms) both; }
+}
+@keyframes kl-flow-draw { to { stroke-dashoffset: 0; } }
+@keyframes kl-flow-in { from { opacity: 0; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   .kl-btn, .kl-btn__arrow, .kl-lang { transition: none; }
