@@ -121,14 +121,15 @@ describe.each(LANGS)("the rendered landing page (%s)", (lang) => {
   })
 
   it("links only to places that exist", () => {
-    const pages = ["/", "/id", "/terms", "/privacy", "/data-deletion", "/security-challenge"]
+    const pages = ["/", "/id", "/terms", "/privacy", "/data-deletion", "/id/terms", "/id/privacy", "/id/data-deletion"]
     for (const { href } of anchors) {
       const ok =
         (href.startsWith("#") && ids.has(href.slice(1))) ||
         pages.includes(href) ||
         href.startsWith(`${REPO_URL}`) ||
         href === "https://efolusi.com" ||
-        href === "mailto:hi@efolusi.com"
+        href === "mailto:hi@efolusi.com" ||
+        href === "mailto:security@efolusi.com"
       expect(ok, href).toBe(true)
     }
   })

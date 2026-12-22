@@ -28,13 +28,16 @@ describe("the site's own origin", () => {
     expect(sitemap().every((e) => e.url.startsWith("https://kongkow.efolusi.com/"))).toBe(true)
   })
 
-  it("lists the landing page in both languages and the legal pages", () => {
+  it("lists the landing page and the legal pages, each in both languages", () => {
     expect(sitemap().map((e) => e.url)).toEqual([
       "https://kongkow.efolusi.com/",
       "https://kongkow.efolusi.com/id",
       "https://kongkow.efolusi.com/terms",
+      "https://kongkow.efolusi.com/id/terms",
       "https://kongkow.efolusi.com/privacy",
+      "https://kongkow.efolusi.com/id/privacy",
       "https://kongkow.efolusi.com/data-deletion",
+      "https://kongkow.efolusi.com/id/data-deletion",
     ])
   })
 

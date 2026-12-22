@@ -17,7 +17,8 @@
  * Backticks in a string render as inline code (see Inline in the landing page).
  */
 
-import { CONTACT_EMAIL, EFOLUSI_URL } from "../addresses"
+import { CONTACT_EMAIL, EFOLUSI_URL, SECURITY_EMAIL } from "../addresses"
+import { LEGAL_PATHS } from "../legal/part"
 
 export type Lang = "en" | "id"
 
@@ -309,10 +310,10 @@ const en: Copy = {
     legal: {
       title: "Legal",
       links: [
-        { label: "Terms of service", href: "/terms" },
-        { label: "Privacy policy", href: "/privacy" },
-        { label: "Data deletion", href: "/data-deletion" },
-        { label: "Security challenge", href: "/security-challenge" },
+        { label: "Terms of service", href: LEGAL_PATHS.terms.en },
+        { label: "Privacy notice", href: LEGAL_PATHS.privacy.en },
+        { label: "Data deletion", href: LEGAL_PATHS["data-deletion"].en },
+        { label: "Report a security issue", href: `mailto:${SECURITY_EMAIL}` },
       ],
     },
     rights: "All rights reserved.",
@@ -505,10 +506,10 @@ const id: Copy = {
     legal: {
       title: "Legal",
       links: [
-        { label: "Ketentuan layanan (Inggris)", href: "/terms" },
-        { label: "Kebijakan privasi (Inggris)", href: "/privacy" },
-        { label: "Penghapusan data (Inggris)", href: "/data-deletion" },
-        { label: "Tantangan keamanan (Inggris)", href: "/security-challenge" },
+        { label: "Ketentuan layanan", href: LEGAL_PATHS.terms.id },
+        { label: "Pemberitahuan privasi", href: LEGAL_PATHS.privacy.id },
+        { label: "Penghapusan data", href: LEGAL_PATHS["data-deletion"].id },
+        { label: "Laporkan masalah keamanan", href: `mailto:${SECURITY_EMAIL}` },
       ],
     },
     rights: "Seluruh hak dilindungi.",

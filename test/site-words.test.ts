@@ -4,7 +4,10 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { LandingPage } from "../components/features/landing/landing-page"
+import { LegalDocument } from "../components/features/legal/legal-document"
 import { COPY, LANGS } from "../lib/landing/copy"
+import { parseInline } from "../lib/legal/base/legal-inline.js"
+import { BASE, LEGAL_PAGES } from "../lib/legal/part"
 
 /**
  * The site shows Kongkow as the product it is. Its text never calls a part of
@@ -18,14 +21,41 @@ import { COPY, LANGS } from "../lib/landing/copy"
  * page of `next build` (.next/server/app). The last needs a build: without one it
  * is skipped, and CI runs this file again after the build with
  * KONGKOW_REQUIRE_BUILD=1, which turns the skip into a failure.
+ *
+ * One exception: the base legal text in lib/legal/base is a copy this site may
+ * not edit, and it uses "for example" and "belum" in their plain sense (not
+ * about the product). A word counts as the base's only where the words around
+ * it are base text too; the same word in the Kongkow part still fails.
  */
 
 // "belum" (not yet) and "sketch" / "sketsa" hedge the product's state; no page uses them honestly today, so none is allowed.
 const BANNED = /\b(samples?|examples?|placeholders?|early|beta|planned|sketch\w*|not (?:yet )?built|contoh\w*|pengganti\w*|sketsa\w*|belum)\b/gi
 
-/** Each banned word in a text, with the words around it. */
+/** Every string leaf of a value. */
+function strings(value: unknown): string[] {
+  if (typeof value === "string") return [value]
+  if (Array.isArray(value)) return value.flatMap(strings)
+  if (value && typeof value === "object") return Object.values(value).flatMap(strings)
+  return []
+}
+
+const squash = (text: string) => text.replace(/\s+/g, "").toLowerCase()
+
+/** The base legal text as a page shows it (link labels, not their markup), without spaces. */
+const BASE_TEXT = squash(
+  LANGS.flatMap((lang) => strings(BASE[lang]))
+    .map((s) => parseInline(s, "en").map((p) => p.text).join(""))
+    .join("\n"),
+)
+
+/** Each banned word in a text that is not part of the base legal text, with the words around it. */
 function hits(where: string, text: string): string[] {
-  return [...text.matchAll(BANNED)].map((m) => `${where}: "${text.slice(Math.max(0, (m.index ?? 0) - 40), (m.index ?? 0) + m[0].length + 20).replace(/\s+/g, " ")}"`)
+  return [...text.matchAll(BANNED)]
+    .filter((m) => {
+      const at = m.index ?? 0
+      return !BASE_TEXT.includes(squash(text.slice(Math.max(0, at - 16), at + m[0].length + 16)))
+    })
+    .map((m) => `${where}: "${text.slice(Math.max(0, (m.index ?? 0) - 40), (m.index ?? 0) + m[0].length + 20).replace(/\s+/g, " ")}"`)
 }
 
 function files(dir: string, ext: RegExp): string[] {
@@ -37,19 +67,11 @@ function files(dir: string, ext: RegExp): string[] {
   })
 }
 
-/** Every string leaf of a value. */
-function strings(value: unknown): string[] {
-  if (typeof value === "string") return [value]
-  if (Array.isArray(value)) return value.flatMap(strings)
-  if (value && typeof value === "object") return Object.values(value).flatMap(strings)
-  return []
-}
-
 /** The words a person or a screen reader gets from an HTML page: text and the attributes that are read out. */
 function pageText(html: string): string {
   const body = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
   const read = [...body.matchAll(/\s(?:aria-label|alt|title|content|placeholder)="([^"]*)"/gi)].map((m) => m[1])
-  return `${body.replace(/<[^>]+>/g, " ")} ${read.join(" ")}`.replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&")
+  return `${body.replace(/<[^>]+>/g, " ")} ${read.join(" ")}`.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
 }
 
 describe("the words the site shows", () => {
@@ -61,6 +83,13 @@ describe("the words the site shows", () => {
     expect(hits("t", "baru sebatas sketsa, belum ada")).toHaveLength(2)
     expect(hits("page", pageText('<input placeholder="an example">'))).toHaveLength(1)
     expect(hits("t", "Dates and IDs differ on your machine. Segera hadir.")).toEqual([])
+  })
+
+  it("lets a banned word through only inside the copied base legal text", () => {
+    expect(hits("t", "Data you send us yourself, for example when you write to us, is covered by this notice.")).toEqual([])
+    expect(hits("t", "Bila menurut Anda kami belum menangani data Anda")).toEqual([])
+    expect(hits("t", "Kongkow, for example, is early")).toHaveLength(2)
+    expect(hits("t", "Fitur ini belum ada")).toHaveLength(1)
   })
 
   it("are free of hedging words in the copy, in English and Indonesian", () => {
@@ -83,6 +112,15 @@ describe("the words the site shows", () => {
     expect(pageText(html).length).toBeGreaterThan(3000)
     expect(hits(lang, pageText(html))).toEqual([])
   })
+
+  it.each(LEGAL_PAGES.flatMap((page) => LANGS.map((lang) => [page, lang] as const)))(
+    "are free of hedging words on the rendered %s page (%s)",
+    (page, lang) => {
+      const html = renderToStaticMarkup(createElement(LegalDocument, { page, lang }))
+      expect(pageText(html).length).toBeGreaterThan(1500)
+      expect(hits(`${page} ${lang}`, pageText(html))).toEqual([])
+    },
+  )
 
   const built = files(".next/server/app", /\.html$/)
   const required = process.env.KONGKOW_REQUIRE_BUILD === "1"
