@@ -1,13 +1,16 @@
 # Kongkow site
 
-The website of Kongkow: the landing page, privacy, terms, data deletion and the security challenge.
+The website of Kongkow: the landing page, the terms of service, the privacy notice and data deletion.
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `kongkow` (`wrangler.jsonc`).
 
 The landing page presents the open-source command line (https://github.com/sgnd/kongkow). It is English at `/` and
 Indonesian at `/id`. All its text is in `lib/landing/copy.ts`, and every claim there must match the command line's
 README, CHANGELOG or `--help`. Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is
 right on both and every page is prerendered at build time (no page reads the request).
-Terms, privacy and data deletion were written for the retired hosted service and say so in a note at the top.
+The legal pages, in English and in Indonesian under `/id`, are the base text that every Efolusi product shares with
+the Kongkow part joined into it. The base is copied, unchanged, into `lib/legal/base/` from efolusi/efolusi at one
+commit (named at the top of each copy; how to copy it again: `docs/legal-base.md` of that repository). The Kongkow
+part is `lib/legal/part-en.ts` and `part-id.ts`, and `lib/legal/pages.ts` joins the two.
 
 Three rules keep the pages honest and fast, each held by a test:
 
@@ -28,11 +31,12 @@ The site's own origin is `https://kongkow.efolusi.com` (`NEXT_PUBLIC_SITE_URL`).
 
 The app (publishing, schedule, settings) will live on its own host under `efolusi.com`, which is not decided yet
 (sign-in is at `my.efolusi.com`). Until then the site links nowhere into the app, and old links to app routes get a
-307 to the site home (`middleware.ts`). The Meta data-deletion status page, `/data-deletion/status?id=<code>`,
-stays on the site: Kongkow holds no Facebook, Instagram or Threads data yet.
+307 to the site home (`middleware.ts`).`/data-deletion/status` and the
+security challenge pages of the retired hosted service redirect to the data deletion page and to the security contact
+in the terms (`next.config.mjs`).
 
 - `app/`: the pages.
-- `content/security-bug-bounty.md`: the security challenge rules.
+- `lib/legal/`: the legal text.
 
 ## Develop
 
@@ -49,3 +53,10 @@ pnpm preview    # builds with OpenNext and serves it with wrangler, the way Clou
 
 `.github/workflows/deploy.yml` deploys from a `v*` tag on `main`, with the `CLOUDFLARE_API_TOKEN` secret and the
 `CLOUDFLARE_ACCOUNT_ID` variable of the `production` environment. Every change reaches `main` through a pull request.
+
+## License
+
+`LICENSE`. The files `lib/legal/base/legal-base-en.js`, `legal-base-id.js`, `legal-compose.js` and `legal-inline.js`
+are copied from efolusi/efolusi and stay under the Efolusi Reference License of that repository. They may stay,
+unchanged, in this repository and its forks, and may not be used for another product, site or service. The license
+in `LICENSE` of this repository does not cover them.

@@ -17,7 +17,7 @@ import {
   type Lang,
   type Run,
 } from "@/lib/landing/copy"
-import { LEGAL_ENTITY } from "@/lib/legal/constants"
+import { ENTITY } from "@/lib/legal/base/legal-base-en.js"
 
 import "./landing.css"
 
@@ -316,7 +316,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
           </div>
           <div className="kl-footer__bottom">
             <p>
-              &copy; {new Date().getFullYear()} {LEGAL_ENTITY}. {c.footer.rights}
+              &copy; {new Date().getFullYear()} {ENTITY}. {c.footer.rights}
             </p>
             <p>{c.footer.madeIn}</p>
           </div>

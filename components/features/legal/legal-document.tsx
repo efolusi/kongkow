@@ -1,107 +1,177 @@
-import type React from "react"
 import { BrandMark } from "@/components/shared/brand-mark"
-import { PATHS, REPO_URL } from "@/lib/landing/copy"
-import { LEGAL_CONTACT_EMAIL, LEGAL_EFFECTIVE_DATE, LEGAL_ENTITY } from "@/lib/legal/constants"
+import { COPY, PATHS, type Lang } from "@/lib/landing/copy"
+import { ENTITY } from "@/lib/legal/base/legal-base-en.js"
+import { parseInline } from "@/lib/legal/base/legal-inline.js"
+import { LEGAL_PATHS, type LegalBlock, type LegalPage } from "@/lib/legal/part"
+import { LEGAL_DOCS } from "@/lib/legal/pages"
 
-const LEGAL_LINKS = [
-  { href: "/terms", label: "Terms" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/data-deletion", label: "Data deletion" },
-] as const
+// Colour comes from Meridian's link token; the underline of a link inside a sentence from .kl-inline-link (globals.css).
+const link = "font-medium rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
-/** Shared shell for Kongkow's public legal pages. Server component, no session needed. */
-export function LegalDocument({
-  title,
-  intro,
-  showEffectiveDate = true,
-  retiredService = false,
-  children,
-}: {
-  title: string
-  intro?: React.ReactNode
-  showEffectiveDate?: boolean
-  /** The page was written for the retired hosted service: show the note about it, before the intro. */
-  retiredService?: boolean
-  children: React.ReactNode
-}) {
-  return (
-    <div className="min-h-screen bg-background min-w-0">
-      <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
-        <header className="space-y-4">
-          <a href={PATHS.en} className="inline-flex rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" aria-label="Kongkow home">
-            <BrandMark size={36} />
-          </a>
-          <div className="space-y-2">
-            <h1 className="text-2xl font-bold leading-tight text-foreground sm:text-3xl">{title}</h1>
-            {showEffectiveDate ? (
-              <p className="text-sm text-muted-foreground">
-                {LEGAL_ENTITY} · Effective {LEGAL_EFFECTIVE_DATE}
-              </p>
-            ) : null}
-          </div>
-          {retiredService ? <RetiredServiceNotice /> : null}
-          {intro ? <div className="text-base leading-relaxed text-foreground/90">{intro}</div> : null}
-        </header>
+/** Text with `code` spans: the Kongkow part names folders and settings that way. */
+function Text({ text }: { text: string }) {
+  return text.split(/`([^`]+)`/).map((piece, i) =>
+    i % 2 === 1 ? (
+      <code key={i} className="rounded bg-muted px-1 py-0.5 font-mono text-[0.9em] text-foreground">
+        {piece}
+      </code>
+    ) : (
+      piece
+    ),
+  )
+}
 
-        <main id="main" tabIndex={-1} className="mt-8 outline-none space-y-8 text-[0.95rem] leading-relaxed text-foreground/90">{children}</main>
+function Inline({ text, lang }: { text: string; lang: Lang }) {
+  return parseInline(text, lang).map((part, i) => {
+    if (part.type === "strong") return <strong key={i} className="font-semibold text-foreground">{part.text}</strong>
+    if (part.type === "link") {
+      return (
+        <a key={i} href={part.href} className={`${link} kl-inline-link`}>
+          {part.text}
+        </a>
+      )
+    }
+    return <Text key={i} text={part.text} />
+  })
+}
 
-        <footer className="mt-12 border-t border-border pt-6">
-          <nav aria-label="Legal">
-            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              {LEGAL_LINKS.map((link) => (
-                <li key={link.href}>
-                  <a href={link.href} className="font-medium text-foreground hover:underline">
-                    {link.label}
-                  </a>
-                </li>
+function Block({ block, lang }: { block: LegalBlock; lang: Lang }) {
+  if (typeof block === "string") {
+    return (
+      <p>
+        <Inline text={block} lang={lang} />
+      </p>
+    )
+  }
+  if ("h3" in block) {
+    return (
+      <h3 id={block.id} className="scroll-mt-6 pt-2 text-base font-semibold text-foreground">
+        <Inline text={block.h3} lang={lang} />
+      </h3>
+    )
+  }
+  if ("table" in block) {
+    return (
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr>
+              {block.table.head.map((cell) => (
+                <th key={cell} scope="col" className="border-b border-border py-2 pr-4 font-semibold text-foreground">
+                  {cell}
+                </th>
               ))}
-              <li>
-                <a href={PATHS.en} className="text-muted-foreground hover:underline">Back to Kongkow</a>
-              </li>
-            </ul>
-          </nav>
-          <p className="mt-4 text-xs text-muted-foreground">&copy; {new Date().getFullYear()} {LEGAL_ENTITY}</p>
-        </footer>
+            </tr>
+          </thead>
+          <tbody>
+            {block.table.rows.map((row) => (
+              <tr key={row[0]}>
+                {row.map((cell, i) => (
+                  <td key={i} className="border-b border-border py-2 pr-4 align-top">
+                    <Inline text={cell} lang={lang} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </div>
+    )
+  }
+  return (
+    <ul className="list-disc space-y-2 pl-5">
+      {block.ul.map((item) => (
+        <li key={item}>
+          <Inline text={item} lang={lang} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
 /**
- * Shown at the top of the legal pages that were written for the hosted Kongkow
- * service (feed, messages, groups, Settings), which is retired. The pages keep
- * their text; this note says what Kongkow is now and where to ask.
+ * Spacing is gap on flex columns, not space-y: Meridian's base.css sets an
+ * unlayered p{margin:0}, which beats the layered margin of a space-y utility.
+ *
+ * One legal page: the base text of every Efolusi product and the Kongkow part,
+ * joined in lib/legal/pages.ts. Server component; the page has no state.
  */
-export function RetiredServiceNotice() {
+export function LegalDocument({ page, lang }: { page: LegalPage; lang: Lang }) {
+  const doc = LEGAL_DOCS[page][lang]
+  const c = COPY[lang]
+  const other = c.header.otherLanguage
   return (
-    <p role="note" className="mt-4 rounded-xl border border-border bg-muted/30 p-4 text-sm leading-relaxed">
-      Kongkow is now an open-source command line (
-      <ExternalLink href={REPO_URL}>source on GitHub</ExternalLink>) that runs on your own computer. It has no account
-      and no sign-in, and it contacts a service only to publish what you ask it to publish and to test a token. The
-      hosted Kongkow service that this page describes, with its feed, messages, groups and Settings page, is retired.
-      For a question about data from that service, email{" "}
-      <ExternalLink href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</ExternalLink>.
-    </p>
-  )
-}
+    <div className="min-h-screen min-w-0 bg-background">
+      <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
+        <header className="flex flex-col gap-6">
+          <div className="flex items-center justify-between gap-4">
+            <a href={PATHS[lang]} className="inline-flex rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={c.header.homeLabel}>
+              <BrandMark size={36} />
+            </a>
+            <a href={LEGAL_PATHS[page][other.lang]} hrefLang={other.lang} lang={other.lang} className={`${link} inline-flex min-h-11 items-center px-1 text-sm`}>
+              {other.label}
+            </a>
+          </div>
+          <div className="flex flex-col gap-2">
+            <h1 className="text-2xl font-bold leading-tight text-foreground sm:text-3xl">{doc.title}</h1>
+            <p className="text-sm text-muted-foreground">{doc.metaLine}</p>
+          </div>
+        </header>
 
-export function LegalSection({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-semibold text-foreground">{title}</h2>
-      {children}
-    </section>
-  )
-}
+        <main id="main" tabIndex={-1} className="mt-8 flex flex-col gap-8 text-[0.95rem] leading-relaxed text-foreground/90 outline-none">
+          <div className="flex flex-col gap-3">
+            {doc.intro.map((block, i) => (
+              <Block key={i} block={block} lang={lang} />
+            ))}
+          </div>
 
-export function LegalList({ children }: { children: React.ReactNode }) {
-  return <ul className="list-disc space-y-2 pl-5">{children}</ul>
-}
+          <nav aria-label={doc.contentsHead} className="rounded-xl border border-border p-4">
+            <p className="text-sm font-semibold text-foreground">{doc.contentsHead}</p>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
+              {doc.sections.map((section) => (
+                <li key={section.id}>
+                  <a href={`#${section.id}`} className={link}>
+                    {section.head}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
 
-export function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <a href={href} className="font-medium text-foreground underline underline-offset-2" rel="noreferrer">
-      {children}
-    </a>
+          {doc.sections.map((section) => (
+            <section key={section.id} aria-labelledby={section.id} className="flex flex-col gap-3">
+              <h2 id={section.id} className="scroll-mt-6 text-lg font-semibold text-foreground">
+                {section.head}
+              </h2>
+              {section.blocks.map((block, i) => (
+                <Block key={i} block={block} lang={lang} />
+              ))}
+            </section>
+          ))}
+        </main>
+
+        <footer className="mt-12 border-t border-border pt-6">
+          <nav aria-label={c.footer.legal.title}>
+            <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+              {c.footer.legal.links.map((item) => (
+                <li key={item.href}>
+                  <a href={item.href} className={`${link} inline-flex min-h-11 items-center`} aria-current={item.href === LEGAL_PATHS[page][lang] ? "page" : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a href={PATHS[lang]} className={`${link} inline-flex min-h-11 items-center`}>
+                  {c.header.homeLabel}
+                </a>
+              </li>
+            </ul>
+          </nav>
+          <p className="mt-4 text-xs text-muted-foreground">
+            &copy; {new Date().getFullYear()} {ENTITY}
+          </p>
+        </footer>
+      </div>
+    </div>
   )
 }

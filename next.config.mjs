@@ -15,6 +15,16 @@ const nextConfig = {
   experimental: {
     globalNotFound: true,
   },
+  // Pages that are gone. The status page of a Meta data-deletion callback and
+  // the security challenge pages belonged to the retired hosted service; their
+  // readers now find the data deletion page and the security contact.
+  async redirects() {
+    return [
+      { source: "/data-deletion/status", destination: "/data-deletion", permanent: true },
+      { source: "/security-challenge", destination: "/terms#reports", permanent: true },
+      { source: "/security-challenge/:path*", destination: "/terms#reports", permanent: true },
+    ];
+  },
   // Security headers (ZAP 10021, 10035, 10038, 10063, 90004). See docs/README.md.
   // On Vercel, vercel.json adds same headers for /robots.txt and /_next/static/*. With nginx, set headers only in nginx to avoid duplicates (10020, 10035).
   async headers() {
@@ -32,10 +42,10 @@ const nextConfig = {
         key: "Content-Security-Policy",
         value: [
           "default-src 'self'",
-          // static.cloudflareinsights.com: Cloudflare auto-injects its Web
-          // Analytics beacon into proxied HTML, so the host must be allowed
-          // or the console fills with CSP violations.
-          "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
+          // No analytics host: the privacy notice says the site runs no
+          // analytics (lib/legal/part-en.ts, section "site"), and this policy
+          // is what keeps a script from another host off the page.
+          "script-src 'self' 'unsafe-inline'",
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' data: blob: https:",
           "media-src 'self' blob: https:",

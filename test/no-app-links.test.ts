@@ -1,15 +1,10 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
-import { createElement } from "react"
-import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import DataDeletionPage from "../app/(en)/data-deletion/page"
-import PrivacyPage from "../app/(en)/privacy/page"
-import TermsPage from "../app/(en)/terms/page"
 
 // The app has no host yet, so nothing the site renders may
 // link to one: a live page must not show dead links.
-const ROOTS = ["app", "components", "content", "lib", "middleware.ts"]
+const ROOTS = ["app", "components", "lib", "middleware.ts"]
 
 function files(path: string): string[] {
   if (statSync(path).isFile()) return [path]
@@ -40,21 +35,5 @@ describe("links to the app", () => {
 
   it("no file in public/landing shows the retired app", () => {
     expect(() => readdirSync("public/landing")).toThrow()
-  })
-})
-
-// These pages were written for the retired hosted service. They keep their text and
-// say so in a note at the top, so nobody is sent to a Settings page that does not exist.
-describe("legal pages written for the retired service", () => {
-  it.each([
-    ["terms", TermsPage],
-    ["privacy", PrivacyPage],
-    ["data deletion", DataDeletionPage],
-  ])("the %s page says the hosted service is retired and where to ask", (_name, Page) => {
-    const html = renderToStaticMarkup(createElement(Page))
-    expect(html).toContain('role="note"')
-    expect(html).toContain("is retired")
-    expect(html).toContain("mailto:hi@efolusi.com")
-    expect(html).toContain("https://github.com/sgnd/kongkow")
   })
 })

@@ -452,10 +452,19 @@
 /* Anchor buttons: Meridian's base.css ships an UNLAYERED `a{color:var(--text-link)}`
    and `a:hover{color:var(--accent-hover)}`. Because they are unlayered they beat the
    `.ef-btn--*` variant text colors (which live in `@layer meridian`) whenever a button
-   is rendered as an <a>/<Link> (landing CTAs, security-challenge, reset-password) —
+   is rendered as an <a>/<Link> (landing CTAs) —
    which made filled CTAs render link-brown text on the dark accent fill (low contrast).
    Re-assert each variant's text color for anchor buttons, unlayered, so anchor CTAs
    match <button> exactly. Product-side only — no Meridian-core edit. */
+/* A link inside a sentence of a legal page needs more than its colour (WCAG 1.4.1).
+   Meridian's unlayered :where(a) sets text-decoration:none, which beats the layered
+   `underline` utility, so the underline is set here, unlayered too. */
+a.kl-inline-link,
+a.kl-inline-link:hover {
+  text-decoration-line: underline;
+  text-underline-offset: 0.15em;
+}
+
 a.ef-btn--primary,
 a.ef-btn--primary:hover {
   color: var(--accent-contrast);
