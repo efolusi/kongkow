@@ -29,9 +29,13 @@ describe("links to the app", () => {
     expect(source).not.toMatch(/sign[ -]?in|ACCOUNT_URL/i)
   })
 
-  it("the landing page uses plain anchors, so a click between / and /id is a full page load", () => {
-    // The two languages are two root layouts, each with its own <html lang>.
-    expect(readFileSync("components/features/landing/landing-page.tsx", "utf8")).not.toMatch(/from "next\/link"/)
+  it("every page uses plain anchors, not next/link", () => {
+    // The two languages are two root layouts, each with its own <html lang>, so a
+    // click between / and /id is a full page load anyway. And next/link prefetches
+    // every page it links to (its data, its stylesheet, its code): on a slow link a
+    // legal page kept loading the home page long after it was shown.
+    const hits = ["app", "components"].flatMap(files).filter((f) => /\.tsx?$/.test(f) && /from "next\/link"/.test(readFileSync(f, "utf8")))
+    expect(hits).toEqual([])
   })
 
   it("no file in public/landing shows the retired app", () => {

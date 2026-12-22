@@ -1,5 +1,5 @@
-import Link from "next/link"
 import { BrandMark } from "@/components/shared/brand-mark"
+import { PATHS } from "@/lib/landing/copy"
 
 import "@/components/features/landing/landing.css"
 
@@ -9,10 +9,10 @@ export function NotFoundPage() {
     <div className="kl">
       <header className="kl-header">
         <div className="kl-wrap kl-header__row">
-          <Link href="/" className="kl-brand" aria-label="Kongkow home">
+          <a href={PATHS.en} className="kl-brand" aria-label="Kongkow home">
             <BrandMark size={30} />
             <span className="kl-brand__word">Kongkow</span>
-          </Link>
+          </a>
         </div>
       </header>
       <main id="main" tabIndex={-1} className="kl-sec outline-none">
@@ -23,9 +23,9 @@ export function NotFoundPage() {
             The link may be old, or the page may have moved.
           </p>
           <div className="kl-hero__ctas">
-            <Link href="/" className="kl-btn kl-btn--primary">
+            <a href={PATHS.en} className="kl-btn kl-btn--primary">
               Go to Kongkow
-            </Link>
+            </a>
           </div>
         </div>
       </main>

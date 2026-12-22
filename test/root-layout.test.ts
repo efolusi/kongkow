@@ -30,3 +30,14 @@ describe("the root layouts", () => {
     expect(indonesianMetadata.description).toBe(COPY.id.meta.description)
   })
 })
+
+describe("the fonts of the first screen", () => {
+  it("preload the body font on every page, in both layouts, and not the 200 KB display font", () => {
+    // lib/fonts.ts: the display font has a size-matched stand-in, so a preload of it only slows the first paint.
+    for (const Layout of [EnglishLayout, IndonesianLayout]) {
+      const html = render(Layout)
+      expect(html).toMatch(/<link rel="preload" href="[^"]*Figtree-Variable[^"]*\.woff2" as="font"[^>]*crossorigin/)
+      expect(html).not.toMatch(/rel="preload"[^>]*BricolageGrotesque/)
+    }
+  })
+})

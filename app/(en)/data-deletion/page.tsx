@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { ExternalLink, LegalDocument, LegalList, LegalSection } from "@/components/features/legal/legal-document"
 import { EFOLUSI_ACCOUNT_URL, LEGAL_CONTACT_EMAIL } from "@/lib/legal/constants"
 
@@ -59,7 +58,7 @@ export default function DataDeletionPage() {
         <p>
           If you cannot sign in, email <ExternalLink href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</ExternalLink>{" "}
           from the address on your Efolusi account with the subject &quot;Kongkow data deletion&quot;. We may ask you to
-          confirm that the account is yours. See the <Link href="/privacy" className={inlineLink}>privacy policy</Link>{" "}
+          confirm that the account is yours. See the <a href="/privacy" className={inlineLink}>privacy policy</a>{" "}
           for what Kongkow stores.
         </p>
       </LegalSection>

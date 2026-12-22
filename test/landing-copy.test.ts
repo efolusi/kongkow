@@ -2,7 +2,7 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { LandingPage } from "../components/features/landing/landing-page"
-import { COPY, INSTALL_LINE, LANGS, PATHS, REPO_URL, type Lang } from "../lib/landing/copy"
+import { COPY, INSTALL_LINE, LANGS, PATHS, REPO_URL, scheduleAt, type Lang } from "../lib/landing/copy"
 import { landingMetadata } from "../lib/landing/metadata"
 
 /** Every string leaf of a value, with its path. */
@@ -57,14 +57,33 @@ describe("the landing page copy", () => {
     }
   })
 
-  it("shows a scheduling date that cannot pass, and says it is a sample", () => {
+  it("shows a scheduling date a reader can still run 12 months after the build, and says dates and IDs differ", () => {
     // `post publish --at` takes an absolute time only and refuses a past one
-    // (internal/cli/post.go at v1.0.0), so a sample date must stay in the future.
+    // (internal/cli/post.go at v1.0.0). The page is prerendered, so the date is
+    // fixed at the build and must stay ahead for as long as a deploy may live.
+    // The test runs in the same CI job as the build, so "now" is the build date.
+    const now = new Date()
+    const day = 24 * 60 * 60 * 1000
     for (const lang of LANGS) {
-      const years = leaves(COPY[lang]).flatMap(([, text]) => [...text.matchAll(/--at '(\d{4})-/g)].map((m) => Number(m[1])))
-      expect(years.length, lang).toBeGreaterThan(0)
-      for (const year of years) expect(year, lang).toBeGreaterThanOrEqual(2090)
-      expect(COPY[lang].what.rows[2].body, lang).toMatch(lang === "en" ? /only a sample/ : /hanyalah contoh/)
+      const dates = leaves(COPY[lang]).flatMap(([, text]) => [...text.matchAll(/--at '(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})'/g)])
+      expect(dates.length, lang).toBeGreaterThan(0)
+      for (const [, y, mo, d, h, mi] of dates) {
+        const ahead = (new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi)).getTime() - now.getTime()) / day
+        expect(ahead, lang).toBeGreaterThanOrEqual(365)
+        expect(ahead, lang).toBeLessThanOrEqual(14 * 31)
+      }
+      expect(COPY[lang].what.lede, lang).toMatch(lang === "en" ? /Dates and IDs differ on your machine\./ : /Tanggal dan ID di mesin Anda akan berbeda\./)
+    }
+  })
+
+  it("keeps the scheduling date at least 12 months ahead whatever day the site is built", () => {
+    // Every day of a leap year and a plain year, including the last days of a month and of December.
+    for (let t = new Date(2027, 0, 1); t < new Date(2029, 0, 1); t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) {
+      const [date] = scheduleAt(t).split(" ")
+      const [y, m, d] = (date as string).split("-").map(Number)
+      const ahead = (new Date(y as number, (m as number) - 1, d as number, 9).getTime() - t.getTime()) / (24 * 60 * 60 * 1000)
+      expect(ahead, t.toDateString()).toBeGreaterThanOrEqual(365)
+      expect(ahead, t.toDateString()).toBeLessThanOrEqual(14 * 31)
     }
   })
 
@@ -120,6 +139,31 @@ describe.each(LANGS)("the rendered landing page (%s)", (lang) => {
     expect(html).toContain(`href="${PATHS[other.lang]}"`)
     expect(html).toMatch(new RegExp(`hreflang="${other.lang}"`, "i"))
     expect(html).toContain(COPY[lang].header.themeToDark)
+  })
+
+  it("gives every command block a copy button, and a status line for what it did", () => {
+    const buttons = html.match(/class="kl-iconbtn kl-copy"/g) ?? []
+    expect(buttons).toHaveLength(COPY[lang].what.rows.length + 1)
+    expect(html.match(/role="status" class="kl-copy__status"/g)).toHaveLength(buttons.length)
+    expect(html).toContain(`aria-label="${COPY[lang].code.copyOne}: ${COPY[lang].hero.installLabel}"`)
+  })
+
+  it("sets the install line one word per span, so it breaks only at a space", () => {
+    const code = /<pre class="kl-code kl-code--install"[^>]*><code>([\s\S]*?)<\/code>/.exec(html)?.[1] ?? ""
+    expect(code.replace(/<[^>]*>/g, "").replace(/&#x27;/g, "'")).toBe(INSTALL_LINE)
+    expect(code.match(/class="kl-nowrap"/g)).toHaveLength(INSTALL_LINE.split(" ").length)
+  })
+
+  it("has a section menu for narrow screens, closed, that names its four sections", () => {
+    // One fixed name; aria-expanded carries open or closed.
+    expect(html).toMatch(new RegExp(`aria-expanded="false" aria-controls="kl-menu-panel" aria-label="${COPY[lang].header.menuLabel}"`))
+    const panel = /<nav id="kl-menu-panel"[^>]*hidden=""[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? ""
+    expect(panel.match(/<a href="#(install|what|destinations|faq)"/g)).toHaveLength(4)
+  })
+
+  it("names the other language in full, after its short code", () => {
+    const other = COPY[lang].header.otherLanguage
+    expect(html).toContain(`<span class="kl-lang__short">${other.short}</span><span class="kl-lang__long">${other.label}</span>`)
   })
 
   it("renders inline code for backticks and leaves no backtick behind", () => {

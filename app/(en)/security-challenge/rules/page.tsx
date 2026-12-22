@@ -1,9 +1,9 @@
 import fs from "fs"
 import path from "path"
 import type { Metadata } from "next"
-import Link from "next/link"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
+import { PATHS } from "@/lib/landing/copy"
 
 export const metadata: Metadata = {
   title: "Security Challenge Rules | Bug Bounty",
@@ -23,18 +23,18 @@ export default function SecurityChallengeRulesPage() {
     <div className="min-h-screen bg-background min-w-0">
       <header className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur safe-area-inset-top">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 sm:px-6 py-3 sm:py-4">
-          <Link
+          <a
             href="/security-challenge"
             className="text-sm font-medium text-muted-foreground hover:text-foreground py-2 -my-2 min-h-[44px] min-w-[44px] inline-flex items-center"
           >
             ← Back to challenge
-          </Link>
-          <Link
-            href="/"
+          </a>
+          <a
+            href={PATHS.en}
             className="text-sm font-medium text-muted-foreground hover:text-foreground py-2 -my-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-end"
           >
             Kongkow
-          </Link>
+          </a>
         </div>
       </header>
       <main id="main" tabIndex={-1} className="outline-none mx-auto w-full max-w-3xl min-w-0 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">

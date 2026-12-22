@@ -17,7 +17,7 @@
 
 We assign each validated finding a severity tier and a point value. Points are for transparency and consistency; payout is based on the **tier**.
 
-| Severity        | Points | Description (examples) |
+| Severity        | Points | Description            |
 |-----------------|--------|--------------------------|
 | **Critical**    | 100    | Full account takeover, credential extraction, remote code execution. |
 | **High**        | 50     | Auth bypass for sensitive actions, access to another user's private data at scale, privilege escalation with clear impact. |

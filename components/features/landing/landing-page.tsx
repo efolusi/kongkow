@@ -1,9 +1,11 @@
-import type { ReactNode } from "react"
+import { Fragment, type ReactNode } from "react"
 import { ArrowRight } from "lucide-react"
 import { BrandMark } from "@/components/shared/brand-mark"
+import { CopyButton } from "@/components/features/landing/copy-button"
 import { DestinationIcon } from "@/components/features/landing/destination-icon"
 import { LandingThemeToggle } from "@/components/features/landing/landing-theme-toggle"
 import { PublishFlow } from "@/components/features/landing/publish-flow"
+import { SectionMenu } from "@/components/features/landing/section-menu"
 import {
   COPY,
   INSTALL_LINE,
@@ -11,6 +13,7 @@ import {
   PATHS,
   RELEASES_URL,
   REPO_URL,
+  type Copy,
   type Lang,
   type Run,
 } from "@/lib/landing/copy"
@@ -37,7 +40,7 @@ import "./landing.css"
  * have different root layouts (app/(en), app/(id)), each with its own `<html
  * lang>`, so a click between them has to be a full page load. Next makes one
  * for a link across root layouts anyway; a plain anchor does it without
- * relying on that. test/no-app-links.test.ts keeps next/link out of this file.
+ * relying on that. test/no-app-links.test.ts keeps next/link out of every page.
  */
 
 /** Renders `code` spans: a backtick in the copy opens and closes inline code. */
@@ -57,33 +60,50 @@ function Inline({ text }: { text: string }) {
   )
 }
 
-function Code({ lines, label, className = "" }: { lines: readonly string[]; label: string; className?: string }) {
+/** A command block with its copy button. `copy` is what the button puts on the clipboard. */
+function CodeBox({
+  copy,
+  label,
+  labels,
+  className = "",
+  children,
+}: {
+  copy: string
+  label: string
+  labels: Copy["code"]
+  className?: string
+  children: ReactNode
+}) {
+  const many = copy.includes("\n")
   return (
-    <pre className={`kl-code ${className}`.trim()} role="group" aria-label={label}>
-      <code>{lines.join("\n")}</code>
-    </pre>
+    <div className={`kl-codebox ${className}`.trim()}>
+      {children}
+      <CopyButton text={copy} label={`${many ? labels.copyMany : labels.copyOne}: ${label}`} copied={labels.copied} failed={labels.failed} />
+    </div>
   )
 }
 
 /** Commands with the lines they print. A command is marked with a prompt (CSS, not copied), its output is quieter. */
-function Runs({ runs, label }: { runs: readonly Run[]; label: string }) {
+function Runs({ runs, label, labels }: { runs: readonly Run[]; label: string; labels: Copy["code"] }) {
   return (
-    <pre className="kl-code" role="group" aria-label={label}>
-      <code>
-        {runs.map((run, index) => (
-          <span key={run.command} className="kl-run">
-            {index === 0 ? null : run.output || runs[index - 1]?.output ? "\n\n" : "\n"}
-            <span className="kl-run__cmd">{run.command}</span>
-            {run.output?.map((line) => (
-              <span key={line} className="kl-run__out">
-                {"\n"}
-                {line}
-              </span>
-            ))}
-          </span>
-        ))}
-      </code>
-    </pre>
+    <CodeBox copy={runs.map((run) => run.command).join("\n")} label={label} labels={labels}>
+      <pre className="kl-code" role="group" aria-label={label}>
+        <code>
+          {runs.map((run, index) => (
+            <span key={run.command} className="kl-run">
+              {index === 0 ? null : run.output || runs[index - 1]?.output ? "\n\n" : "\n"}
+              <span className="kl-run__cmd">{run.command}</span>
+              {run.output?.map((line) => (
+                <span key={line} className="kl-run__out">
+                  {"\n"}
+                  {line}
+                </span>
+              ))}
+            </span>
+          ))}
+        </code>
+      </pre>
+    </CodeBox>
   )
 }
 
@@ -98,6 +118,12 @@ function FooterLink({ href, children }: { href: string; children: ReactNode }) {
 export function LandingPage({ lang }: { lang: Lang }) {
   const c = COPY[lang]
   const other = c.header.otherLanguage
+  const sections = [
+    { href: "#install", label: c.header.nav.install },
+    { href: "#what", label: c.header.nav.what },
+    { href: "#destinations", label: c.header.nav.destinations },
+    { href: "#faq", label: c.header.nav.faq },
+  ]
 
   return (
     <div className="kl">
@@ -108,16 +134,19 @@ export function LandingPage({ lang }: { lang: Lang }) {
             <span className="kl-brand__word">Kongkow</span>
           </a>
           <nav className="kl-nav" aria-label={c.header.navLabel}>
-            <a href="#install">{c.header.nav.install}</a>
-            <a href="#what">{c.header.nav.what}</a>
-            <a href="#destinations">{c.header.nav.destinations}</a>
-            <a href="#faq">{c.header.nav.faq}</a>
+            {sections.map((link) => (
+              <a key={link.href} href={link.href}>
+                {link.label}
+              </a>
+            ))}
           </nav>
           <div className="kl-actions">
             <a href={PATHS[other.lang]} hrefLang={other.lang} lang={other.lang} className="kl-lang">
-              {other.label}
+              <span className="kl-lang__short">{other.short}</span>
+              <span className="kl-lang__long">{other.label}</span>
             </a>
             <LandingThemeToggle labelToLight={c.header.themeToLight} labelToDark={c.header.themeToDark} />
+            <SectionMenu label={c.header.navLabel} buttonLabel={c.header.menuLabel} links={sections} />
           </div>
         </div>
       </header>
@@ -132,7 +161,20 @@ export function LandingPage({ lang }: { lang: Lang }) {
             </h1>
             <p className="kl-hero__sub">{c.hero.sub}</p>
             <div id="install" className="kl-install" style={{ scrollMarginTop: 64 }}>
-              <Code lines={[INSTALL_LINE]} label={c.hero.installLabel} />
+              <CodeBox copy={INSTALL_LINE} label={c.hero.installLabel} labels={c.code} className="kl-codebox--install">
+                {/* Focusable: on a phone the line scrolls sideways rather than break inside the address. */}
+                <pre className="kl-code kl-code--install" role="group" aria-label={c.hero.installLabel} tabIndex={0}>
+                  <code>
+                    {/* One span per word: the line breaks only at a space, never after a hyphen or inside the address. */}
+                    {INSTALL_LINE.split(" ").map((word, index) => (
+                      <Fragment key={index}>
+                        {index === 0 ? null : " "}
+                        <span className="kl-nowrap">{word}</span>
+                      </Fragment>
+                    ))}
+                  </code>
+                </pre>
+              </CodeBox>
               <p className="kl-note">
                 {c.hero.installNote}{" "}
                 <a href={RELEASES_URL}>{c.hero.releasesLabel}</a>
@@ -166,14 +208,15 @@ export function LandingPage({ lang }: { lang: Lang }) {
             </div>
             <div className="kl-rows">
               {c.what.rows.map((row) => (
-                <div key={row.title} className="kl-row">
+                // A row whose commands print lines shows them under its text, full width, so no output line wraps.
+                <div key={row.title} className={row.runs.some((run) => run.output) ? "kl-row kl-row--wide" : "kl-row"}>
                   <div>
                     <h3>{row.title}</h3>
                     <p>
                       <Inline text={row.body} />
                     </p>
                   </div>
-                  <Runs runs={row.runs} label={row.label} />
+                  <Runs runs={row.runs} label={row.label} labels={c.code} />
                 </div>
               ))}
             </div>

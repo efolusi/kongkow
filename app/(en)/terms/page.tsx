@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { ExternalLink, LegalDocument, LegalList, LegalSection } from "@/components/features/legal/legal-document"
 import {
   LEGAL_ADDRESS,
@@ -71,7 +70,7 @@ export default function TermsPage() {
           <li>
             Kongkow only sends the posts you choose, to the accounts you pick for that post. It never posts anything on
             its own. What we store and how is set out in the{" "}
-            <Link href="/privacy" className="font-medium text-foreground underline underline-offset-2">Kongkow privacy policy</Link>.
+            <a href="/privacy" className="font-medium text-foreground underline underline-offset-2">Kongkow privacy policy</a>.
           </li>
           <li>
             Once a platform has published a post, deleting it on Kongkow or disconnecting the account does not remove it
@@ -87,7 +86,7 @@ export default function TermsPage() {
       <LegalSection title="Scheduled posts">
         <p>
           Kongkow checks for due scheduled posts every minute and publishes them, along with their cross-posts. If a
-          post is more than 24 hours past its scheduled time when Kongkow gets to it (for example after an outage), it is
+          post is more than 24 hours past its scheduled time when Kongkow gets to it (such as after an outage), it is
           not published. It is marked as missed on your Scheduled page so you can decide whether to post it again.
         </p>
       </LegalSection>
@@ -102,7 +101,7 @@ export default function TermsPage() {
       <LegalSection title="Ending your account">
         <p>
           You can delete your Kongkow account at any time in Settings. What that removes is described on the{" "}
-          <Link href="/data-deletion" className="font-medium text-foreground underline underline-offset-2">data deletion</Link>{" "}
+          <a href="/data-deletion" className="font-medium text-foreground underline underline-offset-2">data deletion</a>{" "}
           page. We may suspend or close an account that breaks these terms. Kongkow is provided as is, within the limits
           set out in the Efolusi platform terms.
         </p>
