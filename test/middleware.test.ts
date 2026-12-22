@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server"
 import { afterEach, describe, expect, it } from "vitest"
-import { APP_PREFIXES, config, middleware } from "../middleware"
+import { APP_PREFIXES, RETIRED_PREFIXES, config, middleware } from "../middleware"
 
 afterEach(() => {
   delete process.env.NEXT_PUBLIC_APP_URL
@@ -28,7 +28,19 @@ describe("app routes while the app has no host", () => {
     }
   })
 
-  it("matches exactly the app prefixes", () => {
-    expect(config.matcher).toEqual(APP_PREFIXES.flatMap((p) => [p, `${p}/:path*`]))
+  it("matches exactly the app and retired prefixes", () => {
+    expect(config.matcher).toEqual([...APP_PREFIXES, ...RETIRED_PREFIXES].flatMap((p) => [p, `${p}/:path*`]))
+  })
+})
+
+describe("files of the earlier hosted service", () => {
+  it.each(["/sdk", "/sdk/kongkow-miniapp.js", "/sdk/test-app.html"])("answers 410 Gone for %s", (path) => {
+    const res = run(path)
+    expect(res.status).toBe(410)
+    expect(res.headers.get("location")).toBeNull()
+  })
+
+  it("leaves look-alikes alone", () => {
+    expect(run("/sdkx").status).not.toBe(410)
   })
 })
