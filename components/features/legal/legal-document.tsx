@@ -127,10 +127,10 @@ export function LegalDocument({ page, lang }: { page: LegalPage; lang: Lang }) {
 
           <nav aria-label={doc.contentsHead} className="rounded-xl border border-border p-4">
             <p className="text-sm font-semibold text-foreground">{doc.contentsHead}</p>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
+            <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm">
               {doc.sections.map((section) => (
                 <li key={section.id}>
-                  <a href={`#${section.id}`} className={link}>
+                  <a href={`#${section.id}`} className={`${link} inline-block py-1`}>
                     {section.head}
                   </a>
                 </li>

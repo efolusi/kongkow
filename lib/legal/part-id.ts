@@ -28,7 +28,7 @@ export const termsPart: LegalPart = {
       id: "kongkow",
       head: "Kongkow",
       blocks: [
-        "Kongkow adalah baris perintah untuk menulis draf, menjadwalkan, dan menerbitkan kiriman Anda ke jejaring sosial yang Anda hubungkan. Kongkow berjalan di komputer atau server Anda sendiri, sehingga bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya. Kami tidak menjalankan layanan Kongkow untuk Anda, dan untuk memakai Kongkow, Anda tidak memerlukan akun di kami.",
+        "Kongkow adalah baris perintah untuk menulis draf, menjadwalkan, dan menerbitkan kiriman Anda ke jejaring sosial yang Anda hubungkan. Kongkow berjalan di komputer atau server Anda sendiri sehingga bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya. Kami tidak menjalankan layanan Kongkow untuk Anda, dan untuk memakai Kongkow, Anda tidak memerlukan akun di kami.",
         "Draf, jadwal, dan token Anda tetap berada di map `~/.kongkow` di perangkat Anda, atau di map yang ditetapkan `KONGKOW_HOME`. Kongkow mengirim kiriman hanya ke tujuan yang Anda sebut, pada waktu yang Anda tentukan. Untuk menghapus apa yang disimpan Kongkow, hapus map itu. Kiriman yang ditulis Kongkow ke tujuan berupa map tetap berada di map pilihan Anda sampai Anda menghapusnya.",
         "Kode sumbernya diterbitkan di bawah GNU Affero General Public License versi 3 (AGPL-3.0). Lisensi komersial tersedia untuk pemakaian yang tidak cocok dengan AGPL. Lihat [Lisensi open source](#licences).",
       ],
@@ -37,7 +37,7 @@ export const termsPart: LegalPart = {
       id: "networks",
       head: "Jejaring tujuan kiriman Anda",
       blocks: [
-        "Kongkow menerbitkan ke Telegram, Mastodon, dan Bluesky dengan akun dan token Anda sendiri. Masing-masing adalah layanan perusahaan atau komunitas lain, sehingga bagian [Layanan perusahaan lain](#third-party) berlaku.",
+        "Kongkow menerbitkan ke Telegram, Mastodon, dan Bluesky dengan akun dan token Anda sendiri. Masing-masing adalah layanan perusahaan atau komunitas lain sehingga bagian [Layanan perusahaan lain](#third-party) berlaku.",
         "Apa yang Anda terbitkan adalah konten Anda dan tanggung jawab Anda. Kiriman yang sudah terbit disimpan oleh jejaring yang menerimanya. Untuk menghapusnya, hapus di sana, menurut aturan jejaring itu.",
         "Kiriman terjadwal hanya terbit selama penjadwal Kongkow berjalan di perangkat Anda. Kami tidak menjanjikan bahwa sebuah jejaring menerima kiriman atau tidak mengubah antarmukanya.",
       ],
@@ -79,8 +79,8 @@ export const privacyPart: LegalPart = {
       id: "kongkow",
       head: "Kongkow",
       blocks: [
-        "Kongkow berjalan di perangkat Anda, sehingga bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Kami tidak menerima data apa pun yang ditanganinya: baik draf, jadwal, token, maupun catatan kiriman yang Anda terbitkan. Semuanya tetap berada di `~/.kongkow` di perangkat Anda, atau di map yang ditetapkan `KONGKOW_HOME`.",
-        "Kongkow tidak mengirim data pemakaian. Kongkow menghubungi sebuah jejaring hanya untuk menerbitkan apa yang Anda minta atau untuk menguji token yang Anda berikan.",
+        "Kongkow berjalan di perangkat Anda sehingga bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Kami tidak menerima data apa pun yang ditanganinya: baik draf, jadwal, token, maupun catatan kiriman yang Anda terbitkan. Semuanya tetap berada di `~/.kongkow` di perangkat Anda, atau di map yang ditetapkan `KONGKOW_HOME`.",
+        "Kongkow tidak mengirim data pemakaian. Kongkow menghubungi sebuah jejaring hanya untuk menerbitkan apa yang Anda minta, untuk menguji token yang Anda berikan, atau untuk membaca akun dan batasnya saat Anda memintanya.",
         "Token disimpan terenkripsi dalam brankas di dalam map itu. Kunci brankas itu tetap berada di perangkat Anda.",
       ],
     },
@@ -95,7 +95,7 @@ export const privacyPart: LegalPart = {
       id: "deletion",
       head: "Menghapus data Anda",
       blocks: [
-        "Baris perintah Kongkow tidak memberi kami data tentang Anda, sehingga tidak ada yang perlu kami hapus darinya. Untuk menghapus apa yang disimpan Kongkow, hapus map Kongkow di perangkat Anda: `~/.kongkow`, atau map yang ditetapkan `KONGKOW_HOME`. Untuk menghapus kiriman yang sudah terbit, hapus di jejaring yang menyimpannya.",
+        "Baris perintah Kongkow tidak memberi kami data tentang Anda sehingga tidak ada yang perlu kami hapus darinya. Untuk menghapus apa yang disimpan Kongkow, hapus map Kongkow di perangkat Anda: `~/.kongkow`, atau map yang ditetapkan `KONGKOW_HOME`. Untuk menghapus kiriman yang sudah terbit, hapus di jejaring yang menyimpannya.",
         `Bila Anda pernah menulis kepada kami, kami menyimpan pesan Anda selama diperlukan untuk menjawab Anda dan untuk mencatat surat-menyurat itu. Dasar pemrosesan: kepentingan yang sah. Anda dapat meminta kami menghapusnya: [${CONTACT_EMAIL}](mailto:${CONTACT_EMAIL}).`,
       ],
     },
@@ -105,7 +105,7 @@ export const privacyPart: LegalPart = {
       blocks: [
         "Situs web ini tidak memasang cookie sendiri. Situs ini menyimpan satu nilai di peramban Anda, yaitu pilihan tema terang atau gelap, yang tidak pernah keluar dari peramban Anda.",
         "Cloudflare menyajikan situs web ini untuk kami. Seperti pada situs web mana pun, Cloudflare memproses alamat IP perangkat Anda dan permintaan yang dibuatnya, untuk mengirim halaman dan menjaga keamanan situs. Untuk melindungi situs, Cloudflare dapat memasang cookie miliknya sendiri. Dasar pemrosesan: kepentingan yang sah. Log permintaan tersimpan di akun Cloudflare kami paling lama 7 hari, dan kami tidak menyimpan salinan lain. Lihat [Berapa lama kami menyimpan data](#retention).",
-        "Statistik kunjungan: Web Analytics milik Cloudflare berjalan di situs web ini. Web Analytics melaporkan kunjungan halaman dan waktu muat halaman kepada Cloudflare dan tidak memasang cookie. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs web dipakai dan seberapa cepat situs web dimuat.",
+        "**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs web ini. Web Analytics melaporkan kunjungan halaman dan waktu muat halaman kepada Cloudflare dan tidak memasang cookie. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs web dipakai dan seberapa cepat situs web dimuat.",
       ],
     },
   ],
