@@ -103,8 +103,9 @@ export const privacyPart: LegalPart = {
       id: "site",
       head: "Situs web ini",
       blocks: [
-        "Situs web ini tidak memasang cookie sendiri, dan kami tidak menjalankan analitik di situs ini. Situs ini menyimpan satu nilai di peramban Anda, yaitu pilihan tema terang atau gelap, yang tidak pernah keluar dari peramban Anda.",
-        "Cloudflare menyajikan situs web ini untuk kami. Seperti pada situs web mana pun, Cloudflare memproses alamat IP perangkat Anda dan permintaan yang dibuatnya, untuk mengirim halaman dan menjaga keamanan situs. Untuk melindungi situs, Cloudflare dapat memasang cookie miliknya sendiri. Dasar pemrosesan: kepentingan yang sah. Log permintaan tersimpan di akun Cloudflare kami selama jangka waktu yang ditetapkan Cloudflare untuk log itu, dan kami tidak menyimpan salinan lain. Lihat [Berapa lama kami menyimpan data](#retention).",
+        "Situs web ini tidak memasang cookie sendiri. Situs ini menyimpan satu nilai di peramban Anda, yaitu pilihan tema terang atau gelap, yang tidak pernah keluar dari peramban Anda.",
+        "Cloudflare menyajikan situs web ini untuk kami. Seperti pada situs web mana pun, Cloudflare memproses alamat IP perangkat Anda dan permintaan yang dibuatnya, untuk mengirim halaman dan menjaga keamanan situs. Untuk melindungi situs, Cloudflare dapat memasang cookie miliknya sendiri. Dasar pemrosesan: kepentingan yang sah. Log permintaan tersimpan di akun Cloudflare kami paling lama 7 hari, dan kami tidak menyimpan salinan lain. Lihat [Berapa lama kami menyimpan data](#retention).",
+        "Statistik kunjungan: Web Analytics milik Cloudflare berjalan di situs web ini. Web Analytics melaporkan kunjungan halaman dan waktu muat halaman kepada Cloudflare dan tidak memasang cookie. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs web dipakai dan seberapa cepat situs web dimuat.",
       ],
     },
   ],

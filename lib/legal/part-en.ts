@@ -105,8 +105,9 @@ export const privacyPart: LegalPart = {
       id: "site",
       head: "This website",
       blocks: [
-        "This website sets no cookie of its own, and we run no analytics on it. It keeps one value in your browser, your choice of a light or dark theme, which never leaves your browser.",
-        "Cloudflare serves the website for us. As with any website, it processes the IP address of your device and the request it makes, to deliver the page and to keep the website secure. To protect the website, Cloudflare can set cookies of its own. Legal basis: legitimate interests. Request logs stay in our Cloudflare account for the period Cloudflare sets for them, and we keep no other copy. See [How long we keep data](#retention).",
+        "This website sets no cookie of its own. It keeps one value in your browser, your choice of a light or dark theme, which never leaves your browser.",
+        "Cloudflare serves the website for us. As with any website, it processes the IP address of your device and the request it makes, to deliver the page and to keep the website secure. To protect the website, Cloudflare can set cookies of its own. Legal basis: legitimate interests. Request logs stay in our Cloudflare account for at most 7 days, and we keep no other copy. See [How long we keep data](#retention).",
+        "Visit statistics: Cloudflare Web Analytics runs on this website. It reports page views and page load times to Cloudflare and sets no cookie. Legal basis: legitimate interests, to see how the website is used and how fast it loads.",
       ],
     },
   ],

@@ -42,14 +42,15 @@ const nextConfig = {
         key: "Content-Security-Policy",
         value: [
           "default-src 'self'",
-          // No analytics host: the privacy notice says the site runs no
-          // analytics (lib/legal/part-en.ts, section "site"), and this policy
-          // is what keeps a script from another host off the page.
-          "script-src 'self' 'unsafe-inline'",
+          // Cloudflare Web Analytics runs on every product site; the privacy
+          // notice names it (lib/legal/part-en.ts, section "site"). Its beacon
+          // loads from static.cloudflareinsights.com and reports to
+          // cloudflareinsights.com; any other script host stays off the page.
+          "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' data: blob: https:",
           "media-src 'self' blob: https:",
-          "connect-src 'self' https: wss:",
+          "connect-src 'self' https: wss: https://cloudflareinsights.com",
           "font-src 'self'",
           "frame-ancestors 'none'",
           "base-uri 'self'",

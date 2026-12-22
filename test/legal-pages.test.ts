@@ -111,11 +111,14 @@ describe("pages of the retired hosted service", () => {
 })
 
 describe("the content security policy", () => {
-  it("allows scripts from the site only, so the notice's 'no analytics' holds", async () => {
+  it("lets Cloudflare Web Analytics load and report, and the notice names it", async () => {
     const rules = (await nextConfig.headers?.()) ?? []
     const csp = rules.flatMap((r) => r.headers).find((h) => h.key === "Content-Security-Policy")?.value ?? ""
-    expect(csp).toContain("script-src 'self' 'unsafe-inline';")
-    expect(csp).not.toMatch(/cloudflareinsights|analytics/)
-    expect(LEGAL_DOCS.privacy.en.sections.find((s) => s.id === "site")?.blocks.join(" ")).toContain("we run no analytics on it")
+    expect(csp).toContain("script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com;")
+    expect(csp).toMatch(/connect-src [^;]*https:\/\/cloudflareinsights\.com/)
+    const site = (lang: "en" | "id") => LEGAL_DOCS.privacy[lang].sections.find((s) => s.id === "site")?.blocks.join(" ") ?? ""
+    expect(site("en")).toContain("Cloudflare Web Analytics runs on this website")
+    expect(site("id")).toContain("Web Analytics milik Cloudflare berjalan di situs web ini")
+    expect(site("en")).not.toContain("no analytics")
   })
 })
