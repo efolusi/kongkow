@@ -7,19 +7,17 @@ import { Menu, X } from "lucide-react"
  * The section links on a phone and a narrow window, where the row of pills in
  * the header has no room (landing.css hides it below 900 px and shows this).
  *
- * A disclosure: the button says whether the list is open (aria-expanded) and
- * names it by its action. Escape closes it and puts focus back on the button; a
+ * A disclosure: the button keeps one name, and aria-expanded says whether the
+ * list is open, so a screen reader hears the state once. Escape closes it and puts focus back on the button; a
  * click outside or on a link closes it too.
  */
 export function SectionMenu({
   label,
-  openLabel,
-  closeLabel,
+  buttonLabel,
   links,
 }: {
   label: string
-  openLabel: string
-  closeLabel: string
+  buttonLabel: string
   links: readonly { href: string; label: string }[]
 }) {
   const [open, setOpen] = useState(false)
@@ -53,7 +51,7 @@ export function SectionMenu({
         className="kl-iconbtn"
         aria-expanded={open}
         aria-controls="kl-menu-panel"
-        aria-label={open ? closeLabel : openLabel}
+        aria-label={buttonLabel}
         onClick={() => setOpen((value) => !value)}
       >
         {open ? <X aria-hidden /> : <Menu aria-hidden />}

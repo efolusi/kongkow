@@ -398,6 +398,23 @@ a.kl-flink:hover, .kl-flink:hover { color: var(--text-primary); }
    phone, where the address alone is wider than the screen, the block scrolls. */
 .kl-code--install { overflow-wrap: normal; word-break: normal; }
 .kl-nowrap { white-space: nowrap; }
+/* On a phone the address is wider than the block, which scrolls: a fade at the
+   right edge shows there is more. It covers only the block's right padding when
+   scrolled to the end, so no text stays under it. */
+@media (max-width: 640px) {
+  .kl-codebox--install::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    width: 56px;
+    border-radius: 0 15px 15px 0;
+    background: linear-gradient(to right, transparent, var(--surface-sunken) 70%);
+    pointer-events: none;
+  }
+  .kl-codebox--install .kl-copy { z-index: 1; }
+}
 
 /* ── Copy button on a command block (copy-button.tsx) ─────── */
 .kl-codebox { position: relative; }
@@ -407,7 +424,18 @@ a.kl-flink:hover, .kl-flink:hover { color: var(--text-primary); }
 .kl-copy svg { transition: transform var(--dur-med) var(--ease-out); }
 .kl-copy:active svg { transform: scale(0.88); }
 .kl-copy[data-state="copied"] { color: var(--success-600); }
-.kl-copy__status:empty { display: none; }
+/* Empty, the status line is only hidden from sight: it stays in the accessibility
+   tree, so "Copied" is announced when it arrives (a region that appears with its
+   text is often not read). */
+.kl-copy__status:empty {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  box-shadow: none;
+}
 .kl-copy__status {
   position: absolute;
   top: 10px;

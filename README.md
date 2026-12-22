@@ -18,6 +18,12 @@ Three rules keep the pages honest and fast, each held by a test:
   size-matched stand-in in `app/globals.css`, so the heading keeps its lines when the font arrives.
 - Links: plain `<a>`, never `next/link`, which would make every page prefetch the pages it links to.
 
+The HTML has no edge cache in front of the Worker, on purpose. The Worker serves every page from its prerendered
+copy (`x-opennext-cache: HIT`), and on a quick connection the first byte of the HTML came in 0.14 s, the same as a
+static file served from Cloudflare's cache (measured 2026-12-23). An edge cache would need a Cloudflare Cache Rule,
+which is an account setting, or moving the HTML out of the Worker into its static assets, which changes the deploy
+path and waits for an Audit review. Neither is worth it for that gain.
+
 The site's own origin is `https://kongkow.efolusi.com` (`NEXT_PUBLIC_SITE_URL`). `lib/addresses.ts` holds every address the site shows; no other file spells a host out.
 
 The app (publishing, schedule, settings) will live on its own host under `efolusi.com`, which is not decided yet

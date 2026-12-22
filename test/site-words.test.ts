@@ -20,7 +20,8 @@ import { COPY, LANGS } from "../lib/landing/copy"
  * KONGKOW_REQUIRE_BUILD=1, which turns the skip into a failure.
  */
 
-const BANNED = /\b(samples?|examples?|placeholders?|early|beta|planned|contoh\w*|pengganti\w*)\b/gi
+// "belum" (not yet) and "sketch" / "sketsa" hedge the product's state; no page uses them honestly today, so none is allowed.
+const BANNED = /\b(samples?|examples?|placeholders?|early|beta|planned|sketch\w*|not (?:yet )?built|contoh\w*|pengganti\w*|sketsa\w*|belum)\b/gi
 
 /** Each banned word in a text, with the words around it. */
 function hits(where: string, text: string): string[] {
@@ -47,7 +48,7 @@ function strings(value: unknown): string[] {
 /** The words a person or a screen reader gets from an HTML page: text and the attributes that are read out. */
 function pageText(html: string): string {
   const body = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
-  const read = [...body.matchAll(/\s(?:aria-label|alt|title|content)="([^"]*)"/gi)].map((m) => m[1])
+  const read = [...body.matchAll(/\s(?:aria-label|alt|title|content|placeholder)="([^"]*)"/gi)].map((m) => m[1])
   return `${body.replace(/<[^>]+>/g, " ")} ${read.join(" ")}`.replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&")
 }
 
@@ -56,6 +57,9 @@ describe("the words the site shows", () => {
     expect(hits("t", "Every example below runs")).toHaveLength(1)
     expect(hits("t", "ID pada contoh hanyalah pengganti")).toHaveLength(2)
     expect(hits("t", "the date is only a Sample")).toHaveLength(1)
+    expect(hits("t", "Ideas are only sketched; sync is not built yet")).toHaveLength(2)
+    expect(hits("t", "baru sebatas sketsa, belum ada")).toHaveLength(2)
+    expect(hits("page", pageText('<input placeholder="an example">'))).toHaveLength(1)
     expect(hits("t", "Dates and IDs differ on your machine. Segera hadir.")).toEqual([])
   })
 

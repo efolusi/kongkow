@@ -73,3 +73,13 @@ describe("the header and the install line on a phone", () => {
     expect(/\.kl-code--install\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/overflow-wrap:\s*normal/)
   })
 })
+
+describe("the copy status line", () => {
+  it("is never taken out of the accessibility tree, only hidden from sight while empty", () => {
+    // A role="status" region with display:none is not in the tree, and a region that appears with its text is often not read.
+    for (const [, body] of css.matchAll(/\.kl-copy__status[^{]*\{([^}]*)\}/g)) {
+      expect(body).not.toMatch(/display:\s*none|visibility:\s*hidden/)
+    }
+    expect(/\.kl-copy__status:empty\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/clip-path:\s*inset\(50%\)/)
+  })
+})

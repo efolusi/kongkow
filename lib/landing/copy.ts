@@ -36,11 +36,16 @@ export const RELEASES_URL = `${REPO_URL}/releases`
 export const LATEST_RELEASE_URL = `${RELEASES_URL}/latest`
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`
 /**
- * The time in the scheduling command: 15 January of the year after the build,
- * 09:00. `post publish --at` refuses a time in the past (internal/cli/post.go),
- * so the line stays one a reader can run for at least a year after a deploy.
+ * The time in the scheduling command: the 15th of the month 13 months after the
+ * build, 09:00 (built on 23 December 2026: 2028-01-15 09:00). `post publish --at`
+ * refuses a time in the past (internal/cli/post.go), so the line stays one a
+ * reader can run for at least 12 months after a deploy, whatever its date.
  */
-export const SCHEDULE_AT = `${new Date().getFullYear() + 1}-01-15 09:00`
+export function scheduleAt(built: Date): string {
+  const at = new Date(built.getFullYear(), built.getMonth() + 13, 15)
+  return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-15 09:00`
+}
+export const SCHEDULE_AT = scheduleAt(new Date())
 
 export const INSTALL_LINE =
   "curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/sgnd/kongkow/main/install.sh | sh"
@@ -83,8 +88,8 @@ export type Copy = {
     skipLabel: string
     navLabel: string
     nav: { install: string; what: string; destinations: string; faq: string }
-    menuOpen: string
-    menuClose: string
+    /** The section menu's button; aria-expanded says whether it is open. */
+    menuLabel: string
     /** `short` is shown on a phone, with `label` kept for screen readers. */
     otherLanguage: { label: string; short: string; lang: Lang }
     themeToLight: string
@@ -133,8 +138,7 @@ const en: Copy = {
     skipLabel: "Skip to content",
     navLabel: "Page sections",
     nav: { install: "Install", what: "What it does", destinations: "Destinations", faq: "FAQ" },
-    menuOpen: "Open the section menu",
-    menuClose: "Close the section menu",
+    menuLabel: "Section menu",
     otherLanguage: { label: "Bahasa Indonesia", short: "ID", lang: "id" },
     themeToLight: "Switch to light theme",
     themeToDark: "Switch to dark theme",
@@ -267,7 +271,7 @@ const en: Copy = {
       },
       {
         q: "Is it free?",
-        a: "The command line is free and open source under AGPL-3.0. A commercial license is available when the AGPL does not fit. Ideas for sync and teams are only sketched in the repository; none of it is built.",
+        a: "The command line is free and open source under AGPL-3.0. A commercial license is available when the AGPL does not fit.",
       },
       {
         q: "What happened to the old Kongkow with its feed and messages?",
@@ -330,8 +334,7 @@ const id: Copy = {
     skipLabel: "Lompat ke konten",
     navLabel: "Bagian halaman",
     nav: { install: "Pasang", what: "Fungsi", destinations: "Tujuan", faq: "Tanya jawab" },
-    menuOpen: "Buka menu bagian",
-    menuClose: "Tutup menu bagian",
+    menuLabel: "Menu bagian",
     otherLanguage: { label: "English", short: "EN", lang: "en" },
     themeToLight: "Ganti ke tema terang",
     themeToDark: "Ganti ke tema gelap",
@@ -464,7 +467,7 @@ const id: Copy = {
       },
       {
         q: "Apakah gratis?",
-        a: "Baris perintahnya gratis dan bersumber terbuka di bawah AGPL-3.0. Lisensi komersial tersedia jika AGPL tidak cocok. Gagasan sinkronisasi dan tim baru sebatas sketsa di repositori, belum ada yang dibangun.",
+        a: "Baris perintahnya gratis dan bersumber terbuka di bawah AGPL-3.0. Lisensi komersial tersedia jika AGPL tidak cocok.",
       },
       {
         q: "Bagaimana nasib Kongkow lama yang punya feed dan pesan?",

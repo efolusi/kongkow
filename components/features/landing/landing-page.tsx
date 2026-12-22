@@ -61,10 +61,22 @@ function Inline({ text }: { text: string }) {
 }
 
 /** A command block with its copy button. `copy` is what the button puts on the clipboard. */
-function CodeBox({ copy, label, labels, children }: { copy: string; label: string; labels: Copy["code"]; children: ReactNode }) {
+function CodeBox({
+  copy,
+  label,
+  labels,
+  className = "",
+  children,
+}: {
+  copy: string
+  label: string
+  labels: Copy["code"]
+  className?: string
+  children: ReactNode
+}) {
   const many = copy.includes("\n")
   return (
-    <div className="kl-codebox">
+    <div className={`kl-codebox ${className}`.trim()}>
       {children}
       <CopyButton text={copy} label={`${many ? labels.copyMany : labels.copyOne}: ${label}`} copied={labels.copied} failed={labels.failed} />
     </div>
@@ -134,7 +146,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
               <span className="kl-lang__long">{other.label}</span>
             </a>
             <LandingThemeToggle labelToLight={c.header.themeToLight} labelToDark={c.header.themeToDark} />
-            <SectionMenu label={c.header.navLabel} openLabel={c.header.menuOpen} closeLabel={c.header.menuClose} links={sections} />
+            <SectionMenu label={c.header.navLabel} buttonLabel={c.header.menuLabel} links={sections} />
           </div>
         </div>
       </header>
@@ -149,7 +161,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
             </h1>
             <p className="kl-hero__sub">{c.hero.sub}</p>
             <div id="install" className="kl-install" style={{ scrollMarginTop: 64 }}>
-              <CodeBox copy={INSTALL_LINE} label={c.hero.installLabel} labels={c.code}>
+              <CodeBox copy={INSTALL_LINE} label={c.hero.installLabel} labels={c.code} className="kl-codebox--install">
                 {/* Focusable: on a phone the line scrolls sideways rather than break inside the address. */}
                 <pre className="kl-code kl-code--install" role="group" aria-label={c.hero.installLabel} tabIndex={0}>
                   <code>
