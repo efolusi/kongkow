@@ -10,13 +10,21 @@ import { LISTED, html } from "./site-helpers"
  * stand-ins stay until IntegrationGrid and FeatureMatrix ship in Meridian 2.19.0.
  */
 describe("Meridian's Badge", () => {
-  it.each(["soon", "soon-accent", "success"] as const)("has the classes badgeVariants gives (%s)", (variant) => {
+  it.each(["soon", "secondary", "success"] as const)("has the classes badgeVariants gives (%s)", (variant) => {
     expect(badgeClass(variant)).toBe(badgeVariants({ variant }))
   })
 
   it("is the only badge on the pages: no stand-in badge is left", () => {
     for (const [page, lang] of LISTED) expect(html(page, lang)).not.toContain("mr-badge")
     expect(html("index", "en")).toContain('class="ef-badge ef-badge--soon" data-size="page"')
+  })
+
+  it("takes the look of the approved render: an outline above a section, a filled light pill in a card", () => {
+    const page = html("index", "en")
+    expect(page).toMatch(/<div class="r2-dm-copy"><span class="ef-badge ef-badge--soon" data-size="page">/)
+    expect(page).toMatch(/<div class="r2-jobs-copy"><span class="ef-badge ef-badge--secondary" data-size="page">/)
+    expect(page).toMatch(/<div class="code-head"><span>[^<]*<\/span><span class="ef-badge ef-badge--secondary" data-size="page">/)
+    expect(page).not.toContain('class="code-head" data-theme="dark"')
   })
 
   it("is styled by Meridian's own stylesheet, loaded once", () => {

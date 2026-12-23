@@ -8,4 +8,4 @@ export declare function pathOf(page: SitePage, lang: Lang): string
 export declare function pageMeta(page: SitePage, lang: Lang): { title: string; description: string }
 export declare function renderPage(page: SitePage | "not-found", lang: Lang): string
 export declare function pageName(page: SitePage, lang: Lang): string
-export declare function badgeClass(variant: "soon" | "soon-accent" | "success"): string
+export declare function badgeClass(variant: "soon" | "secondary" | "success"): string

@@ -73,7 +73,7 @@ describe.each(LISTED)("the %s page (%s)", (page, lang) => {
   it("carries structured data that points to the one company record", () => {
     const ld = JSON.parse(jsonLd(page, lang)) as { "@graph": Array<Record<string, unknown>> }
     const types = ld["@graph"].map((n) => n["@type"])
-    if (page === "index") expect(types).toEqual(["Organization", "WebSite", "SoftwareApplication"])
+    if (page === "index") expect(types).toEqual(["Organization", "WebSite", "SoftwareApplication", "Person"])
     else expect(types).toContain("BreadcrumbList")
     if (page === "docs") expect(types).toContain("TechArticle")
     if (page === "index" || page === "docs") expect(JSON.stringify(ld)).toContain(ORGANIZATION_ID)
@@ -82,21 +82,23 @@ describe.each(LISTED)("the %s page (%s)", (page, lang) => {
 })
 
 describe("who holds the command line", () => {
-  const person = { "@type": "Person", name: "Sugeng Agung Suganda" }
+  const holder = { "@id": "https://efolusi.com/#holder" }
 
-  it("is a person in the structured data, and the company publishes it", () => {
+  it("is a person in the structured data, who makes and publishes it; the website stays the company's", () => {
     for (const lang of ["en", "id"] as const) {
       const ld = JSON.parse(jsonLd("index", lang)) as { "@graph": Array<Record<string, unknown>> }
       const app = ld["@graph"].find((n) => n["@type"] === "SoftwareApplication")
-      expect(app?.author).toEqual(person)
-      expect(app?.copyrightHolder).toEqual(person)
-      expect(app?.publisher).toEqual({ "@id": "https://efolusi.com/#organization" })
+      expect(app?.author).toEqual(holder)
+      expect(app?.copyrightHolder).toEqual(holder)
+      expect(app?.publisher).toEqual(holder)
+      expect(ld["@graph"].find((n) => n["@type"] === "Person")).toEqual({ "@type": "Person", ...holder, name: "Sugeng Agung Suganda" })
+      expect(ld["@graph"].find((n) => n["@type"] === "WebSite")?.publisher).toEqual({ "@id": "https://efolusi.com/#organization" })
     }
     expect(CLI_HOLDER).toBe("Sugeng Agung Suganda")
   })
 
-  it("is named in both llms files, apart from the publisher", () => {
-    const line = "Made by: the command line is by Sugeng Agung Suganda, published by PT Efolusi Dunia Teknologi (https://efolusi.com)"
+  it("is named in both llms files as the one who makes and publishes it", () => {
+    const line = "Made and published by Sugeng Agung Suganda"
     expect(llmsTxt()).toContain(`- ${line}\n`)
     expect(llmsFullTxt()).toContain(`\n${line}\n`)
   })
