@@ -1,5 +1,6 @@
 import { CONTACT_EMAIL, SITE_HOST } from "../addresses"
 import { SECURITY_EMAIL } from "./base/legal-base-en.js"
+import { webAnalytics } from "./base/legal-base-id.js"
 import { LEGAL_PATHS, type DeletionPage, type LegalPart } from "./part"
 
 /**
@@ -10,6 +11,7 @@ const links = { terms: LEGAL_PATHS.terms.id, privacy: LEGAL_PATHS.privacy.id }
 
 export const termsPart: LegalPart = {
   links,
+  updated: "2026-12-23",
   meta: {
     title: "Ketentuan layanan · Kongkow",
     description: "Ketentuan untuk baris perintah Kongkow dan situs web ini.",
@@ -61,6 +63,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links,
+  updated: "2026-12-23",
   meta: {
     title: "Pemberitahuan privasi · Kongkow",
     description: "Data pribadi yang ditangani baris perintah Kongkow dan situs web ini.",
@@ -105,7 +108,7 @@ export const privacyPart: LegalPart = {
       blocks: [
         "Situs web ini tidak memasang cookie sendiri. Situs ini menyimpan satu nilai di peramban Anda, yaitu pilihan tema terang atau gelap, yang tidak pernah keluar dari peramban Anda.",
         "Cloudflare menyajikan situs web ini untuk kami. Seperti pada situs web mana pun, Cloudflare memproses alamat IP perangkat Anda dan permintaan yang dibuatnya, untuk mengirim halaman dan menjaga keamanan situs. Untuk melindungi situs, Cloudflare dapat memasang cookie miliknya sendiri. Dasar pemrosesan: kepentingan yang sah. Log permintaan tersimpan di akun Cloudflare kami paling lama 7 hari, dan kami tidak menyimpan salinan lain. Lihat [Berapa lama kami menyimpan data](#retention).",
-        "**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs web ini. Web Analytics melaporkan kunjungan halaman dan waktu muat halaman kepada Cloudflare dan tidak memasang cookie. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs web dipakai dan seberapa cepat situs web dimuat.",
+        webAnalytics,
       ],
     },
   ],
