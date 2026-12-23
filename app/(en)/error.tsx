@@ -24,7 +24,7 @@ export default function Error({
         <Button onClick={reset} variant="default">
           Try again
         </Button>
-        <Button onClick={() => window.location.reload()} variant="outline">
+        <Button onClick={() => window.location.reload()} variant="secondary">
           Refresh page
         </Button>
       </div>

@@ -1,7 +1,7 @@
 @import "./layer-order.css";
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@efolusi/meridian/styles.css";
+@import "@efolusi/meridian/base.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -153,16 +153,16 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Custom animations — capped at Meridian --dur-slow (240ms) with token easing.
+  /* Custom animations — capped at Meridian --dur-slow (250ms) with token easing.
      badgePop keeps its spring overshoot; reduced-motion is gated globally by
      Meridian's base.css prefers-reduced-motion rule. */
-  --animate-fadeInUp: fadeInUp var(--dur-slow) var(--ease-out);
-  --animate-scaleIn: scaleIn var(--dur-slow) var(--ease-out);
-  --animate-fadeIn: fadeIn var(--dur-slow) var(--ease-out);
-  --animate-slideInRight: slideInRight var(--dur-slow) var(--ease-out);
-  --animate-slideInLeft: slideInLeft var(--dur-slow) var(--ease-out);
-  --animate-scaleUp: scaleUp var(--dur-slow) var(--ease-out);
-  --animate-badgePop: badgePop var(--dur-slow) var(--ease-spring);
+  --animate-fadeInUp: fadeInUp var(--dur-slow) var(--ease-enter);
+  --animate-scaleIn: scaleIn var(--dur-slow) var(--ease-enter);
+  --animate-fadeIn: fadeIn var(--dur-slow) var(--ease-enter);
+  --animate-slideInRight: slideInRight var(--dur-slow) var(--ease-enter);
+  --animate-slideInLeft: slideInLeft var(--dur-slow) var(--ease-enter);
+  --animate-scaleUp: scaleUp var(--dur-slow) var(--ease-enter);
+  --animate-badgePop: badgePop var(--dur-slow) var(--ease-emphasised);
 }
 
 @layer base {
@@ -474,9 +474,7 @@ a.ef-btn--brand:hover {
   color: var(--text-on-brand);
 }
 a.ef-btn--secondary,
-a.ef-btn--secondary:hover,
-a.ef-btn--outline,
-a.ef-btn--outline:hover {
+a.ef-btn--secondary:hover {
   color: var(--text-primary);
 }
 a.ef-btn--ghost {
@@ -486,9 +484,7 @@ a.ef-btn--ghost:hover {
   color: var(--text-primary);
 }
 a.ef-btn--danger,
-a.ef-btn--danger:hover,
-a.ef-btn--destructive,
-a.ef-btn--destructive:hover {
+a.ef-btn--danger:hover {
   color: var(--danger-contrast);
 }
 a.ef-btn--link {
