@@ -1,13 +1,13 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
-import { createElement } from "react"
-import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import { LandingPage } from "../components/features/landing/landing-page"
-import { LegalDocument } from "../components/features/legal/legal-document"
-import { COPY, LANGS } from "../lib/landing/copy"
+import { T } from "../lib/site/design/copy.js"
+import { R2 } from "../lib/site/design/home2.js"
+import { WORDS } from "../lib/site/design/scenes.js"
 import { parseInline } from "../lib/legal/base/legal-inline.js"
-import { BASE, LEGAL_PAGES } from "../lib/legal/part"
+import { BASE } from "../lib/legal/part"
+import { LANGS } from "../lib/site/words"
+import { LISTED, html, readText } from "./site-helpers"
 
 /**
  * The site shows Kongkow as the product it is. Its text never calls a part of
@@ -17,7 +17,7 @@ import { BASE, LEGAL_PAGES } from "../lib/legal/part"
  * differ on your machine").
  *
  * Checked in three places, so a word cannot slip in through any one of them:
- * the files that hold the words, the landing page as React renders it, and every
+ * the files that hold the words, every page of the sitemap as the site renders it, and every
  * page of `next build` (.next/server/app). The last needs a build: without one it
  * is skipped, and CI runs this file again after the build with
  * KONGKOW_REQUIRE_BUILD=1, which turns the skip into a failure.
@@ -29,15 +29,14 @@ import { BASE, LEGAL_PAGES } from "../lib/legal/part"
  */
 
 // "belum" (not yet) and "sketch" / "sketsa" hedge the product's state; no page uses them honestly today, so none is allowed.
-const BANNED = /\b(samples?|examples?|placeholders?|early|beta|planned|sketch\w*|not (?:yet )?built|contoh\w*|pengganti\w*|sketsa\w*|belum)\b/gi
+// The design sweep (round 2 faults.md) added "preview", "not yet", "direncanakan" and "sedang diuji".
+const BANNED = /\b(samples?|examples?|placeholders?|early|beta|planned|sketch\w*|not (?:yet )?built|contoh\w*|pengganti\w*|sketsa\w*|belum|direncanakan|sedang diuji)\b/gi
+// "preview" and "not yet" are checked in what a reader gets (the copy and the pages); source comments use "preview" for preview deployments.
+const SWEEP = /\b(previews?|not yet)\b/gi
 
 /** Every string leaf of a value. */
-function strings(value: unknown): string[] {
-  if (typeof value === "string") return [value]
-  if (Array.isArray(value)) return value.flatMap(strings)
-  if (value && typeof value === "object") return Object.values(value).flatMap(strings)
-  return []
-}
+const strings = (value: unknown): string[] =>
+  typeof value === "string" ? [value] : Array.isArray(value) ? value.flatMap(strings) : value && typeof value === "object" ? Object.values(value).flatMap(strings) : []
 
 const squash = (text: string) => text.replace(/\s+/g, "").toLowerCase()
 
@@ -49,8 +48,8 @@ const BASE_TEXT = squash(
 )
 
 /** Each banned word in a text that is not part of the base legal text, with the words around it. */
-function hits(where: string, text: string): string[] {
-  return [...text.matchAll(BANNED)]
+function hits(where: string, text: string, words: RegExp = BANNED): string[] {
+  return [...text.matchAll(words)]
     .filter((m) => {
       const at = m.index ?? 0
       return !BASE_TEXT.includes(squash(text.slice(Math.max(0, at - 16), at + m[0].length + 16)))
@@ -67,12 +66,7 @@ function files(dir: string, ext: RegExp): string[] {
   })
 }
 
-/** The words a person or a screen reader gets from an HTML page: text and the attributes that are read out. */
-function pageText(html: string): string {
-  const body = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
-  const read = [...body.matchAll(/\s(?:aria-label|alt|title|content|placeholder)="([^"]*)"/gi)].map((m) => m[1])
-  return `${body.replace(/<[^>]+>/g, " ")} ${read.join(" ")}`.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
-}
+const pageText = readText
 
 describe("the words the site shows", () => {
   it("the check finds a banned word, in either language", () => {
@@ -93,43 +87,31 @@ describe("the words the site shows", () => {
   })
 
   it("are free of hedging words in the copy, in English and Indonesian", () => {
-    expect(LANGS.flatMap((lang) => strings(COPY[lang]).flatMap((text) => hits(`COPY.${lang}`, text)))).toEqual([])
+    const words = LANGS.flatMap((lang) => [...strings(T[lang]), ...strings(R2[lang]), ...strings(WORDS[lang])].flatMap((text) => [...hits(`copy ${lang}`, text), ...hits(`copy ${lang}`, text, SWEEP)]))
+    expect(words).toEqual([])
   })
 
   it("are free of hedging words in every file that holds the words", () => {
-    const sources = [
-      ...files("lib", /\.tsx?$/),
-      ...files("app", /\.tsx?$/),
-      ...files("components", /\.tsx?$/),
-      ...files("content", /\.mdx?$/),
-    ]
+    // lib/legal/base is a copy this site may not edit; its words are checked where a page shows them
+    const sources = [...files("lib", /\.(tsx?|js)$/).filter((f) => !f.startsWith("lib/legal/base/")), ...files("app", /\.tsx?$/), ...files("components", /\.tsx?$/)]
     expect(sources.length).toBeGreaterThan(20)
     expect(sources.flatMap((file) => hits(file, readFileSync(file, "utf8")))).toEqual([])
   })
 
-  it.each(LANGS)("are free of hedging words on the rendered landing page (%s)", (lang) => {
-    const html = renderToStaticMarkup(createElement(LandingPage, { lang }))
-    expect(pageText(html).length).toBeGreaterThan(3000)
-    expect(hits(lang, pageText(html))).toEqual([])
+  it.each(LISTED)("are free of hedging words on the rendered %s page (%s)", (page, lang) => {
+    const text = pageText(html(page, lang))
+    expect(text.length).toBeGreaterThan(1500)
+    expect([...hits(`${page} ${lang}`, text), ...hits(`${page} ${lang}`, text, SWEEP)]).toEqual([])
   })
-
-  it.each(LEGAL_PAGES.flatMap((page) => LANGS.map((lang) => [page, lang] as const)))(
-    "are free of hedging words on the rendered %s page (%s)",
-    (page, lang) => {
-      const html = renderToStaticMarkup(createElement(LegalDocument, { page, lang }))
-      expect(pageText(html).length).toBeGreaterThan(1500)
-      expect(hits(`${page} ${lang}`, pageText(html))).toEqual([])
-    },
-  )
 
   const built = files(".next/server/app", /\.html$/)
   const required = process.env.KONGKOW_REQUIRE_BUILD === "1"
 
   it.runIf(required || built.length > 0)("are free of hedging words on every built page", () => {
-    // Both home pages and the legal pages are prerendered; fewer means the build is not the one that ships.
+    // Every page in both languages is prerendered; fewer means the build is not the one that ships.
     expect(built.some((f) => f.endsWith("index.html"))).toBe(true)
     expect(built.some((f) => f.endsWith("id.html"))).toBe(true)
-    expect(built.length).toBeGreaterThanOrEqual(7)
+    expect(built.length).toBeGreaterThanOrEqual(18)
     expect(built.flatMap((file) => hits(file, pageText(readFileSync(file, "utf8"))))).toEqual([])
   })
 })

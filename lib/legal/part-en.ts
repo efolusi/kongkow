@@ -15,7 +15,7 @@ export const termsPart: LegalPart = {
   updated: "2026-12-23",
   meta: {
     title: "Terms of service · Kongkow",
-    description: "The terms for the Kongkow command line and this website.",
+    description: "The terms for the Kongkow command line and this website: the licence, your content, the limits of our liability, and how to reach us.",
   },
   title: "Kongkow terms of service",
   scope: [
@@ -67,7 +67,7 @@ export const privacyPart: LegalPart = {
   updated: "2026-12-23",
   meta: {
     title: "Privacy notice · Kongkow",
-    description: "What personal data the Kongkow command line and this website handle.",
+    description: "What personal data the Kongkow command line and this website handle, where it stays, who receives it, and the rights you have over it.",
   },
   title: "Kongkow privacy notice",
   scope: [
@@ -123,7 +123,7 @@ export const privacyPart: LegalPart = {
 export const deletionPage: DeletionPage = {
   meta: {
     title: "Data deletion · Kongkow",
-    description: "How to delete the data Kongkow stored on your device, and how to ask us to delete data we hold.",
+    description: "How to delete the data Kongkow stored on your device, and how to ask us, by email, to delete any data we hold about you.",
   },
   title: "Deleting your Kongkow data",
   intro: [

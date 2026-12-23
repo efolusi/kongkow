@@ -1,0 +1,167 @@
+import { describe, expect, it } from "vitest"
+import nextConfig from "../next.config.mjs"
+import { T } from "../lib/site/design/copy.js"
+import { R2, cell } from "../lib/site/design/home2.js"
+import { llmsFullTxt, llmsTxt } from "../lib/site/llms"
+import { pageMetadata } from "../lib/site/metadata"
+import { SITE_PAGES, pageMeta, pathOf, type SitePage } from "../lib/site/render"
+import { ORGANIZATION_ID, jsonLd } from "../lib/site/structured-data"
+import { LANGS, type Lang } from "../lib/site/words"
+import { LISTED, html, mainText, readText } from "./site-helpers"
+
+/**
+ * Every page in the sitemap, as the site renders it: one h1, links that land, the
+ * same counts everywhere, no long dash, and its structured data.
+ */
+
+const PATHS = new Set(SITE_PAGES.flatMap((page) => LANGS.map((lang) => pathOf(page, lang))))
+const ids = (markup: string) => new Set([...markup.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))
+
+describe.each(LISTED)("the %s page (%s)", (page, lang) => {
+  const markup = html(page, lang)
+
+  it("has one h1, a main landmark and the skip link to it", () => {
+    expect(markup.match(/<h1[\s>]/g)).toHaveLength(1)
+    expect(markup).toContain('<main id="main">')
+    expect(markup).toMatch(/<a class="skip-link" href="#main">/)
+  })
+
+  it("links only to pages that exist, to anchors on the page and to https or mailto addresses", () => {
+    const here = ids(markup)
+    const bad = [...markup.matchAll(/<a\s[^>]*href="([^"]*)"/g)]
+      .map((m) => (m[1] as string).replace(/&amp;/g, "&"))
+      .filter((href) => {
+        if (href.startsWith("#")) return !here.has(href.slice(1))
+        if (href.startsWith("/")) {
+          const [path, hash] = href.split("#") as [string, string | undefined]
+          if (!PATHS.has(path)) return true
+          const target = SITE_PAGES.find((p) => pathOf(p, lang) === path || pathOf(p, lang === "en" ? "id" : "en") === path) as SitePage
+          const targetLang: Lang = path === "/id" || path.startsWith("/id/") ? "id" : "en"
+          return hash !== undefined && !ids(html(target, targetLang)).has(hash)
+        }
+        return !/^(https:\/\/|mailto:)/.test(href)
+      })
+    expect(bad).toEqual([])
+  })
+
+  it("links to its own page in the other language", () => {
+    const other: Lang = lang === "en" ? "id" : "en"
+    expect(markup).toContain(`class="icon-btn lang-btn" href="${pathOf(page, other)}"`)
+  })
+
+  it("has no long dash in what it shows", () => {
+    expect(readText(markup)).not.toMatch(/[\u2013\u2014]/)
+  })
+
+  it("gives each id once", () => {
+    const all = [...markup.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
+    expect(all.filter((id, i) => all.indexOf(id) !== i)).toEqual([])
+  })
+
+  it("has a title and a description of its own, and both language versions", () => {
+    const meta = pageMetadata(page, lang)
+    const { title, description } = pageMeta(page, lang)
+    expect(meta.title).toEqual({ absolute: title })
+    expect(title.length).toBeLessThanOrEqual(70)
+    // the search plan of 2026-12-24: a title of about 60 characters, a description of 110 to 160
+    expect(description.length).toBeGreaterThanOrEqual(100)
+    expect(description.length).toBeLessThanOrEqual(160)
+    expect(meta.alternates?.canonical).toBe(pathOf(page, lang))
+    expect(meta.alternates?.languages).toEqual({ en: pathOf(page, "en"), id: pathOf(page, "id"), "x-default": pathOf(page, "en") })
+  })
+
+  it("carries structured data that points to the one company record", () => {
+    const ld = JSON.parse(jsonLd(page, lang)) as { "@graph": Array<Record<string, unknown>> }
+    const types = ld["@graph"].map((n) => n["@type"])
+    if (page === "index") expect(types).toEqual(["Organization", "WebSite", "SoftwareApplication"])
+    else expect(types).toContain("BreadcrumbList")
+    if (page === "docs") expect(types).toContain("TechArticle")
+    if (page === "index" || page === "docs") expect(JSON.stringify(ld)).toContain(ORGANIZATION_ID)
+    expect(jsonLd(page, lang)).not.toContain("<")
+  })
+})
+
+describe("the states page", () => {
+  it("is served but kept out of search", () => {
+    expect(pageMetadata("states", "en").robots).toEqual({ index: false, follow: true })
+    expect(LISTED.some(([p]) => p === "states")).toBe(false)
+  })
+})
+
+/** The provider tiles of the home page grid, as [name, available]. */
+const tiles = (lang: Lang) => (R2[lang].grid.groups as Array<{ items: unknown[][] }>).flatMap((g) => g.items) as Array<[string, number]>
+
+describe("the counts the site names", () => {
+  const AVAILABLE = ["Telegram", "Mastodon", "Bluesky", "Folder"]
+
+  it.each(LANGS)("four channel kinds work today, in the grid, the number and the matrix (%s)", (lang) => {
+    const r = R2[lang]
+    expect(tiles(lang).filter((item) => item[1]).map((item) => item[0])).toEqual(AVAILABLE)
+    expect(r.number.n).toBe(AVAILABLE.length)
+    expect(r.matrix.groups[0][1]).toBe(AVAILABLE.length)
+    const cols = r.matrix.cols as string[]
+    expect(cols.slice(0, AVAILABLE.length)).toEqual(AVAILABLE)
+    // Post and Schedule work on exactly the available channels; nothing else works today.
+    cols.forEach((_c: string, ci: number) =>
+      r.matrix.rows.forEach((_r: string, ri: number) => expect(cell(ri, ci) === "yes").toBe(ri < 2 && ci < AVAILABLE.length)),
+    )
+  })
+
+  it.each(LANGS)("the number on the page and the words around it agree (%s)", (lang) => {
+    const text = mainText(html("index", lang))
+    const four = lang === "en" ? /\bFour channel kinds\b/ : /\bEmpat jenis kanal\b/
+    expect(text).toMatch(four)
+    expect(text).not.toMatch(lang === "en" ? /\b(Three|Five|Six) channel kinds\b/ : /\b(Tiga|Lima|Enam) jenis kanal\b/)
+  })
+
+  it.each(LANGS)("five ways to install, and the download page shows five (%s)", (lang) => {
+    const d = T[lang].download
+    expect(d.routes).toHaveLength(5)
+    expect(d.routesTitle).toMatch(lang === "en" ? /^Five ways/ : /^Lima cara/)
+    expect((html("download", lang).match(/<article class="route(?: first)?">/g) ?? []).length).toBeGreaterThanOrEqual(5)
+  })
+
+  it("every Coming soon provider is named in both languages, never as available", () => {
+    for (const lang of LANGS) {
+      const soon = tiles(lang).filter((i) => !i[1]).map((i) => i[0])
+      expect(soon.length).toBe(tiles("en").filter((i) => !i[1]).length)
+      expect(soon.some((name) => AVAILABLE.includes(name))).toBe(false)
+    }
+  })
+})
+
+describe("the time in the commands", () => {
+  it.each(LANGS)("is never a day that has passed (%s)", (lang) => {
+    const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
+    const dates = [...mainText(html("index", lang)).matchAll(/'(\d{4}-\d{2}-\d{2}) 09:00'/g)].map((m) => m[1] as string)
+    expect(dates.length).toBeGreaterThan(0)
+    for (const d of dates) expect(d > today, d).toBe(true)
+  })
+})
+
+describe("llms.txt", () => {
+  it("names the release, the licence, the channels and every listed English page", () => {
+    const text = llmsTxt()
+    expect(text.startsWith("# Kongkow\n\n> ")).toBe(true)
+    expect(text).toContain("Version: v1.0.0")
+    expect(text).toContain("AGPL-3.0")
+    expect(text).toContain("Telegram, Mastodon, Bluesky and a folder")
+    for (const [page, lang] of LISTED.filter(([, l]) => l === "en")) expect(text).toContain(`https://kongkow.efolusi.com${pathOf(page, lang)})`)
+    expect(text).not.toMatch(/[\u2013\u2014]/)
+  })
+
+  it("has a full form with the text of every page", () => {
+    const full = llmsFullTxt()
+    expect(full).toContain(pageMeta("download", "en").title)
+    expect(full).not.toMatch(/<[a-z]/)
+    expect(full.length).toBeGreaterThan(10000)
+  })
+})
+
+describe("the security headers", () => {
+  it("keep the content security policy that lets Cloudflare Web Analytics load", async () => {
+    const rules = (await nextConfig.headers?.()) ?? []
+    const csp = rules.flatMap((r) => r.headers).find((h) => h.key === "Content-Security-Policy")?.value ?? ""
+    expect(csp).toContain("script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com;")
+  })
+})

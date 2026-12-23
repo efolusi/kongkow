@@ -3,7 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import EnglishLayout, { metadata as englishMetadata } from "../app/(en)/layout"
 import IndonesianLayout, { metadata as indonesianMetadata } from "../app/(id)/layout"
-import { COPY } from "../lib/landing/copy"
+import { HEAD_SCRIPT } from "../components/shared/root-document"
+import { ICON_VERSION } from "../lib/site/metadata"
+import { pageMeta } from "../lib/site/render"
 
 // The site has two root layouts, one per language, so every page is prerendered with
 // the right <html lang> and none needs a request to find it out. A page belongs to a
@@ -20,14 +22,27 @@ describe("the root layouts", () => {
     expect(render(IndonesianLayout)).toMatch(/^<html lang="id"[ >]/)
   })
 
-  it("give the skip link in the language of the page", () => {
-    expect(render(EnglishLayout)).toContain(`>${COPY.en.header.skipLabel}</a>`)
-    expect(render(IndonesianLayout)).toContain(`>${COPY.id.header.skipLabel}</a>`)
+  it("describe the site in the language of the layout", () => {
+    expect(englishMetadata.description).toBe(pageMeta("index", "en").description)
+    expect(indonesianMetadata.description).toBe(pageMeta("index", "id").description)
   })
 
-  it("describe the site in the language of the layout", () => {
-    expect(englishMetadata.description).toBe(COPY.en.meta.description)
-    expect(indonesianMetadata.description).toBe(COPY.id.meta.description)
+  it("set the theme and the entrance class before the first paint", () => {
+    const html = render(EnglishLayout)
+    expect(html).toContain(HEAD_SCRIPT)
+    expect(html.indexOf("<script>")).toBeLessThan(html.indexOf("<body"))
+    expect(HEAD_SCRIPT).toContain('localStorage.getItem("kongkow_theme")')
+    expect(HEAD_SCRIPT).toContain('classList.add("m-enter")')
+  })
+
+  it("name the shared favicon set with its version, and the manifest", () => {
+    const icons = englishMetadata.icons as { icon: Array<{ url: string; sizes?: string; type?: string }>; apple: string }
+    expect(icons.icon).toEqual([
+      { url: `/favicon.ico?v=${ICON_VERSION}`, sizes: "32x32" },
+      { url: `/icon.svg?v=${ICON_VERSION}`, type: "image/svg+xml" },
+    ])
+    expect(icons.apple).toBe(`/apple-touch-icon.png?v=${ICON_VERSION}`)
+    expect(englishMetadata.manifest).toBe("/manifest.webmanifest")
   })
 })
 

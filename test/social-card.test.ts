@@ -3,17 +3,19 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { GET as cardEn } from "../app/og/en.png/route"
 import { GET as cardId } from "../app/og/id.png/route"
-import { COPY, LANGS } from "../lib/landing/copy"
-import { landingMetadata, siteMetadata } from "../lib/landing/metadata"
-import { OgCard } from "../lib/landing/og-card"
+import { R2 } from "../lib/site/design/home2.js"
+import { pageMetadata } from "../lib/site/metadata"
+import { OgCard } from "../lib/site/og-card"
+import { LANGS } from "../lib/site/words"
+import { LISTED } from "./site-helpers"
 
 // The address of each card is written out here on purpose: a crawler reads it from
 // the page, so a rename must be a decision and not a side effect.
 const CARD = { en: "/og/en.png", id: "/og/id.png" } as const
 
 describe("the social card of a page", () => {
-  it.each(LANGS)("is set for Open Graph and for Twitter on the landing page (%s)", (lang) => {
-    const meta = landingMetadata(lang)
+  it.each(LISTED)("is set for Open Graph and for Twitter on the %s page (%s)", (page, lang) => {
+    const meta = pageMetadata(page, lang)
     const open = [meta.openGraph?.images].flat()
     const twitter = [meta.twitter?.images].flat()
     expect(open).toHaveLength(1)
@@ -22,20 +24,12 @@ describe("the social card of a page", () => {
     expect(String((twitter[0] as { url?: string })?.url ?? twitter[0])).toBe(CARD[lang])
   })
 
-  it("is the English card on the pages that have no language of their own", () => {
-    const meta = siteMetadata("en")
-    expect([meta.openGraph?.images].flat()[0]).toMatchObject({ url: CARD.en })
-    expect(String([meta.twitter?.images].flat()[0])).toContain(CARD.en)
-  })
-
-  it.each(LANGS)("says the tagline of its own language (%s)", (lang) => {
+  it.each(LANGS)("says the home page heading of its own language, with the new logo colours (%s)", (lang) => {
     const html = renderToStaticMarkup(createElement(OgCard, { lang }))
-    expect(html).toContain(COPY[lang].meta.card)
+    expect(html).toContain(R2[lang].hero.h1)
     expect(html).toContain("Kongkow")
-  })
-
-  it("is not the same text in both languages", () => {
-    expect(COPY.id.meta.card).not.toBe(COPY.en.meta.card)
+    expect(html).toContain("#5FD27F")
+    expect(html).toContain("#14120D")
   })
 
   it.each([

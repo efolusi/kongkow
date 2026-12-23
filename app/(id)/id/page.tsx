@@ -1,8 +1,8 @@
-import { LandingPage } from "@/components/features/landing/landing-page"
-import { landingMetadata } from "@/lib/landing/metadata"
+import { SitePageView } from "@/components/features/site/site-page"
+import { pageMetadata } from "@/lib/site/metadata"
 
-export const metadata = landingMetadata("id")
+export const metadata = pageMetadata("index", "id")
 
-export default function HomePageId() {
-  return <LandingPage lang="id" />
+export default function Page() {
+  return <SitePageView page="index" lang="id" />
 }

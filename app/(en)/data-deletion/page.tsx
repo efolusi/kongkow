@@ -1,8 +1,8 @@
-import { LegalDocument } from "@/components/features/legal/legal-document"
-import { legalMetadata } from "@/lib/legal/pages"
+import { SitePageView } from "@/components/features/site/site-page"
+import { pageMetadata } from "@/lib/site/metadata"
 
-export const metadata = legalMetadata("data-deletion", "en")
+export const metadata = pageMetadata("data-deletion", "en")
 
-export default function DataDeletionPage() {
-  return <LegalDocument page="data-deletion" lang="en" />
+export default function Page() {
+  return <SitePageView page="data-deletion" lang="en" />
 }

@@ -4,7 +4,7 @@ The website of Kongkow: the landing page, the terms of service, the privacy noti
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `kongkow` (`wrangler.jsonc`).
 
 The landing page presents the open-source command line (https://github.com/sgnd/kongkow). It is English at `/` and
-Indonesian at `/id`. All its text is in `lib/landing/copy.ts`, and every claim there must match the command line's
+Indonesian at `/id`. Its text is in `lib/site/design/copy.js` and `lib/site/design/home2.js`, and every claim there must match the command line's
 README, CHANGELOG or `--help`. Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is
 right on both and every page is prerendered at build time (no page reads the request).
 The legal pages, in English and in Indonesian under `/id`, are the base text that every Efolusi product shares with

@@ -1,0 +1,324 @@
+/* kongkow site, round 2 (2026-12-23): the recomposed home and pricing pages. Meridian 2.18.0 tokens only; kongkow
+   leads in --terminal-green, bright on the dark tone. Part names follow Meridian (mr-feature-grid = FeatureGrid,
+   mr-thread = Thread, mr-stat/mr-counter = Stat/Counter, mr-post-card = PostCard) are stand-ins drawn with Meridian tokens until
+   the real parts are taken in; the badges are Meridian's own Badge. No hex value in this file. */
+:root{--tone-dark:var(--surface-code);--tone-band:color-mix(in oklab,var(--kk-green) 7%,var(--surface-page));--tone-green:var(--kk-green);--on-green:var(--sand-25)}
+[data-theme="dark"]{--tone-band:color-mix(in oklab,var(--kk-green) 6%,var(--surface-page));--on-green:var(--surface-code)}
+.tone-dark{background:var(--tone-dark);color:var(--text-primary)}
+.tone-band{background:var(--tone-band)}
+.tone-green{background:var(--tone-green);color:var(--on-green)}
+/* a dark section inside the light page keeps the dark page colour for its own ground, a shade deeper */
+[data-theme="light"] .tone-dark{--tone-dark:var(--surface-code)}
+
+/* type for the moments: display face, tight, never centred body */
+.r2-head{display:grid;gap:var(--space-4);max-width:720px;margin-bottom:var(--space-12)}
+.r2-head h2,.r2-split h2,.r2-dm h2,.r2-jobs h2,.r2-keys h2{font-size:var(--text-5xl);letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+.r2-head p,.r2-lede,.r2-dm-copy p,.r2-jobs-copy p{color:var(--text-secondary);font-size:var(--text-xl);line-height:var(--leading-relaxed);text-wrap:pretty;margin:0}
+.r2-head.wide{max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;column-gap:var(--space-12)}
+
+/* badges: Meridian's Badge (variants soon, success, soon-accent, size page); here only its icon size and its width */
+.ef-badge{width:max-content}
+.ef-badge>svg{width:12px;height:12px;flex-shrink:0}
+
+/* 1. hero: dark, heading left, the fan-out scene right */
+.r2-hero{padding-block:var(--space-16) var(--space-20)}
+.r2-hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-12);align-items:center}
+.r2-hero-copy{display:grid;gap:var(--space-6)}
+.r2-hero h1{font-size:60px;letter-spacing:-.035em;line-height:1.02;text-wrap:balance;margin:0}
+.r2-hero .hero-sub{color:var(--text-secondary)}
+.r2-fact{display:flex;align-items:center;gap:var(--space-2);margin:0;color:var(--accent-ink);font-weight:var(--weight-semibold);font-size:var(--text-base)}
+.r2-fact svg{width:18px;height:18px;flex-shrink:0}
+.r2-stage{background:color-mix(in oklab,var(--kk-green) 5%,var(--surface-page));border:1px solid color-mix(in oklab,var(--kk-green) 22%,var(--border-default))}
+
+/* 2. providers grid: three groups, the available tiles lit green */
+.grid-groups{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,3fr) minmax(0,2fr);gap:var(--space-8)}
+.grid-group h3{display:flex;align-items:center;gap:var(--space-2);margin:0 0 var(--space-4);font-size:var(--text-base);font-weight:var(--weight-semibold);color:var(--text-secondary)}
+.grid-group h3 svg{width:18px;height:18px}
+.tiles{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3);grid-template-columns:repeat(var(--cols,4),minmax(0,1fr))}
+.tiles.n8{--cols:4}.tiles.n3{--cols:1}.tiles.n1{--cols:1}
+.tile{display:grid;align-content:start;gap:var(--space-2);min-height:136px;padding:var(--space-4);border-radius:var(--radius-lg);background:var(--surface-card);border:1px solid var(--border-default)}
+.tile .glyph,.job .glyph{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--radius-md);background:var(--surface-sunken);color:var(--text-secondary);font:var(--weight-bold) var(--text-lg)/1 var(--font-mono)}
+.tile .glyph svg,.job .glyph svg{width:20px;height:20px}
+.tile-name{font-weight:var(--weight-semibold);font-size:var(--text-lg);line-height:1.25}
+.tile-body{font-size:var(--text-sm);line-height:1.45;color:var(--text-secondary)}
+.tile.on{background:var(--accent-subtle);border-color:var(--accent-subtle-border)}
+.tile.on .glyph{background:var(--kk-green);color:var(--accent-contrast)}
+.tile.more{border-style:dashed;background:transparent}
+.tiles.n8 .tile:not(.on){min-height:112px}
+.tiles.n8 .tile.on{grid-column:span 1}
+.tiles.n3 .tile,.tiles.n1 .tile{min-height:0}
+
+/* 3. asymmetric split: the Thread wide, three commands narrow */
+.r2-split{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:var(--space-12);align-items:end}
+.r2-split-main{display:grid;gap:var(--space-5)}
+.r2-split h2{margin:0}
+.mr-thread{list-style:none;margin:var(--space-3) 0 0;padding:0;display:grid;gap:var(--space-3)}
+.msg{display:grid;gap:var(--space-1);max-width:92%;padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);font-size:var(--text-sm)}
+.msg .who{font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--text-secondary)}
+.msg code{font:var(--weight-regular) var(--text-sm)/1.5 var(--font-mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.msg .url{overflow-wrap:anywhere}
+.msg.you{justify-self:end;background:var(--surface-code);color:var(--code-ink-bright);border-bottom-right-radius:var(--radius-sm)}
+.msg.you .who{color:var(--code-ink-muted)}
+.msg.kk{justify-self:start;background:var(--surface-card);border:1px solid var(--border-default);border-bottom-left-radius:var(--radius-sm)}
+.msg.kk.ok{border-color:var(--accent-subtle-border);background:var(--accent-subtle)}
+.msg.kk.ok code{color:var(--accent-subtle-fg)}
+.r2-split-side{display:grid;gap:var(--space-3)}
+.mr-card{background:var(--surface-card);border:1px solid var(--border-default);border-radius:var(--radius-xl)}
+.side-cmd{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:var(--space-3);row-gap:var(--space-1);padding:var(--space-4)}
+.side-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--radius-md);background:var(--accent-subtle);color:var(--accent-subtle-fg);flex-shrink:0;grid-row:span 2}
+.side-ic svg{width:20px;height:20px}
+.side-l{font-weight:var(--weight-semibold)}
+.side-cmd code{font:var(--text-sm)/1.4 var(--font-mono);color:var(--text-secondary);overflow-wrap:anywhere}
+
+/* 4. one number, set large on the green band */
+.r2-number{padding-block:var(--space-16)}
+.r2-num{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-12);align-items:center}
+.mr-stat{margin:0;font:var(--weight-bold) 200px/0.8 var(--font-display);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.r2-num h2{margin:0;font-size:var(--text-4xl);line-height:1.15;letter-spacing:-.02em;max-width:22ch;text-wrap:balance;color:var(--on-green)}
+
+/* 5. the matrix: wide, scrolls inside its card on a phone */
+.matrix-card{padding:var(--space-6);background:var(--surface-page)}
+.matrix{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--text-sm)}
+.matrix th,.matrix td{padding:var(--space-3) var(--space-2);text-align:center;border-bottom:1px solid var(--border-default)}
+.matrix thead th{font-weight:var(--weight-semibold);white-space:nowrap}
+.matrix thead th.av{color:var(--accent-ink)}
+.matrix .grp{font-size:var(--text-xs);color:var(--text-secondary);font-weight:var(--weight-semibold);border-bottom:2px solid var(--border-strong)}
+.matrix .grp.g0{color:var(--accent-ink);border-bottom-color:var(--kk-green)}
+.matrix tbody th{text-align:start;font-weight:var(--weight-semibold);white-space:nowrap;position:sticky;inset-inline-start:0;background:var(--surface-page);z-index:1}
+.matrix td svg{width:20px;height:20px;margin-inline:auto}
+.matrix .c-yes{color:var(--kk-green)}
+.matrix .c-soon{color:var(--text-secondary)}
+.matrix .c-na{color:var(--border-strong)}
+.matrix tbody tr:hover>*{background:color-mix(in oklab,var(--kk-green) 8%,var(--surface-page))}
+.legend{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-6);margin:var(--space-4) 0 0;font-size:var(--text-sm);color:var(--text-secondary)}
+.legend span{display:inline-flex;align-items:center;gap:var(--space-1-5)}
+.legend svg{width:16px;height:16px}
+.legend .c-yes svg{color:var(--kk-green)}
+
+/* 6. reply to a DM: narrow and centred, the reply bar dimmed */
+.r2-dm-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--space-16);align-items:center}
+.r2-dm-copy{display:grid;gap:var(--space-4);justify-items:start}
+.r2-dm-copy h2{margin:0}
+.dm-card{padding:var(--space-6);display:grid;gap:var(--space-4)}
+.dm-from{display:flex;align-items:center;gap:var(--space-2);margin:0;font-size:var(--text-sm);color:var(--text-secondary);font-weight:var(--weight-semibold)}
+.dm-from svg{width:16px;height:16px}
+.bubble{margin:0;padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);border-bottom-left-radius:var(--radius-sm);background:var(--surface-sunken);max-width:80%;width:max-content}
+.typing{display:flex;gap:6px;margin:0;height:8px;opacity:0}
+.typing span{width:8px;height:8px;border-radius:50%;background:var(--text-tertiary,var(--text-secondary))}
+.reply-bar{display:flex;gap:var(--space-3);align-items:center;padding:var(--space-2);border:1px dashed var(--border-strong);border-radius:var(--radius-lg)}
+.reply-field{flex:1;min-width:0;padding-inline:var(--space-2);color:var(--text-secondary);font-size:var(--text-sm)}
+.reply-bar .btn[disabled]{opacity:.55;cursor:not-allowed}
+.dm-soon{display:flex;align-items:center;gap:var(--space-1-5);margin:0;font-size:var(--text-sm);color:var(--text-secondary)}
+.dm-soon svg{width:14px;height:14px}
+
+/* 7. job boards: a fanned deck of three frames */
+.r2-jobs-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--space-12);align-items:start}
+.r2-jobs-copy{display:grid;gap:var(--space-4);justify-items:start}
+.r2-jobs-copy h2{margin:0}
+.job-deck{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
+.job{display:grid;gap:var(--space-3);align-content:start;padding:var(--space-5);border-radius:var(--radius-xl);background:var(--surface-card);border:1px solid var(--border-default);min-height:240px}
+.job h3{margin:0;font-size:var(--text-xl)}
+.job p{margin:0;color:var(--text-secondary);font-size:var(--text-sm)}
+.job.more{border-style:dashed;background:transparent}
+.job-lines{display:grid;gap:6px;margin-top:auto}
+.job-lines i{display:block;height:8px;border-radius:4px;background:var(--surface-sunken)}
+.job-lines i:nth-child(2){width:72%}.job-lines i:nth-child(3){width:48%}
+
+/* 8. keys: reversed split, list left, the vault right */
+.r2-keys-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:var(--space-12);align-items:center}
+.r2-keys h2{margin:0 0 var(--space-8)}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-4)}
+.keys li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:var(--space-4);align-items:center;font-size:var(--text-lg)}
+.keys .side-ic{grid-row:auto}
+.keys-art{border-radius:var(--radius-xl);background:var(--surface-subtle);padding:var(--space-4)}
+
+/* 9. close: one line, set large */
+.r2-close{padding-block:var(--space-20)}
+.r2-close-in{display:grid;gap:var(--space-8);justify-items:start}
+.r2-close h2{margin:0;font-size:72px;letter-spacing:-.04em;line-height:1;max-width:16ch;text-wrap:balance}
+.r2-close h2::after{content:"";display:inline-block;width:.5em;height:.12em;margin-inline-start:.1em;background:var(--kk-green);vertical-align:baseline}
+.r2-close-cmd{width:100%;max-width:880px}
+
+/* pricing: dark hero with one figure, then an asymmetric row */
+.r2-price-hero{padding-block:var(--space-16)}
+.r2-price-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--space-12);align-items:end}
+.r2-price-hero h1{font-size:60px;letter-spacing:-.035em;line-height:1.02;margin:var(--space-4) 0}
+.price-fig{margin:0;display:grid;gap:var(--space-2);justify-items:end;text-align:end}
+.price-fig .big{font:var(--weight-bold) 160px/.85 var(--font-display);letter-spacing:-.06em;color:var(--kk-green)}
+.price-fig .note{color:var(--text-secondary)}
+.r2-plans-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--space-8);margin-bottom:var(--space-8)}
+.plan-cli{padding:var(--space-8);display:grid;gap:var(--space-5);justify-items:start;border-color:var(--accent-subtle-border)}
+.plan-cli h2{margin:0;font-size:var(--text-4xl)}
+.plan-soon{display:grid;gap:var(--space-3);align-content:start}
+.plan-soon h3{margin:0 0 var(--space-2);font-size:var(--text-base);color:var(--text-secondary)}
+.soon-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:var(--space-4);align-items:center;padding:var(--space-4);border:1px solid var(--border-default);border-radius:var(--radius-lg)}
+.soon-row .side-ic{grid-row:auto;background:var(--surface-sunken);color:var(--text-secondary)}
+.soon-row h4{margin:0;font-size:var(--text-lg)}
+.soon-row p{margin:0;font-size:var(--text-sm);color:var(--text-secondary)}
+
+/* docs and legal side menu: equal padding, round on every corner in hover and current (lesson from komando docs) */
+.toc a{display:block;padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);margin-inline:calc(-1 * var(--space-3))}
+.toc a:hover,.toc a[aria-current]{border-radius:var(--radius-md);background:var(--surface-sunken)}
+
+/* tablet */
+@media (max-width:1023px){
+  .r2-hero-grid,.r2-split,.r2-dm-grid,.r2-jobs-grid,.r2-keys-grid,.r2-price-grid,.r2-plans-grid{grid-template-columns:minmax(0,1fr)}
+  .r2-head.wide{grid-template-columns:minmax(0,1fr)}
+  .grid-groups{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .grid-groups .grid-group:first-child{grid-column:1/-1}
+  .tiles.n3{--cols:1}
+  .price-fig{justify-items:start;text-align:start}
+  .r2-keys-grid .keys-art{order:-1}
+}
+/* phone */
+@media (max-width:767px){
+  .r2-hero{padding-block:var(--space-8) var(--space-12)}
+  .r2-hero-copy{gap:var(--space-4)}
+  .r2-hero h1,.r2-price-hero h1{font-size:36px}
+  .r2-hero .hero-sub{font-size:var(--text-base)}
+  .r2-hero-grid{gap:var(--space-6)}
+  .r2-head{margin-bottom:var(--space-8)}
+  .r2-head h2,.r2-split h2,.r2-dm h2,.r2-jobs h2,.r2-keys h2{font-size:var(--text-3xl)}
+  .r2-head p,.r2-lede,.r2-dm-copy p,.r2-jobs-copy p{font-size:var(--text-base)}
+  .grid-groups{grid-template-columns:minmax(0,1fr)}
+  .tiles.n8{--cols:2}
+  .tile{min-height:0}
+  .r2-num{grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
+  .mr-stat{font-size:128px}
+  .r2-num h2{font-size:var(--text-2xl)}
+  .matrix-card{padding:var(--space-3)}
+  .job-deck{grid-template-columns:minmax(0,1fr)}
+  .job{min-height:0}
+  .msg{max-width:100%}
+  .r2-close h2{font-size:44px}
+  .price-fig .big{font-size:96px}
+  .soon-row{grid-template-columns:40px minmax(0,1fr)}
+  .soon-row .ef-badge{grid-column:2}
+  .hero-actions .btn{flex:1 1 100%;justify-content:center}
+}
+
+/* motion: each section once, its own way (motion.md); hidden states only while site2.js runs and motion is allowed */
+@media (prefers-reduced-motion:no-preference){
+  .js-m [data-reveal] .tile{opacity:0;transform:translateY(12px);transition:opacity var(--dur-slow) var(--ease-enter),transform var(--dur-slow) var(--ease-enter);transition-delay:calc(var(--n,0) * 60ms)}
+  .js-m [data-reveal].in .tile{opacity:1;transform:none}
+  .js-m [data-deal] .msg{opacity:0;transform:translateY(8px) scale(.98);transition:opacity var(--dur-modal) var(--ease-enter),transform var(--dur-modal) var(--ease-enter);transition-delay:calc(var(--n,0) * 220ms)}
+  .js-m [data-deal].in .msg{opacity:1;transform:none}
+  .js-m [data-draw] td{opacity:0;transition:opacity 200ms ease-out;transition-delay:calc(var(--ri) * 80ms + 150ms)}
+  .js-m [data-draw].in td{opacity:1}
+  .js-m [data-fan] .job{opacity:0;transform:translateX(calc(var(--i) * -24px - 24px)) rotate(calc(var(--i) * -2deg));transition:opacity 450ms var(--ease-emphasised,var(--ease-enter)),transform 450ms var(--ease-emphasised,var(--ease-enter));transition-delay:calc(var(--i) * 80ms)}
+  .js-m [data-fan].in .job{opacity:1;transform:none}
+  .js-m [data-typing].in .typing{animation:kk-type 900ms ease-in-out 2}
+  .js-m [data-typing] .typing span:nth-child(2){animation-delay:150ms}
+  .js-m [data-typing].in .typing span{animation:kk-dot 900ms ease-in-out 2}
+  .js-m [data-typing] .reply-bar{opacity:0;transition:opacity 300ms ease-out 1.9s}
+  .js-m [data-typing].in .reply-bar{opacity:1}
+  .js-m [data-lock] .iso{transition:opacity 600ms var(--ease-enter),transform 600ms var(--ease-enter);opacity:.4;transform:scale(.98)}
+  .js-m [data-lock].in .iso{opacity:1;transform:none}
+  .blink .c::after{content:"";display:inline-block;width:.55em;height:1.1em;margin-inline-start:2px;vertical-align:text-bottom;background:var(--kk-green);animation:kk-caret 1s steps(1) 3 forwards}
+}
+@keyframes kk-type{0%,100%{opacity:1}}
+@keyframes kk-dot{0%,100%{opacity:.3;transform:none}50%{opacity:1;transform:translateY(-3px)}}
+@keyframes kk-caret{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+
+/* fix round A (first render): code inside a message has no pill of its own; the side column starts at the top;
+   the matrix is one box, not a card in a card; the number line takes the band's width */
+.msg code{background:none;padding:0;border:0;color:inherit;border-radius:0}
+.msg.kk code{color:var(--text-primary)}
+.msg.kk.ok code{color:var(--accent-subtle-fg)}
+.r2-split{align-items:start}
+.r2-split-side{position:sticky;top:96px;margin-top:180px}
+.matrix-card{padding:0;background:transparent;border:0}
+.matrix-card .table-wrap{background:var(--surface-page)}
+.r2-num h2{font-size:var(--text-5xl);max-width:30ch}
+@media (max-width:1023px){.r2-split-side{position:static;margin-top:0}}
+@media (max-width:767px){.r2-num h2{font-size:var(--text-2xl)}}
+/* fix round B: the disabled reply keeps readable text; the dashed edge, the not-allowed pointer and the line under it say it does not work yet */
+.reply-bar .btn[disabled]{opacity:1;color:var(--text-secondary);background:var(--surface-sunken);border-color:var(--border-default)}
+/* fix round C: the matrix never widens the page; its region scrolls inside its own width */
+.matrix-card{min-width:0;max-width:100%;overflow:hidden}
+.matrix-card .table-wrap{max-width:100%}
+.matrix{min-width:760px}
+/* fix round D: five install routes; the last one takes the full row, so no half-empty row */
+.routes > :last-child:nth-child(odd){grid-column:1/-1}
+/* fix round E: the hidden cell words (for screen readers) are placed inside the scroll region, not against the page,
+   so they no longer widen the page on a phone */
+.matrix-card .table-wrap{position:relative}
+.matrix td{position:relative}
+/* fix round F: the hero owns the first screen on a wide window; nothing of the next section shows under it */
+@media (min-width:1024px){.r2-hero{min-height:calc(100svh - 68px);display:grid;align-items:center;padding-block:var(--space-12)}}
+
+/* round 2b (chief's five fixes, 2026-12-23) */
+/* 1. provider marks: one colour each, on a neutral disc; X and Threads take the text colour */
+.tile .glyph{background:var(--surface-sunken);color:var(--text-primary)}
+.tile.on .glyph{background:var(--surface-card);color:var(--text-primary);box-shadow:inset 0 0 0 1px var(--accent-subtle-border)}
+.tile .glyph svg,.tile .glyph .mark{width:22px;height:22px;flex-shrink:0}
+.tile.more .glyph{color:var(--text-secondary)}
+/* 2. a balanced grid: social networks across the top, job boards and files side by side below, rows of equal height */
+.grid-groups{grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:var(--space-8) var(--space-6)}
+.grid-groups .gg0{grid-column:1/-1}
+.tiles.n8{--cols:8}
+.tiles.n3{--cols:3}
+.tiles{grid-auto-rows:1fr}
+.tiles.n8 .tile,.tiles.n8 .tile:not(.on){min-height:168px}
+.tiles.n3 .tile,.tiles.n1 .tile{min-height:132px}
+.gg1,.gg2{display:flex;flex-direction:column}
+.gg1 .tiles,.gg2 .tiles{flex:1}
+/* 3. the legend ring is drawn whole (its own 24-unit drawing, r 9) and never squeezed */
+.legend svg{flex-shrink:0;overflow:visible}
+/* 4. the two Coming soon moments: an isometric picture and the terminal the person will see */
+.moment-art{border-radius:var(--radius-xl);background:var(--surface-subtle);border:1px dashed var(--border-strong);padding:var(--space-6) var(--space-4)}
+.moment-art .iso{width:100%;height:auto}
+.r2-dm-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}
+.r2-jobs-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center}
+.moment-term{width:100%;margin-top:var(--space-2)}
+.moment-term .code-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3)}
+.moment-term pre{white-space:pre;overflow-x:auto;font-size:var(--text-sm)}
+.moment-term .ok{color:var(--code-ink-bright)}
+@media (prefers-reduced-motion:no-preference){
+  .js-m [data-typing] .iso,.js-m [data-fan] .iso{opacity:.35;transition:opacity 500ms var(--ease-enter)}
+  .js-m [data-typing].in .iso,.js-m [data-fan].in .iso{opacity:1}
+}
+@media (max-width:1279px){.tiles.n8{--cols:4}}
+@media (max-width:1023px){.grid-groups{grid-template-columns:minmax(0,1fr)}.tiles.n3{--cols:3}.r2-dm-grid,.r2-jobs-grid{grid-template-columns:minmax(0,1fr)}.r2-jobs-grid .moment-art{order:1}}
+@media (max-width:767px){.tiles.n8{--cols:2}.tiles.n3{--cols:1}.tiles.n8 .tile,.tiles.n8 .tile:not(.on),.tiles.n3 .tile,.tiles.n1 .tile{min-height:0}.tiles{grid-auto-rows:auto}.moment-art{padding:var(--space-4) var(--space-2)}.moment-term pre{font-size:var(--text-xs)}}
+/* fix round G: the moment terminal scrolls inside its own width on a phone, never widening the page */
+.r2-dm-copy,.r2-jobs-copy{min-width:0;grid-template-columns:minmax(0,1fr)}
+.moment-term{min-width:0;max-width:100%}
+/* the product logo in its own colour: header with the box, footer without it. Box: radius 24% of the side,
+   the mark 70% of it; the box colours are the shared Efolusi logo colours. */
+.site-header .logo-box{display:grid;place-items:center;width:32px;height:32px;border-radius:24%;background:#14120D;color:#5FD27F;flex-shrink:0}
+[data-theme="dark"] .site-header .logo-box{background:var(--terminal-green);color:#14120D}
+.site-header .logo-box svg{width:100%;height:100%}
+.site-footer .logo svg{color:var(--terminal-green)}
+/* motion without a pause button: the hero's pulses run once,
+   end on the finished frame within 5 s, and run again under the pointer or when the picture scrolls back into view
+   (site2.js sets data-run). Without the script, or under reduced motion, the finished frame shows. */
+@media (prefers-reduced-motion:no-preference){
+  .iso .iso-pulse,.iso .iso-chip-proof{animation:none}
+  .iso[data-run] .iso-pulse{animation:kk-pulse 3s linear 1 both}
+  .iso[data-run] .iso-pulse.d1{animation-delay:.4s}.iso[data-run] .iso-pulse.d2{animation-delay:.8s}.iso[data-run] .iso-pulse.d3{animation-delay:1.2s}
+  .iso[data-run] .iso-chip-proof{animation:kk-proof 3s ease-out 1 both;animation-delay:1.2s}
+}
+.r2-stage{padding-top:var(--space-6)}
+/* the header menu stands at the left, 32 px after the wordmark; the tools stay at the right */
+.site-header .nav{margin-inline-start:calc(32px - var(--space-6))}
+/* the legend's Works ring: one drawing used as a mask, painted in the text colour, so it shows whole at 16 px */
+.legend .ring{display:inline-block;width:16px;height:16px;flex-shrink:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.legend .c-yes{color:var(--text-secondary)}
+.legend .c-yes .ring{color:var(--kk-green)}
+/* fix round H: the mark inside the header box takes the box's ink, not the old brown of .logo svg */
+.site-header .logo .logo-box svg{color:inherit;width:100%;height:100%}
+.legend{position:relative;z-index:1}
+
+/* The build (2026-12-24): the page's markup is rendered inside one wrapper that adds no box */
+.site{display:contents}
+
+/* The chief's build fixes (site-design-round-2-brief.md, "Build fixes from the chief's look") */
+/* 3. no strip of page ground between the last dark band and the footer */
+main:has(> section.tone-dark:last-child) + .site-footer{margin-top:0}
+/* 4. the big "Free" keeps inside the right edge line: its negative tracking no longer pushes the last letter out */
+.price-fig .big{padding-inline-end:.06em}
+/* 6. on a phone the matrix says it scrolls sideways, beside the Coming soon columns it hides */
+.matrix-hint{display:none;align-items:center;gap:var(--space-2);margin:var(--space-3) 0 0;color:var(--text-secondary);font-size:var(--text-sm)}
+.matrix-hint svg{width:16px;height:16px;flex-shrink:0;color:var(--kk-green)}
+@media (max-width:799px){.matrix-hint{display:flex}}

@@ -1,16 +1,20 @@
 import type { ReactNode } from "react"
 import { preload } from "react-dom"
 import "@/app/globals.css"
-import { AppProviders } from "@/components/shared/app-providers"
-import { SkipLink } from "@/components/shared/skip-link"
 import { PRELOAD_FONTS } from "@/lib/fonts"
-import { COPY, type Lang } from "@/lib/landing/copy"
+import type { Lang } from "@/lib/site/words"
 
 // Fonts (Figtree body / Bricolage display / JetBrains mono) ship as @font-face
-// and CSS tokens from @efolusi/meridian, imported via globals.css. No next/font:
-// it would rename the families Meridian's tokens name. The body font is
-// preloaded (lib/fonts.ts); globals.css gives the display face a size-matched
-// stand-in, so the heading keeps its lines when the font arrives.
+// from @efolusi/meridian (tokens/fonts.css, imported via globals.css). No
+// next/font: it would rename the families Meridian's tokens name.
+
+/**
+ * Before the first paint: the theme the viewer chose (or the system's), so a
+ * dark page never flashes light, and `m-enter`, the class under which the hero's
+ * entrance plays (components/features/site/site.css). Without JavaScript the
+ * page stays light and every part shows in its final state.
+ */
+export const HEAD_SCRIPT = `(function(){var r=document.documentElement;try{var t=localStorage.getItem("kongkow_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";r.dataset.theme=t}catch(e){}r.classList.add("m-enter")})()`
 
 /**
  * The <html> of every page. A root layout is a file, not a request: app/(en) and
@@ -20,11 +24,13 @@ import { COPY, type Lang } from "@/lib/landing/copy"
 export function RootDocument({ lang, children }: { lang: Lang; children: ReactNode }) {
   for (const href of PRELOAD_FONTS) preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" })
   return (
-    <html lang={lang} data-theme="light" suppressHydrationWarning>
-      <body suppressHydrationWarning className="font-sans antialiased">
-        <SkipLink>{COPY[lang].header.skipLabel}</SkipLink>
-        <AppProviders>{children}</AppProviders>
-      </body>
+    <html lang={lang} data-theme="light" data-type="software" suppressHydrationWarning>
+      {/* The App Router writes this <head> into the page; next/head is for the Pages Router only. */}
+      {/* eslint-disable-next-line @next/next/no-head-element */}
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+      </head>
+      <body>{children}</body>
     </html>
   )
 }

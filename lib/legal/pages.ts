@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import type { Lang } from "../landing/copy"
+import type { Lang } from "../site/words"
 import { composeLegal } from "./base/legal-compose.js"
 import { BASE, LEGAL_PATHS, type LegalBlock, type LegalPage, type LegalSection } from "./part"
 import * as en from "./part-en"
