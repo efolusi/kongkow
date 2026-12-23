@@ -132,7 +132,8 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
   .phone-menu nav a[aria-current="page"]{background:var(--surface-sunken)}
   .phone-menu .btn{width:100%;margin-top:var(--space-6)}
 }
-@media (max-width:479px){.lang-btn .lang-long{display:none}}
+/* on a phone the long name stays for screen readers, so the link keeps its name (the build, 2026-12-24) */
+@media (max-width:479px){.lang-btn .lang-long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 @media (min-width:480px){.lang-btn .lang-short{display:none}}
 
 /* ---------------------------------------------------------------- buttons */
