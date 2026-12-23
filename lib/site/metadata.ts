@@ -18,7 +18,7 @@ export const UNLISTED: readonly SitePage[] = ["states"]
 
 /**
  * Metadata every page of one root layout starts from: the icons of the shared
- * favicon set (efolusi/efolusi brand/logos/favicons/kongkow) and the manifest.
+ * favicon set (efolusi/efolusi brand/logos/favicons/kongkow), the manifest and the release marker.
  */
 export function siteMetadata(lang: Lang): Metadata {
   const { title, description } = pageMeta("index", lang)
@@ -34,6 +34,8 @@ export function siteMetadata(lang: Lang): Metadata {
       apple: `/apple-touch-icon.png?v=${ICON_VERSION}`,
     },
     manifest: "/manifest.webmanifest",
+    // The commit this build was made from, the same value /healthz answers; the check after a deploy reads both.
+    other: { release: process.env.RELEASE_SHA || "dev" },
   }
 }
 

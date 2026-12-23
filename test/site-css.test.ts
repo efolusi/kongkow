@@ -26,3 +26,12 @@ describe("the site's styles", () => {
     expect(site2).toMatch(/@media \(max-width:799px\)\{\.matrix-hint\{display:flex\}\}/)
   })
 })
+
+describe("the hero", () => {
+  it("is never taller than 780px, or than the window under the 68px header", () => {
+    // On a tall window an uncapped hero put the heading 800px down, with empty space above and below it.
+    const rule = site2.match(/\.r2-hero\{min-height:([^;]+);/)
+    expect(rule?.[1]).toBe("min(calc(100svh - 68px), 780px)")
+    expect(site2).not.toMatch(/\.r2-hero\{[^}]*min-height:calc\(100s?vh/)
+  })
+})

@@ -1,5 +1,15 @@
+/**
+ * The release marker of /healthz and of `<meta name="release">`: the full commit GitHub Actions builds, or "dev" for
+ * any other build. Inlined at build time (`env` below) because a Worker has no process environment of its own.
+ * @param {string | undefined} githubSha
+ */
+export function releaseOf(githubSha) {
+  return githubSha !== undefined && /^[0-9a-f]{40}$/.test(githubSha) ? githubSha : "dev";
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: { RELEASE_SHA: releaseOf(process.env.GITHUB_SHA) },
   typescript: {
     ignoreBuildErrors: false,
   },

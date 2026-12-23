@@ -244,8 +244,9 @@
    so they no longer widen the page on a phone */
 .matrix-card .table-wrap{position:relative}
 .matrix td{position:relative}
-/* fix round F: the hero owns the first screen on a wide window; nothing of the next section shows under it */
-@media (min-width:1024px){.r2-hero{min-height:calc(100svh - 68px);display:grid;align-items:center;padding-block:var(--space-12)}}
+/* fix round F: the hero owns the first screen on a wide window; nothing of the next section shows under it.
+   Capped at 780px, as on the other Efolusi sites: on a tall window the heading stays near the top, not 800px down */
+@media (min-width:1024px){.r2-hero{min-height:min(calc(100svh - 68px), 780px);display:grid;align-items:center;padding-block:var(--space-12)}}
 
 /* round 2b (chief's five fixes, 2026-12-23) */
 /* 1. provider marks: one colour each, on a neutral disc; X and Threads take the text colour */
