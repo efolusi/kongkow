@@ -56,7 +56,8 @@ pnpm preview    # builds with OpenNext and serves it with wrangler, the way Clou
 
 `GET /healthz` answers `{"ok":true,"release":"<commit>"}` with `Cache-Control: no-store`, and every page carries the
 same commit in `<meta name="release">`. The commit is `GITHUB_SHA` of the build, or `dev` for a build outside CI.
-After a deploy, both must name the tag's commit.
+After a deploy, `tools/check-deploy.mjs` (the workflow's last step) waits until `/healthz` names the tag's commit,
+then until `/`, `/id`, `/pricing` and `/docs` each carry it, with the page cache rule and no Cloudflare cache in front.
 
 ## License
 
