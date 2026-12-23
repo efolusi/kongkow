@@ -5,7 +5,7 @@ import { R2, cell } from "../lib/site/design/home2.js"
 import { llmsFullTxt, llmsTxt } from "../lib/site/llms"
 import { pageMetadata } from "../lib/site/metadata"
 import { SITE_PAGES, pageMeta, pathOf, type SitePage } from "../lib/site/render"
-import { ORGANIZATION_ID, jsonLd } from "../lib/site/structured-data"
+import { CLI_HOLDER, ORGANIZATION_ID, jsonLd } from "../lib/site/structured-data"
 import { LANGS, type Lang } from "../lib/site/words"
 import { LISTED, html, mainText, readText } from "./site-helpers"
 
@@ -78,6 +78,27 @@ describe.each(LISTED)("the %s page (%s)", (page, lang) => {
     if (page === "docs") expect(types).toContain("TechArticle")
     if (page === "index" || page === "docs") expect(JSON.stringify(ld)).toContain(ORGANIZATION_ID)
     expect(jsonLd(page, lang)).not.toContain("<")
+  })
+})
+
+describe("who holds the command line", () => {
+  const person = { "@type": "Person", name: "Sugeng Agung Suganda" }
+
+  it("is a person in the structured data, and the company publishes it", () => {
+    for (const lang of ["en", "id"] as const) {
+      const ld = JSON.parse(jsonLd("index", lang)) as { "@graph": Array<Record<string, unknown>> }
+      const app = ld["@graph"].find((n) => n["@type"] === "SoftwareApplication")
+      expect(app?.author).toEqual(person)
+      expect(app?.copyrightHolder).toEqual(person)
+      expect(app?.publisher).toEqual({ "@id": "https://efolusi.com/#organization" })
+    }
+    expect(CLI_HOLDER).toBe("Sugeng Agung Suganda")
+  })
+
+  it("is named in both llms files, apart from the publisher", () => {
+    const line = "Made by: the command line is by Sugeng Agung Suganda, published by PT Efolusi Dunia Teknologi (https://efolusi.com)"
+    expect(llmsTxt()).toContain(`- ${line}\n`)
+    expect(llmsFullTxt()).toContain(`\n${line}\n`)
   })
 })
 

@@ -2,6 +2,7 @@ import { CONTACT_EMAIL, SITE_HOST } from "../addresses"
 import { INSTALL, REPO, T, TAG, VERSION } from "./design/copy.js"
 import { R2 } from "./design/home2.js"
 import { pageMeta, pathOf, renderPage, type SitePage } from "./render"
+import { MADE_BY } from "./structured-data"
 
 /**
  * llms.txt and llms-full.txt (llmstxt.org): what Kongkow is, its facts and its pages, for an agent that reads the
@@ -28,7 +29,7 @@ export function llmsTxt(): string {
     `- Install: \`${INSTALL}\``,
     `- Source: ${REPO}`,
     `- Contact: ${CONTACT_EMAIL}`,
-    `- Publisher: PT Efolusi Dunia Teknologi (https://efolusi.com)`,
+    `- ${MADE_BY}`,
     "",
     "## Pages",
     "",
@@ -60,6 +61,8 @@ export function pageText(html: string): string {
 export function llmsFullTxt(): string {
   return [
     "# Kongkow, every page as text",
+    "",
+    MADE_BY,
     "",
     ...PAGES.flatMap((p) => [`## ${pageMeta(p, "en").title}`, "", `${origin}${pathOf(p, "en")}`, "", pageText(renderPage(p, "en")), ""]),
   ].join("\n")

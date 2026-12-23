@@ -24,6 +24,13 @@ const ORGANIZATION = {
 }
 
 /** The JSON-LD of a page, serialised safely (`<` escaped, so no text can close the script tag). */
+/** The holder of the open-source command line, spelt as its LICENSE and README name him. */
+export const CLI_HOLDER = "Sugeng Agung Suganda"
+const CLI_HOLDER_PERSON = { "@type": "Person", name: CLI_HOLDER } as const
+
+/** Who makes the command line and who publishes it, the one line both llms files carry. */
+export const MADE_BY = `Made by: the command line is by ${CLI_HOLDER}, published by PT Efolusi Dunia Teknologi (https://efolusi.com)`
+
 export function jsonLd(page: SitePage, lang: Lang): string {
   const origin = siteOrigin()
   const site = `${origin}/#website`
@@ -47,6 +54,9 @@ export function jsonLd(page: SitePage, lang: Lang): string {
         license: `${REPO}/blob/${TAG}/LICENSE`,
         codeRepository: REPO,
         offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
+        // The open-source command line is held in person; the company publishes it.
+        author: CLI_HOLDER_PERSON,
+        copyrightHolder: CLI_HOLDER_PERSON,
         publisher: { "@id": ORGANIZATION_ID },
       },
     )
