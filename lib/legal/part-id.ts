@@ -14,7 +14,7 @@ export const termsPart: LegalPart = {
   updated: "2026-12-23",
   meta: {
     title: "Ketentuan layanan · Kongkow",
-    description: "Ketentuan untuk baris perintah Kongkow dan situs web ini.",
+    description: "Ketentuan untuk baris perintah Kongkow dan situs web ini: lisensi, konten Anda, batas tanggung jawab kami, dan cara menghubungi kami.",
   },
   title: "Ketentuan layanan Kongkow",
   scope: [
@@ -66,7 +66,7 @@ export const privacyPart: LegalPart = {
   updated: "2026-12-23",
   meta: {
     title: "Pemberitahuan privasi · Kongkow",
-    description: "Data pribadi yang ditangani baris perintah Kongkow dan situs web ini.",
+    description: "Data pribadi yang ditangani baris perintah Kongkow dan situs web ini, tempat data itu disimpan, siapa yang menerimanya, dan hak Anda atasnya.",
   },
   title: "Pemberitahuan privasi Kongkow",
   scope: [

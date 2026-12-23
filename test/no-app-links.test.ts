@@ -19,9 +19,9 @@ describe("links to the app", () => {
     expect(hits).toEqual([])
   })
 
-  it("the landing page source has no sign-in and no account link", () => {
-    const source = readFileSync("components/features/landing/landing-page.tsx", "utf8")
-    expect(source).not.toMatch(/sign[ -]?in|ACCOUNT_URL/i)
+  it("the site's pages link to no sign-in and no account", () => {
+    const sources = ["lib/site/render.js", ...files("lib/site/design")].map((f) => readFileSync(f, "utf8"))
+    for (const source of sources) expect(source).not.toMatch(/ACCOUNT_URL|my\.efolusi\.com|\/(login|signin|sign-in|signup)\b/i)
   })
 
   it("every page uses plain anchors, not next/link", () => {

@@ -1,21 +1,20 @@
 import { readFileSync } from "node:fs"
-import { createElement } from "react"
-import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import nextConfig from "../next.config.mjs"
 import { SECURITY_EMAIL } from "../lib/addresses"
-import { COPY, LANGS, PATHS } from "../lib/landing/copy"
+import { pageMetadata } from "../lib/site/metadata"
+import { SITE_PAGES, pathOf, renderPage } from "../lib/site/render"
+import { LANGS } from "../lib/site/words"
 import { LEGAL_UPDATED, LEGAL_VERSION, SECURITY_EMAIL as BASE_SECURITY_EMAIL, webAnalytics as webAnalyticsEn } from "../lib/legal/base/legal-base-en.js"
 import { webAnalytics as webAnalyticsId } from "../lib/legal/base/legal-base-id.js"
 import { BASE_IDS, LEGAL_PAGES, LEGAL_PATHS } from "../lib/legal/part"
-import { LEGAL_DOCS, legalMetadata } from "../lib/legal/pages"
-import { LegalDocument } from "../components/features/legal/legal-document"
+import { LEGAL_DOCS } from "../lib/legal/pages"
 
 const COMMIT = "dbab8599a17146f9ec6ff49d80ab1f8d98e04681"
 const COPIES = ["legal-base-en.js", "legal-base-id.js", "legal-compose.js", "legal-inline.js"]
 
-const render = (page: (typeof LEGAL_PAGES)[number], lang: (typeof LANGS)[number]) =>
-  renderToStaticMarkup(createElement(LegalDocument, { page, lang }))
+const render = (page: (typeof LEGAL_PAGES)[number], lang: (typeof LANGS)[number]) => renderPage(page, lang)
+const PATHS = SITE_PAGES.flatMap((page) => LANGS.map((lang) => pathOf(page, lang)))
 
 describe("the copies of the base text", () => {
   it.each(COPIES)("%s carries the licence header with the commit it was copied at", (file) => {
@@ -57,7 +56,7 @@ describe.each(LEGAL_PAGES)("the %s page", (page) => {
   it.each(LANGS)("links only to anchors on the page and to pages that exist (%s)", (lang) => {
     const html = render(page, lang)
     const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))
-    const paths = new Set([...Object.values(PATHS), ...LEGAL_PAGES.flatMap((p) => Object.values(LEGAL_PATHS[p]))])
+    const paths = new Set([...PATHS, ...LEGAL_PAGES.flatMap((p) => Object.values(LEGAL_PATHS[p]))])
     const bad = [...html.matchAll(/<a\s[^>]*href="([^"]*)"/g)]
       .map((m) => m[1].replace(/&amp;/g, "&"))
       .filter((href) => {
@@ -77,21 +76,23 @@ describe.each(LEGAL_PAGES)("the %s page", (page) => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
     expect(html).toContain(`>${doc.title}</h1>`)
     expect(html).toContain(LEGAL_VERSION)
-    const other = COPY[lang].header.otherLanguage.lang
+    const other = lang === "en" ? "id" : "en"
     expect(html).toContain(`href="${LEGAL_PATHS[page][other]}"`)
-    expect(html).toContain('<main id="main" tabindex="-1"')
+    expect(html).toContain('<main id="main">')
   })
 
   it.each(LANGS)("describes the command line as it is, not the retired hosted service (%s)", (lang) => {
-    const html = render(page, lang)
-    expect(html).not.toMatch(/retired|dihentikan|Settings|sign in to|coming soon|segera hadir|publishing hub|Facebook|Instagram|Threads/i)
-    expect(html).toContain("~/.kongkow")
+    // the document only: the header and the footer name the other pages of the site
+    const doc = /<article class="doc">[\s\S]*<\/article>/.exec(render(page, lang))?.[0] ?? ""
+    expect(doc).not.toMatch(/retired|dihentikan|Settings|sign in to|coming soon|segera hadir|publishing hub|Facebook|Instagram|Threads/i)
+    expect(doc).toContain("~/.kongkow")
   })
 
   it.each(LANGS)("has metadata in its language, with both language versions (%s)", (lang) => {
-    const meta = legalMetadata(page, lang)
+    const meta = pageMetadata(page, lang)
     expect(meta.title).toEqual({ absolute: LEGAL_DOCS[page][lang].meta.title })
     expect(meta.alternates?.canonical).toBe(LEGAL_PATHS[page][lang])
+    expect(pathOf(page, lang)).toBe(LEGAL_PATHS[page][lang])
     expect(meta.alternates?.languages).toEqual({ en: LEGAL_PATHS[page].en, id: LEGAL_PATHS[page].id, "x-default": LEGAL_PATHS[page].en })
   })
 })

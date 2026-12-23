@@ -1,8 +1,8 @@
-import { LegalDocument } from "@/components/features/legal/legal-document"
-import { legalMetadata } from "@/lib/legal/pages"
+import { SitePageView } from "@/components/features/site/site-page"
+import { pageMetadata } from "@/lib/site/metadata"
 
-export const metadata = legalMetadata("terms", "en")
+export const metadata = pageMetadata("terms", "en")
 
-export default function TermsPage() {
-  return <LegalDocument page="terms" lang="en" />
+export default function Page() {
+  return <SitePageView page="terms" lang="en" />
 }

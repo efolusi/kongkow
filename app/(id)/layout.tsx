@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
 import { RootDocument } from "@/components/shared/root-document"
-import { siteMetadata, siteViewport } from "@/lib/landing/metadata"
+import { siteMetadata, siteViewport } from "@/lib/site/metadata"
 
-// Root layout of the Indonesian pages: "/id" and the legal pages under /id.
+// Root layout of the Indonesian pages, under /id.
 export const metadata = siteMetadata("id")
 export const viewport = siteViewport
 

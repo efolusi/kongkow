@@ -1,8 +1,8 @@
-import { LegalDocument } from "@/components/features/legal/legal-document"
-import { legalMetadata } from "@/lib/legal/pages"
+import { SitePageView } from "@/components/features/site/site-page"
+import { pageMetadata } from "@/lib/site/metadata"
 
-export const metadata = legalMetadata("privacy", "id")
+export const metadata = pageMetadata("privacy", "id")
 
-export default function PrivacyPageId() {
-  return <LegalDocument page="privacy" lang="id" />
+export default function Page() {
+  return <SitePageView page="privacy" lang="id" />
 }

@@ -1,4 +1,4 @@
-import type { Lang } from "../landing/copy"
+import type { Lang } from "../site/words"
 import * as baseEn from "./base/legal-base-en.js"
 import * as baseId from "./base/legal-base-id.js"
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest"
 import robots from "../app/robots"
-import sitemap from "../app/sitemap"
+import sitemap, { PUBLIC_PATHS } from "../app/sitemap"
 import { PRODUCTION_HOST, isProductionHost, siteOrigin } from "../lib/seo/hosts"
 
 afterEach(() => {
@@ -28,17 +28,17 @@ describe("the site's own origin", () => {
     expect(sitemap().every((e) => e.url.startsWith("https://kongkow.efolusi.com/"))).toBe(true)
   })
 
-  it("lists the landing page and the legal pages, each in both languages", () => {
-    expect(sitemap().map((e) => e.url)).toEqual([
-      "https://kongkow.efolusi.com/",
-      "https://kongkow.efolusi.com/id",
-      "https://kongkow.efolusi.com/terms",
-      "https://kongkow.efolusi.com/id/terms",
-      "https://kongkow.efolusi.com/privacy",
-      "https://kongkow.efolusi.com/id/privacy",
-      "https://kongkow.efolusi.com/data-deletion",
-      "https://kongkow.efolusi.com/id/data-deletion",
-    ])
+  it("lists every page but the states page, each in both languages, with its date and its language versions", () => {
+    const entries = sitemap()
+    expect(entries.map((e) => e.url)).toEqual(PUBLIC_PATHS.map((path) => `https://kongkow.efolusi.com${path}`))
+    expect(PUBLIC_PATHS).toHaveLength(16)
+    expect(PUBLIC_PATHS).not.toContain("/states")
+    for (const e of entries) {
+      expect(String(e.lastModified)).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      const langs = e.alternates?.languages as Record<string, string>
+      expect(Object.keys(langs)).toEqual(["en", "id", "x-default"])
+      expect([langs.en, langs.id]).toContain(e.url)
+    }
   })
 
   it("keeps a preview out of search engines", () => {
