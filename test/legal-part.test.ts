@@ -102,7 +102,7 @@ describe("the Kongkow part, what it must say", () => {
     expect(FACTS.filter((f) => !all.includes(f))).toEqual([])
   })
 
-  it("names no retired hosted service and no account with us (the owner: none of its data is left)", () => {
+  it("names no retired hosted service and no account with us (none of its data is left)", () => {
     for (const lang of [en, id]) {
       const all = [...text(lang.termsPart), ...text(lang.privacyPart)].join("\n")
       expect(all).not.toMatch(/retired|dihentikan|hosted service|layanan yang kami jalankan|Settings|sign in/i)
