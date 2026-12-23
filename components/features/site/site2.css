@@ -288,7 +288,7 @@
    header with the box, footer without it. Box: radius 24% of the side, the mark 70% of it. The box colours are the plan's values. */
 .site-header .logo-box{display:grid;place-items:center;width:32px;height:32px;border-radius:24%;background:#14120D;color:#5FD27F;flex-shrink:0}
 [data-theme="dark"] .site-header .logo-box{background:var(--terminal-green);color:#14120D}
-.site-header .logo-box svg{width:70%;height:70%}
+.site-header .logo-box svg{width:100%;height:100%}
 .site-footer .logo svg{color:var(--terminal-green)}
 /* motion without a pause button (owner, 2026-12-24; work/machine/rules/skills.md, "Motion"): the hero's pulses run once,
    end on the finished frame within 5 s, and run again under the pointer or when the picture scrolls back into view
@@ -307,7 +307,7 @@
 .legend .c-yes{color:var(--text-secondary)}
 .legend .c-yes .ring{color:var(--kk-green)}
 /* fix round H: the mark inside the header box takes the box's ink, not the old brown of .logo svg */
-.site-header .logo .logo-box svg{color:inherit;width:70%;height:70%}
+.site-header .logo .logo-box svg{color:inherit;width:100%;height:100%}
 .legend{position:relative;z-index:1}
 
 /* The build (2026-12-24): the page's markup is rendered inside one wrapper that adds no box */
