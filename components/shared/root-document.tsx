@@ -20,7 +20,7 @@ import { COPY, type Lang } from "@/lib/landing/copy"
 export function RootDocument({ lang, children }: { lang: Lang; children: ReactNode }) {
   for (const href of PRELOAD_FONTS) preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" })
   return (
-    <html lang={lang} suppressHydrationWarning>
+    <html lang={lang} data-theme="light" suppressHydrationWarning>
       <body suppressHydrationWarning className="font-sans antialiased">
         <SkipLink>{COPY[lang].header.skipLabel}</SkipLink>
         <AppProviders>{children}</AppProviders>

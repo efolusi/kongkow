@@ -1,3 +1,4 @@
+import '@efolusi/meridian/forms/Button.css'
 import * as React from 'react'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
@@ -13,8 +14,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'ef-btn--primary',
-        destructive: 'ef-btn--destructive',
-        outline: 'ef-btn--outline',
+        danger: 'ef-btn--danger',
         secondary: 'ef-btn--secondary',
         ghost: 'ef-btn--ghost',
         'ghost-action': 'ef-btn--ghost',

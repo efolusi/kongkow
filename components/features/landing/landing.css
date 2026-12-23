@@ -55,9 +55,9 @@
   line-height: 24px;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-enter),
+    border-color var(--dur-fast) var(--ease-enter), color var(--dur-fast) var(--ease-enter),
+    transform var(--dur-fast) var(--ease-enter);
 }
 .kl-btn:active { transform: scale(0.985); }
 .kl-btn--arrow { padding: 0 8px 0 24px; }
@@ -70,7 +70,7 @@
   border-radius: 999px;
   background: var(--brand-500);
   color: #fff;
-  transition: transform 160ms var(--ease-spring, var(--ease-out));
+  transition: transform 160ms var(--ease-emphasised);
 }
 .kl-btn__arrow svg { width: 16px; height: 16px; display: block; }
 .kl-btn:hover .kl-btn__arrow { transform: rotate(45deg); }
@@ -126,7 +126,7 @@ a.kl-textlink:hover { background: var(--surface-sunken); }
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-enter), color var(--dur-fast) var(--ease-enter);
 }
 .kl-iconbtn:hover { background: var(--surface-sunken); color: var(--text-primary); }
 .kl-iconbtn svg { width: 16px; height: 16px; }
@@ -167,7 +167,7 @@ a.kl-brand, a.kl-brand:hover { color: var(--text-primary); }
   font-size: 14px;
   font-weight: 500;
   line-height: 21px;
-  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-enter), border-color var(--dur-fast) var(--ease-enter);
 }
 .kl-nav a, .kl-nav a:hover { color: var(--text-secondary); }
 .kl-nav a:hover { background: var(--surface-sunken); border-color: var(--border-strong); color: var(--text-primary); }
@@ -197,12 +197,12 @@ a.kl-brand, a.kl-brand:hover { color: var(--text-primary); }
   font-size: 16px;
   font-weight: 500;
   line-height: 24px;
-  transition: background-color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-enter);
 }
 .kl-menu__panel a, .kl-menu__panel a:hover { color: var(--text-primary); }
 .kl-menu__panel a:hover { background: var(--surface-sunken); }
 @media (prefers-reduced-motion: no-preference) {
-  .kl-menu__panel:not([hidden]) { animation: kl-menu-in var(--dur-med) var(--ease-out) both; }
+  .kl-menu__panel:not([hidden]) { animation: kl-menu-in var(--dur-base) var(--ease-enter) both; }
 }
 @keyframes kl-menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
@@ -421,7 +421,7 @@ a.kl-flink:hover, .kl-flink:hover { color: var(--text-primary); }
 .kl-codebox .kl-code { padding-right: 56px; }
 .kl-copy { position: absolute; top: 8px; right: 8px; border-color: var(--border-default); background: var(--surface-sunken); }
 .kl-copy:hover { border-color: var(--border-strong); background: var(--surface-card); color: var(--text-primary); }
-.kl-copy svg { transition: transform var(--dur-med) var(--ease-out); }
+.kl-copy svg { transition: transform var(--dur-base) var(--ease-enter); }
 .kl-copy:active svg { transform: scale(0.88); }
 .kl-copy[data-state="copied"] { color: var(--success-600); }
 /* Empty, the status line is only hidden from sight: it stays in the accessibility
@@ -453,7 +453,7 @@ a.kl-flink:hover, .kl-flink:hover { color: var(--text-primary); }
   text-align: left;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .kl-copy__status:not(:empty) { animation: kl-flow-in var(--dur-med) var(--ease-out) both; }
+  .kl-copy__status:not(:empty) { animation: kl-flow-in var(--dur-base) var(--ease-enter) both; }
 }
 /* A command and the lines it prints (landing-page.tsx, Runs). The prompt is generated, so a copy holds the command only. */
 .kl-run__cmd::before { content: "$ "; color: var(--text-muted); }
@@ -499,7 +499,7 @@ a.kl-flink:hover, .kl-flink:hover { color: var(--text-primary); }
   font-size: 13px;
   font-weight: 500;
   line-height: 19.5px;
-  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-enter), border-color var(--dur-fast) var(--ease-enter);
 }
 a.kl-lang, a.kl-lang:hover { color: var(--text-secondary); }
 a.kl-lang:hover { background: var(--surface-sunken); border-color: var(--border-strong); color: var(--text-primary); }
@@ -584,10 +584,10 @@ a.kl-lang:hover { background: var(--surface-sunken); border-color: var(--border-
   .kl-flow__sent:not(.kl-flow__sent--still) {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    animation: kl-flow-draw 520ms var(--ease-out) var(--kl-flow-delay, 0ms) both;
+    animation: kl-flow-draw 520ms var(--ease-enter) var(--kl-flow-delay, 0ms) both;
   }
-  .kl-flow__tip { animation: kl-flow-in 160ms var(--ease-out) calc(var(--kl-flow-delay, 0ms) + 460ms) both; }
-  .kl-flow__back { animation: kl-flow-in 320ms var(--ease-out) var(--kl-flow-delay, 0ms) both; }
+  .kl-flow__tip { animation: kl-flow-in 160ms var(--ease-enter) calc(var(--kl-flow-delay, 0ms) + 460ms) both; }
+  .kl-flow__back { animation: kl-flow-in 320ms var(--ease-enter) var(--kl-flow-delay, 0ms) both; }
 }
 @keyframes kl-flow-draw { to { stroke-dashoffset: 0; } }
 @keyframes kl-flow-in { from { opacity: 0; } to { opacity: 1; } }

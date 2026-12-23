@@ -43,7 +43,7 @@ const PAIRS: { doc: Doc; section: string; en: string; id: string }[] = [
   { doc: "privacy", section: "networks", en: "We take no part in it", id: "Kami tidak terlibat di dalamnya" },
   { doc: "privacy", section: "deletion", en: "Legal basis: legitimate interests", id: "Dasar pemrosesan: kepentingan yang sah" },
   { doc: "privacy", section: "site", en: "sets no cookie of its own", id: "tidak memasang cookie sendiri" },
-  { doc: "privacy", section: "site", en: "Cloudflare Web Analytics runs on this website", id: "Web Analytics milik Cloudflare berjalan di situs web ini" },
+  { doc: "privacy", section: "site", en: "Web Analytics sets no cookie", id: "Web Analytics tidak memasang cookie" },
   { doc: "privacy", section: "site", en: "for at most 7 days", id: "paling lama 7 hari" },
   { doc: "privacy", section: "site", en: "Cloudflare can set cookies of its own", id: "Cloudflare dapat memasang cookie miliknya sendiri" },
   { doc: "privacy", section: "site", en: "Legal basis: legitimate interests", id: "Dasar pemrosesan: kepentingan yang sah" },

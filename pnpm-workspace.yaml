@@ -5,4 +5,4 @@ allowBuilds:
   workerd: true
 
 minimumReleaseAgeExclude:
-  - '@efolusi/meridian@1.21.7'
+  - '@efolusi/meridian@2.18.0'

@@ -2,9 +2,9 @@
  * First focusable element on every page: one Tab and Enter moves a keyboard
  * user past the header and navigation into the page content.
  *
- * Mirrors Meridian's SkipLink (added in @efolusi/meridian 1.21.9). Kongkow is
- * locked to 1.21.7, so this keeps the same contract locally; swap it for the
- * Meridian component once the dependency is bumped.
+ * Keeps the same contract as Meridian's SkipLink, drawn in the site's own look.
+ * Meridian's component would change how the focused link looks, so it waits
+ * for the new site design.
  *
  * The target is `<main id="main" tabIndex={-1}>` on every surface. Without
  * tabIndex={-1} Safari and Firefox scroll to the landmark but leave focus in the

@@ -1,7 +1,7 @@
 @import "./layer-order.css";
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@efolusi/meridian/styles.css";
+@import "@efolusi/meridian/base.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -40,6 +40,72 @@
 }
 :root {
   --font-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", "Figtree", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Temporary: keeps the site's look on Meridian 2.x until the new site design
+   replaces this block. Meridian 2.x changed these token values (the copper
+   accent, the page and card grounds, the display weight, radii, shadows and
+   motion times); the values below are the ones the site was drawn with, so the
+   pages keep their pixels. Only tokens that the site's CSS, Meridian's
+   base.css or its Button.css read are listed. The <html> is served with
+   data-theme="light", so a page without JavaScript stays light, as before. */
+:root {
+  --accent: #2c1709;
+  --accent-active: #120801;
+  --accent-contrast: #fff;
+  --accent-hover: #1d0e04;
+  --accent-subtle: #f8f4e6;
+  --border-default: #e7e3d9;
+  --dur-fast: .1s;
+  --dur-slow: .24s;
+  --leading-tight: 1.05;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-lg: 0 12px 28px #2e29221f;
+  --shadow-md: 0 4px 12px #2e292214;
+  --shadow-sm: 0 1px 3px #2e292212;
+  --surface-brand: #482818;
+  --surface-page: #faf9f6;
+  --surface-subtle: #fcfbf9;
+  --surface-sunken: #f3f1eb;
+  --text-link-hover: #482818;
+  --text-muted: #746a55;
+  --text-on-brand: #fff;
+  --text-on-brand-muted: #f8f4e6bf;
+  --text-secondary: #5e5545;
+  --tracking-display: -.02em;
+  --weight-display: 680;
+}
+[data-theme="dark"] {
+  --accent: #f3efe7;
+  --accent-contrast: #1e1a14;
+  --accent-active: #d5cfc0;
+  --accent-hover: #fff;
+  --accent-subtle: #2a2119;
+  --border-default: #332c24;
+  --danger-600: #e85d4a;
+  --dur-fast: .1s;
+  --dur-slow: .24s;
+  --focus-ring-color: #ce9c66;
+  --leading-tight: 1.05;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-lg: 0 12px 28px #2e29221f;
+  --shadow-md: 0 4px 12px #2e292214;
+  --shadow-sm: 0 1px 3px #2e292212;
+  --surface-brand: #2c1709;
+  --surface-card: #211c17;
+  --surface-page: #191512;
+  --surface-subtle: #1d1814;
+  --surface-sunken: #2a251e;
+  --text-link: #ce9c66;
+  --text-link-hover: #dfb585;
+  --text-muted: #9c9280;
+  --text-on-brand: #fff;
+  --text-on-brand-muted: #f8f4e6bf;
+  --text-secondary: #c9c0b2;
+  --tracking-display: -.02em;
+  --weight-display: 680;
 }
 
 /* shadcn/ui palette mapped onto Meridian's semantic tokens so the two systems
@@ -153,16 +219,16 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Custom animations — capped at Meridian --dur-slow (240ms) with token easing.
+  /* Custom animations — capped at Meridian --dur-slow (250ms) with token easing.
      badgePop keeps its spring overshoot; reduced-motion is gated globally by
      Meridian's base.css prefers-reduced-motion rule. */
-  --animate-fadeInUp: fadeInUp var(--dur-slow) var(--ease-out);
-  --animate-scaleIn: scaleIn var(--dur-slow) var(--ease-out);
-  --animate-fadeIn: fadeIn var(--dur-slow) var(--ease-out);
-  --animate-slideInRight: slideInRight var(--dur-slow) var(--ease-out);
-  --animate-slideInLeft: slideInLeft var(--dur-slow) var(--ease-out);
-  --animate-scaleUp: scaleUp var(--dur-slow) var(--ease-out);
-  --animate-badgePop: badgePop var(--dur-slow) var(--ease-spring);
+  --animate-fadeInUp: fadeInUp var(--dur-slow) var(--ease-enter);
+  --animate-scaleIn: scaleIn var(--dur-slow) var(--ease-enter);
+  --animate-fadeIn: fadeIn var(--dur-slow) var(--ease-enter);
+  --animate-slideInRight: slideInRight var(--dur-slow) var(--ease-enter);
+  --animate-slideInLeft: slideInLeft var(--dur-slow) var(--ease-enter);
+  --animate-scaleUp: scaleUp var(--dur-slow) var(--ease-enter);
+  --animate-badgePop: badgePop var(--dur-slow) var(--ease-emphasised);
 }
 
 @layer base {
@@ -474,9 +540,7 @@ a.ef-btn--brand:hover {
   color: var(--text-on-brand);
 }
 a.ef-btn--secondary,
-a.ef-btn--secondary:hover,
-a.ef-btn--outline,
-a.ef-btn--outline:hover {
+a.ef-btn--secondary:hover {
   color: var(--text-primary);
 }
 a.ef-btn--ghost {
@@ -486,9 +550,7 @@ a.ef-btn--ghost:hover {
   color: var(--text-primary);
 }
 a.ef-btn--danger,
-a.ef-btn--danger:hover,
-a.ef-btn--destructive,
-a.ef-btn--destructive:hover {
+a.ef-btn--danger:hover {
   color: var(--danger-contrast);
 }
 a.ef-btn--link {

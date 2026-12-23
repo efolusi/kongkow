@@ -9,8 +9,10 @@ import * as id from "./part-id"
 export interface LegalDoc {
   meta: { title: string; description: string }
   title: string
-  /** Company, version and date of the base text. */
+  /** Company, version and the page date: the later of the base date and the part date. */
   metaLine: string
+  /** That page date, YYYY-MM-DD. */
+  updated: string
   contentsHead: string
   intro: LegalBlock[]
   sections: LegalSection[]

@@ -58,7 +58,7 @@ describe("the stand-in for the display font", () => {
   it("sets --font-display after Meridian, whose h1 to h4 read it", () => {
     const root = [...globals.matchAll(/:root\s*\{([^}]*)\}/g)].map((m) => m[1] as string)
     expect(root.some((block) => /--font-display:\s*"Bricolage Grotesque",\s*"Bricolage Grotesque Fallback"/.test(block))).toBe(true)
-    expect(globals.indexOf("--font-display: \"Bricolage Grotesque\", \"Bricolage Grotesque Fallback\"")).toBeGreaterThan(globals.indexOf('@import "@efolusi/meridian/styles.css"'))
+    expect(globals.indexOf("--font-display: \"Bricolage Grotesque\", \"Bricolage Grotesque Fallback\"")).toBeGreaterThan(globals.indexOf('@import "@efolusi/meridian/base.css"'))
   })
 })
 

@@ -5,12 +5,13 @@ import { describe, expect, it } from "vitest"
 import nextConfig from "../next.config.mjs"
 import { SECURITY_EMAIL } from "../lib/addresses"
 import { COPY, LANGS, PATHS } from "../lib/landing/copy"
-import { LEGAL_VERSION, SECURITY_EMAIL as BASE_SECURITY_EMAIL } from "../lib/legal/base/legal-base-en.js"
+import { LEGAL_UPDATED, LEGAL_VERSION, SECURITY_EMAIL as BASE_SECURITY_EMAIL, webAnalytics as webAnalyticsEn } from "../lib/legal/base/legal-base-en.js"
+import { webAnalytics as webAnalyticsId } from "../lib/legal/base/legal-base-id.js"
 import { BASE_IDS, LEGAL_PAGES, LEGAL_PATHS } from "../lib/legal/part"
 import { LEGAL_DOCS, legalMetadata } from "../lib/legal/pages"
 import { LegalDocument } from "../components/features/legal/legal-document"
 
-const COMMIT = "1f9b9f802ce95589740dd1c6f91ae54112341180"
+const COMMIT = "dbab8599a17146f9ec6ff49d80ab1f8d98e04681"
 const COPIES = ["legal-base-en.js", "legal-base-id.js", "legal-compose.js", "legal-inline.js"]
 
 const render = (page: (typeof LEGAL_PAGES)[number], lang: (typeof LANGS)[number]) =>
@@ -26,6 +27,14 @@ describe("the copies of the base text", () => {
 
   it("are legal version 2026-12-21", () => {
     expect(LEGAL_VERSION).toBe("2026-12-21")
+  })
+
+  it("show the later of the base date and the part date on every page", () => {
+    expect(LEGAL_UPDATED).toBe("2026-12-23")
+    for (const page of LEGAL_PAGES) {
+      expect(LEGAL_DOCS[page].en.metaLine).toContain("Version 2026-12-21 · Last updated 23 December 2026")
+      expect(LEGAL_DOCS[page].id.metaLine).toContain("Versi 2026-12-21 · Terakhir diperbarui 23 Desember 2026")
+    }
   })
 
   it("use the section ids that docs/legal-base.md lists at that commit", () => {
@@ -117,8 +126,8 @@ describe("the content security policy", () => {
     expect(csp).toContain("script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com;")
     expect(csp).toMatch(/connect-src [^;]*https:\/\/cloudflareinsights\.com/)
     const site = (lang: "en" | "id") => LEGAL_DOCS.privacy[lang].sections.find((s) => s.id === "site")?.blocks.join(" ") ?? ""
-    expect(site("en")).toContain("Cloudflare Web Analytics runs on this website")
-    expect(site("id")).toContain("Web Analytics milik Cloudflare berjalan di situs web ini")
+    expect(site("en")).toContain(webAnalyticsEn)
+    expect(site("id")).toContain(webAnalyticsId)
     expect(site("en")).not.toContain("no analytics")
   })
 })
