@@ -54,6 +54,10 @@ pnpm preview    # builds with OpenNext and serves it with wrangler, the way Clou
 `.github/workflows/deploy.yml` deploys from a `v*` tag on `main`, with the `CLOUDFLARE_API_TOKEN` secret and the
 `CLOUDFLARE_ACCOUNT_ID` variable of the `production` environment. Every change reaches `main` through a pull request.
 
+`GET /healthz` answers `{"ok":true,"release":"<commit>"}` with `Cache-Control: no-store`, and every page carries the
+same commit in `<meta name="release">`. The commit is `GITHUB_SHA` of the build, or `dev` for a build outside CI.
+After a deploy, both must name the tag's commit.
+
 ## License
 
 `LICENSE`. The files `lib/legal/base/legal-base-en.js`, `legal-base-id.js`, `legal-compose.js` and `legal-inline.js`
