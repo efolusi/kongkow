@@ -13,7 +13,9 @@ import { html } from "./site-helpers"
 const section = (lang: Lang, cls: string) => {
   const page = html("index", lang)
   const at = page.indexOf(`<section class="${cls}`)
-  return page.slice(at, page.indexOf("</section>", at))
+  // the parts hold sections of their own (one per group), so the page section ends where the next one starts
+  const next = page.indexOf('<section class="r2-', at + 1)
+  return page.slice(at, next === -1 ? undefined : next)
 }
 const text = (s: string) =>
   s.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim()
