@@ -2,7 +2,7 @@
 // The check after a deploy (.github/workflows/deploy.yml): the site serves the release that was just
 // deployed, every page is the page of that release, every page leaves with the page cache rule of
 // lib/seo/page-cache.ts, and no Cloudflare cache answered it, so no cache between the visitor and the Worker keeps
-// the old page. Then the text files for agents carry the same rule, and one hashed file of the first page (under
+// the old page. Then the unhashed files (the text files for agents and a share picture) carry the same rule, and one hashed file of the first page (under
 // /_next/static) carries the rule for hashed files of public/_headers.
 //
 //   node tools/check-deploy.mjs <site> <commit>
