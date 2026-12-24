@@ -48,7 +48,32 @@ const GRID: Record<Lang, Array<[string, string, string]>> = {
   ],
 }
 
+/** The SVG of each tile's image mark, by provider name. */
+function marks(lang: Lang): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const li of section(lang, "r2-grid").split("<li ").slice(1)) {
+    const name = /class="ef-integrations__name">([^<]*)</.exec(li)?.[1] as string
+    const src = /<img [^>]*src="data:image\/svg\+xml,([^"]*)"/.exec(li)?.[1]
+    out[name] = src ? decodeURIComponent(src.replace(/&amp;/g, "&")) : "glyph"
+  }
+  return out
+}
+const BRIEFCASE_PATH = "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"
+
 describe("the providers grid (IntegrationGrid)", () => {
+  it.each(LANGS)("LinkedIn, Glints and Jobseeker show the neutral briefcase, never a brand mark (%s)", (lang) => {
+    const m = marks(lang)
+    for (const name of ["LinkedIn", "Glints", "Jobseeker"]) expect(m[name], name).toContain(BRIEFCASE_PATH)
+    expect(Object.entries(m).filter(([, svg]) => svg.includes(BRIEFCASE_PATH)).map(([n]) => n)).toEqual(["LinkedIn", "Glints", "Jobseeker"])
+  })
+
+  it.each(LANGS)("X and Threads show their one-colour mark from marks.js (%s)", (lang) => {
+    const m = marks(lang)
+    expect(m.X).toContain("M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258")
+    expect(m.Threads).toContain("M18.263 11.097c-.03-3.486-1.92")
+    for (const name of ["X", "Threads"]) expect(m[name]).toContain("prefers-color-scheme:dark")
+  })
+
   it.each(LANGS)("holds every provider in its group with its state: 4 available, 7 named Coming soon, more job boards (%s)", (lang) => {
     expect(tiles(lang)).toEqual(GRID[lang])
   })
