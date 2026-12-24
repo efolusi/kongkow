@@ -111,10 +111,17 @@ export async function checkDeploy({ site, sha, tries = TRIES, intervalMs = INTER
     log(`${path} carries the page cache rule`)
   }
   if (!firstHashed) throw new Error("/ names no file under /_next/static")
-  const response = await fetch(`${site}${firstHashed}`, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
-  await response.arrayBuffer()
-  const rule = response.headers.get("cache-control") ?? ""
-  if (!response.ok || !HASHED_CACHE_RULE.test(rule)) throw new Error(`${firstHashed} lacks the hashed file rule: ${response.status}, cache-control: ${rule}`)
+  // A location still on the version before may not have the new file yet: try it like the pages.
+  await readUntil({
+    ...common,
+    path: firstHashed,
+    failure: `${firstHashed} lacks the hashed file rule`,
+    judge: (response) => {
+      if (!response.ok) return `answered ${response.status}`
+      const rule = response.headers.get("cache-control") ?? ""
+      if (!HASHED_CACHE_RULE.test(rule)) return `answered cache-control: ${rule}`
+    },
+  })
   log(`${firstHashed} carries the hashed file rule`)
 }
 

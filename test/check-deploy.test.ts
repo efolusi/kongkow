@@ -154,7 +154,7 @@ describe("the check after a deploy", () => {
 
   it("fails when the hashed file of the first page is not kept for a year", async () => {
     await expect(run((path) => (path === STATIC ? { sha: NEW, cacheControl: RULE } : newPage))).rejects.toThrow(
-      `${STATIC} lacks the hashed file rule: 200, cache-control: ${RULE}`,
+      `${STATIC} lacks the hashed file rule after 5 tries; last try: ${STATIC} answered cache-control: ${RULE}`,
     )
   })
 
