@@ -7,7 +7,7 @@ const site2 = readFileSync("components/features/site/site2.css", "utf8")
 const globals = readFileSync("app/globals.css", "utf8")
 
 describe("the site's styles", () => {
-  it("load Meridian 2.18.0's tokens, not the restated 1.21.7 values", () => {
+  it("load Meridian 2.19.0's tokens, not the restated 1.21.7 values", () => {
     expect(globals).toContain('@import "@efolusi/meridian/tokens/colors.css";')
     expect(globals).not.toMatch(/--accent:\s*#2c1709/i)
     expect(globals).not.toContain("tailwindcss")

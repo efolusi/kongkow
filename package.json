@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node tools/render-parts.mjs && next build",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "lint": "eslint .",
@@ -17,7 +17,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@efolusi/meridian": "2.18.0",
+    "@efolusi/meridian": "2.19.0",
     "next": "16.3.6",
     "react": "19.2.1",
     "react-dom": "19.2.1"

@@ -1,8 +1,8 @@
-/* The site's styles: Meridian 2.18.0's tokens and fonts, Meridian's Badge, and the
+/* The site's styles: Meridian 2.19.0's tokens and fonts, Meridian's Badge, IntegrationGrid and FeatureMatrix, and the
    kongkow design (components/features/site). Meridian ships its component CSS in
    @layer meridian; the design's own CSS is unlayered, so it sits above it. The
    temporary block that restated Meridian 1.21.7's token values is gone: the new
-   design is drawn on 2.18.0's tokens. */
+   design is drawn on 2.19.0's tokens. */
 @import "./layer-order.css";
 @import "@efolusi/meridian/tokens/fonts.css";
 @import "@efolusi/meridian/tokens/colors.css";
@@ -10,5 +10,7 @@
 @import "@efolusi/meridian/tokens/spacing.css";
 @import "@efolusi/meridian/tokens/effects.css";
 @import "@efolusi/meridian/display/Badge.css";
+@import "@efolusi/meridian/marketing/IntegrationGrid.css";
+@import "@efolusi/meridian/marketing/FeatureMatrix.css";
 @import "../components/features/site/site.css";
 @import "../components/features/site/site2.css";

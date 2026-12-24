@@ -1,6 +1,10 @@
 "use client"
 
 import { useEffect } from "react"
+import { flushSync } from "react-dom"
+import { createRoot, type Root } from "react-dom/client"
+import { IntegrationGrid } from "@efolusi/meridian/marketing/IntegrationGrid.js"
+import { GRID_ID, providerGridProps } from "@/lib/site/parts"
 
 /**
  * The small interactions of the design (its site.js and site2.js). Every part
@@ -138,9 +142,22 @@ export function SiteBehaviour() {
       })
     })
 
+    // the providers grid: the page holds Meridian's IntegrationGrid as static markup (every item, no filter without
+    // a script); here the live part takes its place, so its text and group filter work
+    const roots: Root[] = []
+    document.querySelectorAll<HTMLElement>("[data-providers]").forEach((box) => {
+      const lang = box.dataset.providers === "id" ? "id" : "en"
+      const live = createRoot(box, { identifierPrefix: GRID_ID })
+      flushSync(() => live.render(<IntegrationGrid {...providerGridProps(lang)} />))
+      roots.push(live)
+    })
+
     // the section moments (motion.md): each plays once when its section is 30% in view
-    document.querySelectorAll("[data-reveal]").forEach((g, gi) =>
-      g.querySelectorAll<HTMLElement>(".tile").forEach((t, i) => t.style.setProperty("--n", String(gi * 3 + i))),
+    document.querySelectorAll("[data-reveal]").forEach((g) =>
+      g.querySelectorAll<HTMLElement>(".ef-integrations__item").forEach((t, i) => t.style.setProperty("--n", String(i))),
+    )
+    document.querySelectorAll("[data-draw] tbody tr").forEach((tr, ri) =>
+      tr.querySelectorAll<HTMLElement>("td").forEach((td) => td.style.setProperty("--ri", String(ri))),
     )
     document.querySelectorAll<HTMLElement>("[data-deal] .msg").forEach((m, i) => m.style.setProperty("--n", String(i)))
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -206,6 +223,7 @@ export function SiteBehaviour() {
       off.forEach((f) => f())
       observers.forEach((o) => o.disconnect())
       timers.forEach((t) => clearTimeout(t))
+      roots.forEach((r) => r.unmount())
     }
   }, [])
   return null

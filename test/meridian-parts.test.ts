@@ -5,9 +5,9 @@ import { badgeClass } from "../lib/site/render"
 import { LISTED, html } from "./site-helpers"
 
 /**
- * The parts of Meridian 2.18.0 the site uses as they are. The design drew stand-ins (class names mr-*) for
- * FeatureGrid, Thread, Stat and Counter, PostCard and Badge; the badges are Meridian's own Badge now. The other
- * stand-ins stay until IntegrationGrid and FeatureMatrix ship in Meridian 2.19.0.
+ * The parts of Meridian 2.19.0 the site uses as they are. The design drew stand-ins (class names mr-*) for
+ * FeatureGrid, Thread, Stat and Counter, PostCard and Badge; the badges are Meridian's own Badge now, and the
+ * providers grid and the capability matrix are IntegrationGrid and FeatureMatrix (test/meridian-2-19-parts.test.ts).
  */
 describe("Meridian's Badge", () => {
   it.each(["soon", "secondary", "success"] as const)("has the classes badgeVariants gives (%s)", (variant) => {
