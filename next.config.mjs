@@ -47,7 +47,7 @@ const nextConfig = {
         key: "Permissions-Policy",
         value: "camera=(), microphone=(), geolocation=(self), payment=(), usb=()",
       },
-      // Enforcing CSP (ZAP 10038). If critical violations appear, switch to Content-Security-Policy-Report-Only to log only. Optional: add report-uri / report-to for server-side violation reporting.
+      // Enforcing CSP (ZAP 10038): what the pages need and nothing more.
       {
         key: "Content-Security-Policy",
         value: [
@@ -58,10 +58,12 @@ const nextConfig = {
           // cloudflareinsights.com; any other script host stays off the page.
           "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
           "style-src 'self' 'unsafe-inline'",
-          "img-src 'self' data: blob: https:",
-          "media-src 'self' blob: https:",
-          "connect-src 'self' https: wss: https://cloudflareinsights.com",
+          // The pages draw their pictures inline and load images from this host only;
+          // the CSS uses data: SVG icons. Nothing else is fetched from another host.
+          "img-src 'self' data:",
+          "connect-src 'self' https://cloudflareinsights.com",
           "font-src 'self'",
+          "object-src 'none'",
           "frame-ancestors 'none'",
           "base-uri 'self'",
           "form-action 'self'",

@@ -25,7 +25,7 @@ describe("the site's own origin", () => {
     const r = robots()
     expect(r.host).toBe("https://kongkow.efolusi.com")
     expect(r.sitemap).toBe("https://kongkow.efolusi.com/sitemap.xml")
-    expect(r.rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/healthz"] })
+    expect(r.rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/healthz", "/_global-error"] })
     expect(sitemap().every((e) => e.url.startsWith("https://kongkow.efolusi.com/"))).toBe(true)
   })
 

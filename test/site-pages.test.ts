@@ -187,4 +187,13 @@ describe("the security headers", () => {
     const csp = rules.flatMap((r) => r.headers).find((h) => h.key === "Content-Security-Policy")?.value ?? ""
     expect(csp).toContain("script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com;")
   })
+
+  it("let images and requests reach this host and the analytics beacon only", async () => {
+    const rules = (await nextConfig.headers?.()) ?? []
+    const csp = rules.flatMap((r) => r.headers).find((h) => h.key === "Content-Security-Policy")?.value ?? ""
+    expect(csp).toContain("img-src 'self' data:;")
+    expect(csp).toContain("connect-src 'self' https://cloudflareinsights.com;")
+    expect(csp).toContain("object-src 'none'")
+    expect(csp).not.toMatch(/blob:|wss:|https:(?!\/\/)/)
+  })
 })
