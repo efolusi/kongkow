@@ -1,0 +1,4 @@
+# Cloudflare static assets. Only files whose name carries a content hash are kept for a year; every other
+# file keeps the assets default, public, max-age=0, must-revalidate (lib/seo/page-cache.ts).
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

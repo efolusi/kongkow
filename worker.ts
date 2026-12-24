@@ -1,6 +1,6 @@
 /**
- * The Worker: OpenNext's, with one change on the way out. Every page leaves with the cache rule of
- * lib/seo/page-cache.ts, so no cache keeps an old page. wrangler.jsonc names this file as `main`; OpenNext
+ * The Worker: OpenNext's, with one change on the way out. Every answer leaves with the cache rule of
+ * lib/seo/page-cache.ts, so no cache keeps an old answer. wrangler.jsonc names this file as `main`; OpenNext
  * builds .open-next/worker.js before wrangler bundles this one.
  */
 // @ts-ignore -- .open-next/worker.js is written by `opennextjs-cloudflare build` and has no types.

@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http"
 import { type AddressInfo } from "node:net"
 import { afterEach, describe, expect, it } from "vitest"
-import { CACHED, checkDeploy, INTERVAL_MS, PAGES, TRIES } from "../tools/check-deploy.mjs"
+import { CACHED, checkDeploy, INTERVAL_MS, PAGES, TEXT_FILES, TRIES } from "../tools/check-deploy.mjs"
 
 // The check after a deploy, run against a stand-in for the site. A Workers deployment takes up to a few
 // seconds to reach every Cloudflare location, and until then a request may still be answered by the version
@@ -12,6 +12,8 @@ import { CACHED, checkDeploy, INTERVAL_MS, PAGES, TRIES } from "../tools/check-d
 const OLD = "1111111111111111111111111111111111111111"
 const NEW = "2222222222222222222222222222222222222222"
 const RULE = "public, max-age=0, must-revalidate"
+const HASHED = "public, max-age=31536000, immutable"
+const STATIC = "/_next/static/chunks/app-0a1b2c.js"
 
 /** One answer of the stand-in: a version's page, an error status, or a dropped connection. */
 type Answer = { sha: string; cacheControl?: string; status?: number; cfCacheStatus?: string } | "drop"
@@ -38,10 +40,15 @@ async function site(route: Route): Promise<string> {
       response.end(JSON.stringify({ ok: true, release: answer.sha }))
       return
     }
+    if (path === STATIC || TEXT_FILES.includes(path)) {
+      response.writeHead(status, { "content-type": "text/plain", "cache-control": answer.cacheControl ?? (path === STATIC ? HASHED : RULE) })
+      response.end("x")
+      return
+    }
     const headers: Record<string, string> = { "content-type": "text/html; charset=utf-8", "cache-control": answer.cacheControl ?? RULE }
     if (answer.cfCacheStatus) headers["cf-cache-status"] = answer.cfCacheStatus
     response.writeHead(status, headers)
-    response.end(`<!DOCTYPE html><html><head><meta name="release" content="${answer.sha}"/></head><body>${path}</body></html>`)
+    response.end(`<!DOCTYPE html><html><head><meta name="release" content="${answer.sha}"/><script src="${STATIC}"></script></head><body>${path}</body></html>`)
   })
   await new Promise<void>((resolve) => server!.listen(0, "127.0.0.1", resolve))
   return `http://127.0.0.1:${(server!.address() as AddressInfo).port}`
@@ -54,6 +61,8 @@ const run = async (route: Route) => {
   return lines
 }
 const newPage = { sha: NEW }
+/** What a clean run logs after the pages. */
+const AFTER_PAGES = [...TEXT_FILES.map((path) => `${path} carries the page cache rule`), `${STATIC} carries the hashed file rule`]
 
 describe("the check after a deploy", () => {
   it("passes when the first request of a page still reaches the version before, and the next one the new", async () => {
@@ -62,6 +71,7 @@ describe("the check after a deploy", () => {
     expect(lines).toEqual([
       "/ is still the page of the version before (try 1 of 5)",
       ...PAGES.map((path) => `${path} is the page of ${NEW}`),
+      ...AFTER_PAGES,
     ])
   })
 
@@ -74,7 +84,7 @@ describe("the check after a deploy", () => {
   it("tries a dropped connection again, and names the path and the error when it never answers", async () => {
     const lines = await run((path, n) => (path === "/id" && n === 1 ? "drop" : newPage))
     expect(lines[1]).toMatch(/^\/id failed: fetch failed \(.+\) \(try 1 of 5\)$/)
-    expect(lines.filter((_, i) => i !== 1)).toEqual(PAGES.map((path) => `${path} is the page of ${NEW}`))
+    expect(lines.filter((_, i) => i !== 1)).toEqual([...PAGES.map((path) => `${path} is the page of ${NEW}`), ...AFTER_PAGES])
     await expect(run((path) => (path === "/id" ? "drop" : newPage))).rejects.toThrow(
       new RegExp(`^/id is not the page of ${NEW} after 5 tries; last try: /id failed: fetch failed \\(.+\\)$`),
     )
@@ -120,7 +130,7 @@ describe("the check after a deploy", () => {
     expect(CACHED).toEqual(["HIT", "STALE", "UPDATING", "REVALIDATED"])
     // An answer the Worker made (no cache, or one that passed it by) is fine.
     for (const status of ["MISS", "DYNAMIC", "BYPASS"]) {
-      await expect(run((path) => (path === "/id" ? { sha: NEW, cfCacheStatus: status } : newPage))).resolves.toHaveLength(PAGES.length)
+      await expect(run((path) => (path === "/id" ? { sha: NEW, cfCacheStatus: status } : newPage))).resolves.toHaveLength(PAGES.length + AFTER_PAGES.length)
       server?.close()
     }
   })
@@ -129,6 +139,22 @@ describe("the check after a deploy", () => {
     const yearLong = "s-maxage=31536000, stale-while-revalidate=2592000"
     await expect(run((path) => (path === "/id" ? { sha: NEW, cacheControl: yearLong } : newPage))).rejects.toThrow(
       `/id lacks the page cache rule: cache-control: ${yearLong}`,
+    )
+  })
+
+  it("waits while llms.txt still carries the year-long rule of the version before, and fails when it keeps it", async () => {
+    const yearLong = "s-maxage=31536000, stale-while-revalidate=2592000"
+    const lines = await run((path, n) => (path === "/llms.txt" && n === 1 ? { sha: OLD, cacheControl: yearLong } : newPage))
+    expect(lines).toContain(`/llms.txt answered cache-control: ${yearLong} (try 1 of 5)`)
+    expect(lines.slice(-AFTER_PAGES.length)).toEqual(AFTER_PAGES)
+    await expect(run((path) => (path === "/llms-full.txt" ? { sha: NEW, cacheControl: yearLong } : newPage))).rejects.toThrow(
+      `/llms-full.txt lacks the page cache rule after 5 tries; last try: /llms-full.txt answered cache-control: ${yearLong}`,
+    )
+  })
+
+  it("fails when the hashed file of the first page is not kept for a year", async () => {
+    await expect(run((path) => (path === STATIC ? { sha: NEW, cacheControl: RULE } : newPage))).rejects.toThrow(
+      `${STATIC} lacks the hashed file rule after 5 tries; last try: ${STATIC} answered cache-control: ${RULE}`,
     )
   })
 

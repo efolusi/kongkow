@@ -5,11 +5,12 @@ import { describe, expect, it } from "vitest"
 // Everything in public/ is served as it is. The site serves only the shared
 // favicon set (efolusi/efolusi brand/logos/favicons/kongkow) and the system and
 // tool logos of the download page: a file left from the earlier hosted service
-// (its mini-app SDK lived here) would still answer under the site's name.
+// (its mini-app SDK lived here) would still answer under the site's name. _headers is not served: Cloudflare reads
+// it as the cache rule of the static files (lib/seo/page-cache.ts).
 const PUBLIC = join(__dirname, "..", "public")
 const FAVICONS = ["favicon.ico", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"]
 const BRANDS = ["apple", "claude-code", "codex", "cursor", "gemini", "github", "linux-tux", "microsoft-windows-icon"].map((b) => `brands/${b}.svg`)
-const SERVED = [...FAVICONS, ...BRANDS]
+const SERVED = [...FAVICONS, ...BRANDS, "_headers"]
 
 function files(dir: string, base = ""): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -19,7 +20,7 @@ function files(dir: string, base = ""): string[] {
 }
 
 describe("public files", () => {
-  it("are only the favicon set and the logos of the download page", () => {
+  it("are only the favicon set, the logos of the download page and the cache rule of the static files", () => {
     expect(files(PUBLIC).sort()).toEqual([...SERVED].sort())
   })
 })
