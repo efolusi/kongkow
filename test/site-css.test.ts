@@ -21,9 +21,9 @@ describe("the site's styles", () => {
     expect(site2).toMatch(/\.price-fig \.big\{padding-inline-end:\.06em\}/)
   })
 
-  it("show the matrix's sideways hint on a phone only", () => {
-    expect(site2).toMatch(/\.matrix-hint\{display:none/)
-    expect(site2).toMatch(/@media \(max-width:799px\)\{\.matrix-hint\{display:flex\}\}/)
+  it("show the matrix's sideways hint at every width: its eleven columns are wider than the content", () => {
+    expect(site2).toMatch(/\.matrix-hint\{display:flex/)
+    expect(site2).not.toMatch(/\.matrix-hint\{display:none/)
   })
 })
 

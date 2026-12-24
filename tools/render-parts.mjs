@@ -12,7 +12,7 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { FeatureMatrix } from "@efolusi/meridian/marketing/FeatureMatrix.js"
 import { IntegrationGrid } from "@efolusi/meridian/marketing/IntegrationGrid.js"
-import { GRID_ID, capabilityMatrixProps, providerGridProps } from "../lib/site/parts.js"
+import { GRID_ID, MATRIX_ID, capabilityMatrixProps, providerGridProps } from "../lib/site/parts.js"
 
 // Each part gets its own prefix for the ids React makes, so the two parts on one page never share an id.
 export function renderParts() {
@@ -20,7 +20,7 @@ export function renderParts() {
   for (const lang of ["en", "id"]) {
     out[lang] = {
       grid: renderToStaticMarkup(createElement(IntegrationGrid, providerGridProps(lang)), { identifierPrefix: GRID_ID }),
-      matrix: renderToStaticMarkup(createElement(FeatureMatrix, capabilityMatrixProps(lang)), { identifierPrefix: "mx-" }),
+      matrix: renderToStaticMarkup(createElement(FeatureMatrix, capabilityMatrixProps(lang)), { identifierPrefix: MATRIX_ID }),
     }
   }
   return (

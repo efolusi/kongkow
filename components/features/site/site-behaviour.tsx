@@ -4,7 +4,8 @@ import { useEffect } from "react"
 import { flushSync } from "react-dom"
 import { createRoot, type Root } from "react-dom/client"
 import { IntegrationGrid } from "@efolusi/meridian/marketing/IntegrationGrid.js"
-import { GRID_ID, providerGridProps } from "@/lib/site/parts"
+import { FeatureMatrix } from "@efolusi/meridian/marketing/FeatureMatrix.js"
+import { GRID_ID, MATRIX_ID, capabilityMatrixProps, providerGridProps } from "@/lib/site/parts"
 
 /**
  * The small interactions of the design (its site.js and site2.js). Every part
@@ -142,13 +143,20 @@ export function SiteBehaviour() {
       })
     })
 
-    // the providers grid: the page holds Meridian's IntegrationGrid as static markup (every item, no filter without
-    // a script); here the live part takes its place, so its text and group filter work
+    // the providers grid and the matrix: the page holds Meridian's IntegrationGrid and FeatureMatrix as static markup
+    // (every item and every cell, no filter without a script); here the live parts take their place, so the grid's
+    // text and group filter work and the matrix's box, wider than the page, becomes a named tab stop that scrolls
     const roots: Root[] = []
     document.querySelectorAll<HTMLElement>("[data-providers]").forEach((box) => {
       const lang = box.dataset.providers === "id" ? "id" : "en"
       const live = createRoot(box, { identifierPrefix: GRID_ID })
       flushSync(() => live.render(<IntegrationGrid {...providerGridProps(lang)} />))
+      roots.push(live)
+    })
+    document.querySelectorAll<HTMLElement>("[data-matrix]").forEach((box) => {
+      const lang = box.dataset.matrix === "id" ? "id" : "en"
+      const live = createRoot(box, { identifierPrefix: MATRIX_ID })
+      flushSync(() => live.render(<FeatureMatrix {...capabilityMatrixProps(lang)} />))
       roots.push(live)
     })
 
