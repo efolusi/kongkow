@@ -2,7 +2,7 @@
 // The check after a deploy (.github/workflows/deploy.yml): the site serves the release that was just
 // deployed, every page is the page of that release, every page leaves with the page cache rule of
 // lib/seo/page-cache.ts, and no Cloudflare cache answered it, so no cache between the visitor and the Worker keeps
-// the old page. Then the text files for agents carry the same rule, and one hashed file of the first page (under
+// the old page. Then the unhashed files (the text files for agents and a share picture) carry the same rule, and one hashed file of the first page (under
 // /_next/static) carries the rule for hashed files of public/_headers.
 //
 //   node tools/check-deploy.mjs <site> <commit>
@@ -21,8 +21,8 @@ import { pathToFileURL } from "node:url"
 
 export const PAGES = ["/", "/id", "/pricing", "/docs"]
 export const PAGE_CACHE_RULE = /^public, max-age=0, must-revalidate/i
-/** Text files the Worker answers besides the pages; each must carry the page cache rule. */
-export const TEXT_FILES = ["/llms.txt", "/llms-full.txt"]
+/** Unhashed files the Worker answers besides the pages (text for search and AI tools, a share picture); each must carry the page cache rule. */
+export const UNHASHED_FILES = ["/llms.txt", "/llms-full.txt", "/og/en.png"]
 export const HASHED_CACHE_RULE = /^public, max-age=31536000, immutable/i
 /** Cf-Cache-Status values that mean a Cloudflare cache answered instead of the Worker. */
 export const CACHED = ["HIT", "STALE", "UPDATING", "REVALIDATED"]
@@ -96,8 +96,8 @@ export async function checkDeploy({ site, sha, tries = TRIES, intervalMs = INTER
     if (!PAGE_CACHE_RULE.test(rule)) throw new Error(`${path} lacks the page cache rule: cache-control: ${rule}`)
     log(`${path} is the page of ${sha}`)
   }
-  // A text file of the version before may still answer for a few seconds, with the old year-long rule: wait it out.
-  for (const path of TEXT_FILES) {
+  // A file of the version before may still answer for a few seconds, with the old year-long rule: wait it out.
+  for (const path of UNHASHED_FILES) {
     await readUntil({
       ...common,
       path,

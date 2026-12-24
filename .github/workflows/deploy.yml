@@ -69,7 +69,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       # /healthz must name this commit, then each page must become the page of this commit within the wait (a
       # new deployment takes a few seconds to reach every location), with the page cache rule of
-      # lib/seo/page-cache.ts and no Cloudflare cache in front; then llms.txt and llms-full.txt carry that rule
+      # lib/seo/page-cache.ts and no Cloudflare cache in front; then llms.txt, llms-full.txt and the share picture /og/en.png carry that rule
       # and one hashed file under /_next/static the rule of public/_headers (tools/check-deploy.mjs, tested in
       # test/check-deploy.test.ts).
       - name: Check that the new pages are served
