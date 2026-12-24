@@ -2,7 +2,8 @@
 // The check after a deploy (.github/workflows/deploy.yml): the site serves the release that was just
 // deployed, every page is the page of that release, every page leaves with the page cache rule of
 // lib/seo/page-cache.ts, and no Cloudflare cache answered it, so no cache between the visitor and the Worker keeps
-// the old page.
+// the old page. Then the text files for agents carry the same rule, and one hashed file of the first page (under
+// /_next/static) carries the rule for hashed files of public/_headers.
 //
 //   node tools/check-deploy.mjs <site> <commit>
 //
@@ -20,6 +21,9 @@ import { pathToFileURL } from "node:url"
 
 export const PAGES = ["/", "/id", "/pricing", "/docs"]
 export const PAGE_CACHE_RULE = /^public, max-age=0, must-revalidate/i
+/** Text files the Worker answers besides the pages; each must carry the page cache rule. */
+export const TEXT_FILES = ["/llms.txt", "/llms-full.txt"]
+export const HASHED_CACHE_RULE = /^public, max-age=31536000, immutable/i
 /** Cf-Cache-Status values that mean a Cloudflare cache answered instead of the Worker. */
 export const CACHED = ["HIT", "STALE", "UPDATING", "REVALIDATED"]
 /** 30 tries, 5 s apart: about 2.5 minutes per address, far more than the few seconds a deployment takes. */
@@ -74,6 +78,7 @@ export async function checkDeploy({ site, sha, tries = TRIES, intervalMs = INTER
       if (!body.includes(`"release":"${sha}"`)) return `answered ${body.slice(0, 120)}`
     },
   })
+  let firstHashed
   for (const path of PAGES) {
     const response = await readUntil({
       ...common,
@@ -84,12 +89,33 @@ export async function checkDeploy({ site, sha, tries = TRIES, intervalMs = INTER
         if (CACHED.includes(cached)) throw new FinalError(`${path} was answered by a Cloudflare cache: cf-cache-status: ${cached}`)
         if (!response.ok) return `answered ${response.status}`
         if (!html.includes(`<meta name="release" content="${sha}"`)) return "is still the page of the version before"
+        firstHashed ??= /["'](\/_next\/static\/[^"'?#]+)/.exec(html)?.[1]
       },
     })
     const rule = response.headers.get("cache-control") ?? ""
     if (!PAGE_CACHE_RULE.test(rule)) throw new Error(`${path} lacks the page cache rule: cache-control: ${rule}`)
     log(`${path} is the page of ${sha}`)
   }
+  // A text file of the version before may still answer for a few seconds, with the old year-long rule: wait it out.
+  for (const path of TEXT_FILES) {
+    await readUntil({
+      ...common,
+      path,
+      failure: `${path} lacks the page cache rule`,
+      judge: (response) => {
+        if (!response.ok) return `answered ${response.status}`
+        const rule = response.headers.get("cache-control") ?? ""
+        if (!PAGE_CACHE_RULE.test(rule)) return `answered cache-control: ${rule}`
+      },
+    })
+    log(`${path} carries the page cache rule`)
+  }
+  if (!firstHashed) throw new Error("/ names no file under /_next/static")
+  const response = await fetch(`${site}${firstHashed}`, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+  await response.arrayBuffer()
+  const rule = response.headers.get("cache-control") ?? ""
+  if (!response.ok || !HASHED_CACHE_RULE.test(rule)) throw new Error(`${firstHashed} lacks the hashed file rule: ${response.status}, cache-control: ${rule}`)
+  log(`${firstHashed} carries the hashed file rule`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
