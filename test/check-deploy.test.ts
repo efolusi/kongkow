@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http"
 import { type AddressInfo } from "node:net"
 import { afterEach, describe, expect, it } from "vitest"
-import { CACHED, checkDeploy, INTERVAL_MS, PAGES, TEXT_FILES, TRIES } from "../tools/check-deploy.mjs"
+import { CACHED, checkDeploy, INTERVAL_MS, PAGES, UNHASHED_FILES, TRIES } from "../tools/check-deploy.mjs"
 
 // The check after a deploy, run against a stand-in for the site. A Workers deployment takes up to a few
 // seconds to reach every Cloudflare location, and until then a request may still be answered by the version
@@ -40,7 +40,7 @@ async function site(route: Route): Promise<string> {
       response.end(JSON.stringify({ ok: true, release: answer.sha }))
       return
     }
-    if (path === STATIC || TEXT_FILES.includes(path)) {
+    if (path === STATIC || UNHASHED_FILES.includes(path)) {
       response.writeHead(status, { "content-type": "text/plain", "cache-control": answer.cacheControl ?? (path === STATIC ? HASHED : RULE) })
       response.end("x")
       return
@@ -62,7 +62,7 @@ const run = async (route: Route) => {
 }
 const newPage = { sha: NEW }
 /** What a clean run logs after the pages. */
-const AFTER_PAGES = [...TEXT_FILES.map((path) => `${path} carries the page cache rule`), `${STATIC} carries the hashed file rule`]
+const AFTER_PAGES = [...UNHASHED_FILES.map((path) => `${path} carries the page cache rule`), `${STATIC} carries the hashed file rule`]
 
 describe("the check after a deploy", () => {
   it("passes when the first request of a page still reaches the version before, and the next one the new", async () => {
@@ -139,6 +139,13 @@ describe("the check after a deploy", () => {
     const yearLong = "s-maxage=31536000, stale-while-revalidate=2592000"
     await expect(run((path) => (path === "/id" ? { sha: NEW, cacheControl: yearLong } : newPage))).rejects.toThrow(
       `/id lacks the page cache rule: cache-control: ${yearLong}`,
+    )
+  })
+
+  it("fails when the share picture keeps the year-long rule", async () => {
+    const yearLong = "s-maxage=31536000, stale-while-revalidate=2592000"
+    await expect(run((path) => (path === "/og/en.png" ? { sha: NEW, cacheControl: yearLong } : newPage))).rejects.toThrow(
+      `/og/en.png lacks the page cache rule after 5 tries; last try: /og/en.png answered cache-control: ${yearLong}`,
     )
   })
 
