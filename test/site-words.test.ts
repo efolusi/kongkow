@@ -115,3 +115,19 @@ describe("the words the site shows", () => {
     expect(built.flatMap((file) => hits(file, pageText(readFileSync(file, "utf8"))))).toEqual([])
   })
 })
+
+/**
+ * The Indonesian pages use the word the reader says for a thing: file, folder,
+ * browser, backup, restore, offline, server, database, podcast and error, not
+ * the coined forms. The legal pages are left out: their text changes only with
+ * a new legal version. A notice keeps "pemberitahuan"; that is not a fault.
+ */
+const ID_FAULTS = /\b(berkas|map|peramban|penjelajah|cadangan|bekap|pulihkan|restor|luring|peladen|basis data|pangkalan data|siniar|galat)\b/gi
+const LEGAL_PAGES = new Set(["terms", "privacy", "data-deletion"])
+
+describe("Indonesian words", () => {
+  it.each(LISTED.filter(([page, lang]) => lang === "id" && !LEGAL_PAGES.has(page)))("%s (%s) uses no coined form", (page, lang) => {
+    const text = readText(html(page, lang))
+    expect([...text.matchAll(ID_FAULTS)].map((m) => text.slice(Math.max(0, (m.index ?? 0) - 30), (m.index ?? 0) + 30))).toEqual([])
+  })
+})
