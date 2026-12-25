@@ -329,6 +329,9 @@
           "image_bytes",
           "images",
           "provider",
+          "publish_image_bytes",
+          "publish_images",
+          "publish_text_limit",
           "text_limit"
         ]
       },
@@ -683,6 +686,9 @@
           "image_bytes",
           "images",
           "provider",
+          "publish_image_bytes",
+          "publish_images",
+          "publish_text_limit",
           "text_limit"
         ]
       },
@@ -873,6 +879,9 @@
           "image_bytes",
           "images",
           "provider",
+          "publish_image_bytes",
+          "publish_images",
+          "publish_text_limit",
           "text_limit"
         ]
       },
@@ -2035,7 +2044,7 @@
   },
   "meta": {
     "contract": 2,
-    "version": "v1.0.0",
-    "duration_ms": 2
+    "version": "v1.1.0",
+    "duration_ms": 0
   }
 }
