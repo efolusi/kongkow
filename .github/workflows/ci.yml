@@ -32,8 +32,24 @@ jobs:
       - run: test "$(pnpm --version)" = "11.24.0"
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+        timeout-minutes: 10
+      # The tests again with the names the deploy job sets, with dummy values and no secret, so a test
+      # that keeps the process open under that job shows here first.
+      - run: pnpm test
+        timeout-minutes: 10
+        env:
+          GITHUB_REF: refs/tags/v0.0.0
+          GITHUB_REF_NAME: v0.0.0
+          GITHUB_REF_TYPE: tag
+          TAG: v0.0.0
+          ROLLBACK: "false"
+          NOTHING_LIVE: "false"
+          CLOUDFLARE_API_TOKEN: dummy
+          CLOUDFLARE_ACCOUNT_ID: dummy
       - run: pnpm lint
       - run: pnpm run build
+      # The Worker build the deploy runs. It needs no Cloudflare secret.
+      - run: pnpm exec opennextjs-cloudflare build || { find .open-next -maxdepth 3; exit 1; }
       # The words test again, now on the pages the build wrote (test/site-words.test.ts).
       - run: pnpm exec vitest run test/site-words.test.ts
         env:
