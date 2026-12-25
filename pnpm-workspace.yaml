@@ -10,3 +10,9 @@ minimumReleaseAge: 20160
 
 minimumReleaseAgeExclude:
   - '@efolusi/*'
+
+overrides:
+  # @node-minify/terser 10.x (under @opennextjs/aws) pins terser 5.46.0; drop this when it lifts the pin.
+  terser: 5.51.4
+  # @opennextjs/cloudflare 1.20.x asks for glob ^13; lift to the first fixed release.
+  glob: 14.0.6
