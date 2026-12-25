@@ -7,12 +7,12 @@ import type { SitePage } from "./render"
  * page is made from, so a change to the words without a new date fails.
  */
 export const CONTENT_UPDATED: Record<Exclude<SitePage, "terms" | "privacy" | "data-deletion">, string> = {
-  index: "2026-12-24",
-  pricing: "2026-12-24",
-  compare: "2026-12-24",
-  docs: "2026-12-24",
-  download: "2026-12-24",
-  states: "2026-12-24",
+  index: "2026-12-25",
+  pricing: "2026-12-25",
+  compare: "2026-12-25",
+  docs: "2026-12-25",
+  download: "2026-12-25",
+  states: "2026-12-25",
 }
 
 export function updatedOf(page: SitePage): string {
