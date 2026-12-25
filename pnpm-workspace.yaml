@@ -4,5 +4,9 @@ allowBuilds:
   unrs-resolver: true
   workerd: true
 
+# A dependency version must be at least 14 days old (20160 minutes) before it is installed.
+# Our own packages are exempt; a newer security fix is decided case by case.
+minimumReleaseAge: 20160
+
 minimumReleaseAgeExclude:
-  - '@efolusi/meridian@2.18.0'
+  - '@efolusi/*'
