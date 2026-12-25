@@ -1,10 +1,11 @@
 # Kongkow site
 
-The website of Kongkow: the landing page, the terms of service, the privacy notice and data deletion.
-It is a Next.js site built with OpenNext and served by the Cloudflare Worker `kongkow` (`wrangler.jsonc`).
+The website of Kongkow, live at https://kongkow.efolusi.com: the landing page, pricing, a comparison, the docs, the
+download page, the terms of service, the privacy notice and data deletion, plus `llms.txt`, `llms-full.txt`, a sitemap
+and the social cards. `/states` shows every control state and is not indexed. It is a Next.js site built with OpenNext and served by the Cloudflare Worker `kongkow` (`wrangler.jsonc`).
 
-The landing page presents the open-source command line (https://github.com/sgnd/kongkow). It is English at `/` and
-Indonesian at `/id`. Its text is in `lib/site/design/copy.js` and `lib/site/design/home2.js`, and every claim there must match the command line's
+The pages present the open-source command line (https://github.com/sgnd/kongkow). They are English at `/` and
+Indonesian at `/id`. Their text is in `lib/site/design/copy.js` and `lib/site/design/home2.js`, and every claim there must match the command line's
 README, CHANGELOG or `--help`. Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is
 right on both and every page is prerendered at build time (no page reads the request).
 The legal pages, in English and in Indonesian under `/id`, are the base text that every Efolusi product shares with
@@ -31,12 +32,15 @@ The site's own origin is `https://kongkow.efolusi.com` (`NEXT_PUBLIC_SITE_URL`).
 
 The app (publishing, schedule, settings) will live on its own host under `efolusi.com`, which is not decided yet
 (sign-in is at `my.efolusi.com`). Until then the site links nowhere into the app, and old links to app routes get a
-307 to the site home (`middleware.ts`).`/data-deletion/status` and the
+307 to the site home (`middleware.ts`). `/data-deletion/status` and the
 security challenge pages of the retired hosted service redirect to the data deletion page and to the security contact
 in the terms (`next.config.mjs`).
 
-- `app/`: the pages.
+- `app/`: the routes.
+- `lib/site/`: the page renderer and the page text.
 - `lib/legal/`: the legal text.
+
+To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## Develop
 
