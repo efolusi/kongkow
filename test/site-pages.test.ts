@@ -166,7 +166,7 @@ describe("llms.txt", () => {
   it("names the release, the licence, the channels and every listed English page", () => {
     const text = llmsTxt()
     expect(text.startsWith("# Kongkow\n\n> ")).toBe(true)
-    expect(text).toContain("Version: v1.0.0")
+    expect(text).toContain("Version: v1.1.0")
     expect(text).toContain("AGPL-3.0")
     expect(text).toContain("Telegram, Mastodon, Bluesky and a folder")
     for (const [page, lang] of LISTED.filter(([, l]) => l === "en")) expect(text).toContain(`https://kongkow.efolusi.com${pathOf(page, lang)})`)

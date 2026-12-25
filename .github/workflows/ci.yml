@@ -33,11 +33,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
         timeout-minutes: 10
-      # The tests again with the names the deploy job sets, with dummy values and no secret, so a test
+        env:
+          # test/version-latest.test.ts reads the newest sgnd/kongkow release
+          GITHUB_TOKEN: ${{ github.token }}
+      # The tests again with the names the deploy job sets, with dummy values and no deploy secret, so a test
       # that keeps the process open under that job shows here first.
       - run: pnpm test
         timeout-minutes: 10
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REF: refs/tags/v0.0.0
           GITHUB_REF_NAME: v0.0.0
           GITHUB_REF_TYPE: tag
