@@ -132,9 +132,11 @@
 .keys .side-ic{grid-row:auto}
 .keys-art{border-radius:var(--radius-xl);background:var(--surface-subtle);padding:var(--space-4)}
 
-/* 9. close: one line, set large */
+/* 9. close: a head row like the sub-pages, the line and its actions left, the command right, centred */
 .r2-close{padding-block:var(--space-20)}
-.r2-close-in{display:grid;gap:var(--space-8);justify-items:start}
+.r2-close-in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--space-12);align-items:center}
+.r2-close-text{display:grid;gap:var(--space-8);justify-items:start}
+@media (max-width:1023px){.r2-close-in{grid-template-columns:minmax(0,1fr);gap:var(--space-8)}}
 .r2-close h2{margin:0;font-size:72px;letter-spacing:-.04em;line-height:1;max-width:16ch;text-wrap:balance}
 .r2-close h2::after{content:"";display:inline-block;width:.5em;height:.12em;margin-inline-start:.1em;background:var(--kk-green);vertical-align:baseline}
 .r2-close-cmd{width:100%;max-width:880px}
