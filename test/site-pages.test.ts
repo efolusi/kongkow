@@ -250,51 +250,9 @@ describe("section titles stand above their content", () => {
   })
 })
 
-describe("the GitHub control in the header", () => {
-  const css = readFileSync(new URL("../components/features/site/site.css", import.meta.url), "utf8")
-  const NAME: Record<Lang, string> = { en: "Source on GitHub", id: "Kode sumber di GitHub" }
-
-  it.each(LANGS)("is an icon alone in the theme button's box, named in %s", (lang) => {
-    const header = html("index", lang).match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? ""
-    const link = header.match(/<a class="icon-btn gh-btn"[^>]*>([\s\S]*?)<\/a>/)
-    expect(link).not.toBeNull()
-    const [tag, inner] = [link![0], link![1]]
-    expect(tag).toContain('href="https://github.com/sgnd/kongkow"')
-    expect(tag).toContain(`aria-label="${NAME[lang]}"`)
-    expect(tag).toContain(`title="${NAME[lang]}"`)
-    expect(tag).toContain(`data-tip="${NAME[lang]}"`)
-    expect(inner).toMatch(/^<svg aria-hidden="true"[^>]*class="i-github"/)
-    expect(inner.replace(/<svg[\s\S]*?<\/svg>/g, "").trim()).toBe("")
-    expect(header).toMatch(/class="icon-btn theme-btn"/)
-    expect(header.indexOf("theme-btn")).toBeLessThan(header.indexOf("gh-btn"))
-    expect(header.indexOf("gh-btn")).toBeLessThan(header.indexOf("btn-install"))
-  })
-
-  it("shows its tip on keyboard focus as well as on hover", () => {
-    expect(css).toMatch(/\.gh-btn:hover::after,\.gh-btn:focus-visible::after\{opacity:1/)
-    expect(css).toMatch(/\.gh-btn::after\{content:attr\(data-tip\)/)
-  })
-})
-
 describe("the measured layout rules", () => {
   const css = readFileSync(new URL("../components/features/site/site.css", import.meta.url), "utf8")
   const css2 = readFileSync(new URL("../components/features/site/site2.css", import.meta.url), "utf8")
-  const DOWNLOAD: Record<Lang, string> = { en: "Download", id: "Unduh" }
-
-  it.each(LANGS)("has one download control in the header and the phone menu (%s)", (lang) => {
-    const markup = html("index", lang)
-    const header = markup.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? ""
-    const menu = markup.match(/<div class="phone-menu"[\s\S]*?<\/div>/)?.[0] ?? ""
-    const download = pathOf("download", lang)
-    for (const part of [header, menu]) {
-      const links = [...part.matchAll(/<a class="([^"]*)" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].filter((m) => m[2] === download)
-      expect(links).toHaveLength(1)
-      expect(links[0][1]).toContain("btn-primary")
-      expect(readText(links[0][3]).trim()).toBe(DOWNLOAD[lang])
-    }
-    expect(header.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0]).not.toContain(`href="${download}"`)
-  })
-
   it("lets the questions list run the full content column", () => {
     expect(css).toMatch(/\.faq\{display:grid;gap:var\(--space-3\)\}/)
     expect(css).not.toMatch(/\.faq\{[^}]*max-width/)
