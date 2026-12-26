@@ -81,7 +81,7 @@ for (const [lang, path] of HOMES) {
     test(`GitHub box equals the theme box, every tool 44 px high ${lang} ${width}`, async ({ page }) => {
       await open(page, path, width)
       let scope = ".bar-end"
-      if (width < 860) { await openMenu(page); scope = ".menu-tools" }
+      if (width < 900) { await openMenu(page); scope = ".menu-tools" }
       const gh = await box(page, scope, "gh-btn")
       const theme = await box(page, scope, "theme-btn")
       const langBox = await box(page, scope, "lang-btn")
@@ -92,7 +92,7 @@ for (const [lang, path] of HOMES) {
       expect(gh.border).toBe(theme.border)
       for (const b of [gh, theme, langBox]) expect(Math.abs(b.h - 44)).toBeLessThanOrEqual(1)
       expect(langBox.w).toBeGreaterThanOrEqual(44)
-      if (width >= 860) expect(Math.abs((await page.locator(".bar-end .btn-install").boundingBox())!.height - 44)).toBeLessThanOrEqual(1)
+      if (width >= 900) expect(Math.abs((await page.locator(".bar-end .btn-install").boundingBox())!.height - 44)).toBeLessThanOrEqual(1)
     })
   }
 
@@ -271,5 +271,25 @@ for (const [lang, path] of HOMES) {
     await expect(page.locator("#phone-menu")).not.toHaveAttribute("data-open", "")
     expect(await btn.evaluate((b) => document.activeElement === b)).toBe(true)
     expect(await btn.getAttribute("aria-label")).toBe(closedName)
+  })
+}
+
+// the fold point: from 900 px the full bar fits in one row (the Indonesian words are the longest), below it the menu
+for (const [lang, path] of HOMES) {
+  test(`the bar fits from 900 px and folds below it ${lang}`, async ({ page }) => {
+    await open(page, path, 900)
+    const m = await page.evaluate(() => {
+      const items = [...document.querySelectorAll(".site-header nav a, .site-header .bar-end > *")].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect()).sort((a, b) => a.left - b.left)
+      let overlap = false; for (let i = 1; i < items.length; i++) if (items[i].left < items[i - 1].right - 0.5) overlap = true
+      const tops = new Set(items.map((r) => Math.round(r.top + r.height / 2)))
+      return { overlap, rows: tops.size, right: Math.max(...items.map((r) => r.right)), page: document.documentElement.clientWidth, menuBtn: getComputedStyle(document.querySelector(".site-header .menu-btn")!).display }
+    })
+    expect(m.overlap).toBe(false)
+    expect(m.rows).toBe(1)
+    expect(m.right).toBeLessThanOrEqual(m.page)
+    expect(m.menuBtn).toBe("none")
+    await open(page, path, 899)
+    expect(await page.locator(".site-header .menu-btn").isVisible()).toBe(true)
+    expect(await page.locator(".site-header nav").first().isVisible()).toBe(false)
   })
 }

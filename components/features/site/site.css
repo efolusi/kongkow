@@ -132,8 +132,8 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
 .menu-btn[aria-expanded="true"] .i-x{display:block}
 .menu-btn[aria-expanded="true"] .i-menu{display:none}
 .phone-menu{display:none}
-/* phone header below 860 px, as the header standard sets */
-@media (max-width:859px){
+/* phone header below 900 px, as the header standard sets */
+@media (max-width:899px){
   .nav{display:none}
   .menu-btn{display:inline-flex}
   /* the bar keeps only the logo and the menu button; the menu holds the links, Download and the tools */
