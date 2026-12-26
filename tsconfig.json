@@ -43,6 +43,7 @@
     "bots",
     "open-sources",
     "marketplace",
-    "e2e"
+    "e2e",
+    "playwright.config.ts"
   ]
 }

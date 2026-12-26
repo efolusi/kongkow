@@ -53,6 +53,8 @@ pnpm test
 pnpm preview    # builds with OpenNext and serves it with wrangler, the way Cloudflare runs it
 ```
 
+`pnpm test:browser` runs the browser tests in `e2e/` on the built site (`pnpm run build` first; it starts the site on port 4400 itself) in the installed Chrome, light and dark, English and Indonesian, at 1440, 1024, 768 and 390 px wide. They measure the layout rules: the channel tiles share their left edges, gaps and row heights, and LinkedIn shows its mark; the channel table's title, lead and table share one left edge and the Available rule spans its columns; table row dividers run through every column, tinted ones too; a badge stands at least 12 px above its heading and a control at least 16 px below the text before it; the questions list fills the content column. CI runs them after the build, and a miss turns it red.
+
 ## Deploy
 
 `.github/workflows/deploy.yml` deploys from a `v*` tag on `main`, with the `CLOUDFLARE_API_TOKEN` secret and the
