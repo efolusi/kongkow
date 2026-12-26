@@ -35,7 +35,7 @@
 .grid-group h3{display:flex;align-items:center;gap:var(--space-2);margin:0 0 var(--space-4);font-size:var(--text-base);font-weight:var(--weight-semibold);color:var(--text-secondary)}
 .grid-group h3 svg{width:18px;height:18px}
 .tiles{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3);grid-template-columns:repeat(var(--cols,4),minmax(0,1fr))}
-.tiles.n8{--cols:4}.tiles.n3{--cols:1}.tiles.n1{--cols:1}
+.tiles.n8{--cols:4}.tiles.n4{--cols:4}
 .tile{display:grid;align-content:start;gap:var(--space-2);min-height:136px;padding:var(--space-4);border-radius:var(--radius-lg);background:var(--surface-card);border:1px solid var(--border-default)}
 .tile .glyph,.job .glyph{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--radius-md);background:var(--surface-sunken);color:var(--text-secondary);font:var(--weight-bold) var(--text-lg)/1 var(--font-mono)}
 .tile .glyph svg,.job .glyph svg{width:20px;height:20px}
@@ -46,7 +46,6 @@
 .tile.more{border-style:dashed;background:transparent}
 .tiles.n8 .tile:not(.on){min-height:112px}
 .tiles.n8 .tile.on{grid-column:span 1}
-.tiles.n3 .tile,.tiles.n1 .tile{min-height:0}
 
 /* 3. asymmetric split: the Thread wide, three commands narrow */
 .r2-split{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:var(--space-12);align-items:end}
@@ -166,9 +165,6 @@
 @media (max-width:1023px){
   .r2-hero-grid,.r2-split,.r2-dm-grid,.r2-jobs-grid,.r2-keys-grid,.r2-price-grid,.r2-plans-grid{grid-template-columns:minmax(0,1fr)}
   .r2-head.wide{grid-template-columns:minmax(0,1fr)}
-  .grid-groups{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .grid-groups .grid-group:first-child{grid-column:1/-1}
-  .tiles.n3{--cols:1}
   .price-fig{justify-items:start;text-align:start}
   .r2-keys-grid .keys-art{order:-1}
 }
@@ -256,16 +252,20 @@
 .tile.on .glyph{background:var(--surface-card);color:var(--text-primary);box-shadow:inset 0 0 0 1px var(--accent-subtle-border)}
 .tile .glyph svg,.tile .glyph .mark{width:22px;height:22px;flex-shrink:0}
 .tile.more .glyph{color:var(--text-secondary)}
-/* 2. a balanced grid: social networks across the top, job boards and files side by side below, rows of equal height */
-.grid-groups{grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:var(--space-8) var(--space-6)}
-.grid-groups .gg0{grid-column:1/-1}
+/* 2. two groups: the four kinds that work today, then every unbuilt channel under one Coming soon label
+   (the label says it once, so the tiles carry no chip); rows of equal height */
+.grid-groups{grid-template-columns:minmax(0,1fr);gap:var(--space-8)}
 .tiles.n8{--cols:8}
-.tiles.n3{--cols:3}
+.tiles.n4{--cols:4}
 .tiles{grid-auto-rows:1fr}
 .tiles.n8 .tile,.tiles.n8 .tile:not(.on){min-height:168px}
-.tiles.n3 .tile,.tiles.n1 .tile{min-height:132px}
-.gg1,.gg2{display:flex;flex-direction:column}
-.gg1 .tiles,.gg2 .tiles{flex:1}
+.tiles.n4 .tile{min-height:132px}
+.soon-group h3{color:var(--soon-fg)}
+/* the Coming soon tiles hold only a glyph and a name: they end at their content, one low row, so Available is the heavier row */
+.soon-group .tiles{grid-auto-rows:auto}
+.soon-group .tile,.soon-group .tiles.n8 .tile:not(.on){min-height:0;display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4)}
+.soon-group .tile .glyph{width:32px;height:32px;flex-shrink:0}
+.soon-group .tile-name{min-width:0;font-size:var(--text-base)}
 /* 3. the legend ring is drawn whole (its own 24-unit drawing, r 9) and never squeezed */
 .legend svg{flex-shrink:0;overflow:visible}
 /* 4. the two Coming soon moments: an isometric picture and the terminal the person will see */
@@ -282,8 +282,8 @@
   .js-m [data-typing].in .iso,.js-m [data-fan].in .iso{opacity:1}
 }
 @media (max-width:1279px){.tiles.n8{--cols:4}}
-@media (max-width:1023px){.grid-groups{grid-template-columns:minmax(0,1fr)}.tiles.n3{--cols:3}.r2-dm-grid,.r2-jobs-grid{grid-template-columns:minmax(0,1fr)}.r2-jobs-grid .moment-art{order:1}}
-@media (max-width:767px){.tiles.n8{--cols:2}.tiles.n3{--cols:1}.tiles.n8 .tile,.tiles.n8 .tile:not(.on),.tiles.n3 .tile,.tiles.n1 .tile{min-height:0}.tiles{grid-auto-rows:auto}.moment-art{padding:var(--space-4) var(--space-2)}.moment-term pre{font-size:var(--text-xs)}}
+@media (max-width:1023px){.r2-dm-grid,.r2-jobs-grid{grid-template-columns:minmax(0,1fr)}.r2-jobs-grid .moment-art{order:1}}
+@media (max-width:767px){.tiles.n8,.tiles.n4{--cols:2}.tiles.n8 .tile,.tiles.n8 .tile:not(.on),.tiles.n4 .tile{min-height:0}.tiles{grid-auto-rows:auto}.moment-art{padding:var(--space-4) var(--space-2)}.moment-term pre{font-size:var(--text-xs)}}
 /* fix round G: the moment terminal scrolls inside its own width on a phone, never widening the page */
 .r2-dm-copy,.r2-jobs-copy{min-width:0;grid-template-columns:minmax(0,1fr)}
 .moment-term{min-width:0;max-width:100%}

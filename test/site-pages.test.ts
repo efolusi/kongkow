@@ -153,6 +153,25 @@ describe("the counts the site names", () => {
   })
 })
 
+describe("Coming soon, said once in the home page's channel grid", () => {
+  const section = (markup: string, cls: string) => markup.slice(markup.indexOf(`<section class="${cls}`), markup.indexOf("</section>", markup.indexOf(`<section class="${cls}`)))
+  const SOON = { en: "Coming soon", id: "Segera hadir" } as const
+
+  it.each(LANGS)("the channel grid puts every unbuilt tile under one label that counts them, with no chip per tile (%s)", (lang) => {
+    const grid = section(html("index", lang), "r2-grid")
+    const g = R2[lang].grid
+    const unbuilt = (i: number) => (g.groups[i].items as unknown[][]).filter((t) => !t[1] && !t[3]).length
+    const label = g.soonGroup(unbuilt(0), unbuilt(1))
+    expect(label).toMatch(lang === "en" ? /^Coming soon: 5 networks and 2 job boards$/ : /^Segera hadir: 5 media sosial dan 2 papan lowongan$/)
+    expect(grid).toContain(label)
+    expect(grid.split(SOON[lang]).length - 1).toBe(1)
+    const soonList = grid.slice(grid.indexOf("soon-group"))
+    expect((soonList.match(/<li class="mr-feature-card tile/g) ?? []).length).toBe(tiles(lang).filter((i) => !i[1]).length)
+    expect(soonList).not.toMatch(/tile on/)
+    expect(g.lede).not.toMatch(/Coming soon|Segera hadir/)
+  })
+})
+
 describe("the time in the commands", () => {
   it.each(LANGS)("is never a day that has passed (%s)", (lang) => {
     const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
