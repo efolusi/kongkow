@@ -189,7 +189,7 @@ describe("Coming soon, said once per group on the home page", () => {
     expect(mx).toMatch(/<th scope="colgroup" colspan="5" class="grp g1 band"><span>/)
     expect(mx).toMatch(/<th scope="colgroup" colspan="2" class="grp g2 band"><span>/)
     expect(mx).toMatch(new RegExp(`<span class="c-soon"><svg[^>]*>.*?</svg><span class="swatch" aria-hidden="true"></span>${SOON[lang]}</span>`))
-    expect(r.hint).toBe(lang === "en" ? "Scroll sideways for the channels that follow." : "Geser ke samping untuk kanal berikutnya.")
+    expect(r.hint).toBe(lang === "en" ? "Scroll sideways for what is coming." : "Geser ke samping untuk yang segera hadir.")
   })
 
   it("folds a group's cells: soon when any channel has it coming, else yes, else n/a", () => {
@@ -204,8 +204,9 @@ describe("Coming soon, said once per group on the home page", () => {
     const p = matrixParts(r, "folded")
     const names = lang === "en" ? ["Social networks (5)", "Job boards (2)"] : ["Media sosial (5)", "Papan lowongan (2)"]
     names.forEach((n) => expect(p.head2).toContain(`<span class="fold-name">${n}</span>`))
-    expect(p.head2).toContain('<span class="fold-list">Facebook, Instagram, X, Threads, LinkedIn</span>')
-    expect(p.head2).toContain('<span class="fold-list">Glints, Jobseeker</span>')
+    // each name is its own span so the list breaks only between names
+    expect(p.head2).toContain('<span class="fold-list"><span>Facebook</span>, <span>Instagram</span>, <span>X</span>, <span>Threads</span>, <span>LinkedIn</span></span>')
+    expect(p.head2).toContain('<span class="fold-list"><span>Glints</span>, <span>Jobseeker</span></span>')
     expect(p.head1).toMatch(new RegExp(`<th scope="colgroup" colspan="2" class="grp g1 fold"><span>${SOON[lang]}</span></th>`))
     const rows = [...p.body.matchAll(/<tr>(.*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<td class="c-(\w+)/g)].map((c) => c[1]))
     rows.forEach((cells) => expect(cells).toHaveLength(6))
