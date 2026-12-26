@@ -130,6 +130,13 @@ describe("the counts the site names", () => {
     )
   })
 
+  it("marks feed and DMs on Telegram as not for this channel: a bot has no home timeline and cannot list chats", () => {
+    const tg = (R2.en.matrix.cols as string[]).indexOf("Telegram")
+    expect(tg).toBe(0)
+    // rows: post, schedule, read the feed, check jobs, read DMs, reply to DMs
+    expect([0, 1, 2, 3, 4, 5].map((ri) => cell(ri, tg))).toEqual(["yes", "yes", "na", "na", "na", "na"])
+  })
+
   it.each(LANGS)("the number on the page and the words around it agree (%s)", (lang) => {
     const text = mainText(html("index", lang))
     const four = lang === "en" ? /\bFour channel kinds\b/ : /\bEmpat jenis kanal\b/
