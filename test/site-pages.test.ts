@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import nextConfig from "../next.config.mjs"
 import { T } from "../lib/site/design/copy.js"
-import { R2, cell } from "../lib/site/design/home2.js"
+import { R2, cell, foldCell } from "../lib/site/design/home2.js"
 import { llmsFullTxt, llmsTxt } from "../lib/site/llms"
 import { pageMetadata } from "../lib/site/metadata"
-import { SITE_PAGES, pageMeta, pathOf, type SitePage } from "../lib/site/render"
+import { SITE_PAGES, matrixParts, pageMeta, pathOf, type SitePage } from "../lib/site/render"
 import { CLI_HOLDER, ORGANIZATION_ID, jsonLd } from "../lib/site/structured-data"
 import { LANGS, type Lang } from "../lib/site/words"
 import { LISTED, html, mainText, readText } from "./site-helpers"
@@ -177,6 +177,40 @@ describe("Coming soon, said once in the home page's channel grid", () => {
     expect((soonList.match(/<li class="mr-feature-card tile/g) ?? []).length).toBe(tiles(lang).filter((i) => !i[1]).length)
     expect(soonList).not.toMatch(/tile on/)
     expect(g.lede).not.toMatch(/Coming soon|Segera hadir/)
+  })
+
+  it("folds a group's cells: soon when any channel has it coming, else yes, else n/a", () => {
+    // social networks are columns 4..8, job boards 9..10
+    expect([0, 1, 2, 3, 4, 5].map((ri) => foldCell(ri, 4, 9))).toEqual(["soon", "soon", "soon", "na", "soon", "soon"])
+    expect([0, 1, 2, 3, 4, 5].map((ri) => foldCell(ri, 9, 11))).toEqual(["soon", "na", "na", "soon", "na", "na"])
+    expect(foldCell(0, 0, 4)).toBe("yes")
+  })
+
+  it.each(LANGS)("the matrix folds each unbuilt group into one column with its channels listed, a clock per soon cell, and one mark per meaning (%s)", (lang) => {
+    const r = R2[lang].matrix
+    const p = matrixParts(r)
+    const names = lang === "en" ? ["Social networks (5)", "Job boards (2)"] : ["Media sosial (5)", "Papan lowongan (2)"]
+    names.forEach((n) => expect(p.head2).toContain(`<span class="fold-name">${n}</span>`))
+    // each name is its own span so the list breaks only between names
+    expect(p.head2).toContain('<span class="fold-list"><span>Facebook</span>, <span>Instagram</span>, <span>X</span>, <span>Threads</span>, <span>LinkedIn</span></span>')
+    expect(p.head2).toContain('<span class="fold-list"><span>Glints</span>, <span>Jobseeker</span></span>')
+    expect(p.head1).toMatch(new RegExp(`<th scope="colgroup" colspan="2" class="grp g1 fold"><span>${SOON[lang]}</span></th>`))
+    const rows = [...p.body.matchAll(/<tr>(.*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<td class="c-(\w+)/g)].map((c) => c[1]))
+    rows.forEach((cells) => expect(cells).toHaveLength(6))
+    expect(rows.map((c) => c.slice(4))).toEqual(r.rows.map((_: string, ri: number) => [foldCell(ri, 4, 9), foldCell(ri, 9, 11)]))
+    // Telegram (the first column) reads n/a for the feed and the DMs, from cell()
+    expect(rows.map((c) => c[0])).toEqual(["yes", "yes", "na", "na", "na", "na"])
+    for (const m of p.body.matchAll(/<td class="c-soon fold"[^>]*>(.*?)<\/td>/g)) {
+      expect(m[1]).toContain("<svg")
+      expect(m[1]).toContain(`<span class="visually-hidden">${SOON[lang]}</span>`)
+    }
+    expect(r.hint).toBe(lang === "en" ? "Scroll sideways for what is coming." : "Geser ke samping untuk yang segera hadir.")
+  })
+
+  it.each(LANGS)("the home page draws the folded matrix (%s)", (lang) => {
+    const mx = section(html("index", lang), "r2-matrix")
+    expect(mx).toContain('class="matrix folded"')
+    expect(mx).toContain(matrixParts(R2[lang].matrix).body)
   })
 })
 
