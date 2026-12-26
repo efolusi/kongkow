@@ -310,7 +310,7 @@ main > section.tight{padding-block:var(--space-16)}
 @media (max-width:519px){.plan{grid-template-columns:minmax(0,1fr)}}
 
 /* FAQ: light, about 180 ms, room between items */
-.faq{display:grid;gap:var(--space-3);max-width:880px}
+.faq{display:grid;gap:var(--space-3)}
 .faq details{border-radius:var(--radius-md-minus);background:var(--surface-card);border:1px solid var(--hairline);transition:border-color var(--dur-fast) ease-out}
 .faq details[open]{border-color:var(--border-strong)}
 .faq summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);min-height:60px;padding:var(--space-4) var(--space-5);cursor:pointer;list-style:none;font-weight:var(--weight-semibold);font-size:var(--text-lg);border-radius:var(--radius-md-minus)}
@@ -339,6 +339,8 @@ html{interpolate-size:allow-keywords}
 [data-theme="dark"] .close .btn-secondary{color:var(--text-primary);border-color:var(--border-control)}
 [data-theme="dark"] .close .btn-secondary:hover{background:var(--surface-sunken)}
 [data-theme="dark"] .close .btn-primary{background:var(--accent);color:var(--accent-contrast)}
+/* the install block keeps the close card's inner padding: its column may shrink below the tabs' width, which then scroll */
+.close > *{min-width:0}
 @media (max-width:1023px){.close{grid-template-columns:minmax(0,1fr);padding:var(--space-10) var(--space-8)}.close h2{font-size:var(--text-5xl)}}
 @media (max-width:767px){.close{padding:var(--space-8) var(--space-4);border-radius:var(--radius-lg)}.close h2{font-size:var(--text-4xl)}.close-actions .btn{flex:1 1 100%}}
 
@@ -381,6 +383,8 @@ html{interpolate-size:allow-keywords}
 .cmp tbody th{font-weight:var(--weight-semibold);width:22%;color:var(--text-primary)}
 .cmp td{color:var(--text-secondary);width:26%}
 .cmp .us{background:var(--accent-subtle);color:var(--text-primary)}
+/* a row divider runs through the tinted column at the same 1px, in the accent subtle border on the accent subtle ground */
+.cmp .us{border-bottom-color:var(--accent-subtle-border)}
 .cmp thead .us{background:color-mix(in oklab,var(--kk-green) 16%,var(--surface-card));color:var(--text-primary)}
 .cmp .cell{display:grid;grid-template-columns:20px minmax(0,1fr);gap:var(--space-2);align-items:start}
 .cmp .cell svg{width:18px;height:18px;margin-top:2px}

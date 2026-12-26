@@ -275,3 +275,41 @@ describe("the GitHub control in the header", () => {
     expect(css).toMatch(/\.gh-btn::after\{content:attr\(data-tip\)/)
   })
 })
+
+describe("the measured layout rules", () => {
+  const css = readFileSync(new URL("../components/features/site/site.css", import.meta.url), "utf8")
+  const css2 = readFileSync(new URL("../components/features/site/site2.css", import.meta.url), "utf8")
+  const DOWNLOAD: Record<Lang, string> = { en: "Download", id: "Unduh" }
+
+  it.each(LANGS)("has one download control in the header and the phone menu (%s)", (lang) => {
+    const markup = html("index", lang)
+    const header = markup.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? ""
+    const menu = markup.match(/<div class="phone-menu"[\s\S]*?<\/div>/)?.[0] ?? ""
+    const download = pathOf("download", lang)
+    for (const part of [header, menu]) {
+      const links = [...part.matchAll(/<a class="([^"]*)" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].filter((m) => m[2] === download)
+      expect(links).toHaveLength(1)
+      expect(links[0][1]).toContain("btn-primary")
+      expect(readText(links[0][3]).trim()).toBe(DOWNLOAD[lang])
+    }
+    expect(header.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0]).not.toContain(`href="${download}"`)
+  })
+
+  it("lets the questions list run the full content column", () => {
+    expect(css).toMatch(/\.faq\{display:grid;gap:var\(--space-3\)\}/)
+    expect(css).not.toMatch(/\.faq\{[^}]*max-width/)
+    expect(css).toContain(".states .st .faq{width:min(420px,100%)}")
+  })
+
+  it("keeps the install block inside the close card's padding", () => {
+    expect(css).toContain(".close > *{min-width:0}")
+  })
+
+  it("never stretches a lone card to the full row", () => {
+    expect(css + css2).not.toMatch(/:last-child:nth-child\(odd\)\{grid-column:1\/-1\}/)
+  })
+
+  it("draws the compare table's row dividers through the tinted column in the accent subtle border", () => {
+    expect(css).toContain(".cmp .us{border-bottom-color:var(--accent-subtle-border)}")
+  })
+})
