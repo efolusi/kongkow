@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
 import nextConfig from "../next.config.mjs"
 import { T } from "../lib/site/design/copy.js"
-import { R2, cell } from "../lib/site/design/home2.js"
+import { R2, cell, foldCell } from "../lib/site/design/home2.js"
 import { llmsFullTxt, llmsTxt } from "../lib/site/llms"
 import { pageMetadata } from "../lib/site/metadata"
-import { SITE_PAGES, pageMeta, pathOf, type SitePage } from "../lib/site/render"
+import { MATRIX_VARIANT, SITE_PAGES, matrixParts, pageMeta, pathOf, type SitePage } from "../lib/site/render"
 import { CLI_HOLDER, ORGANIZATION_ID, jsonLd } from "../lib/site/structured-data"
 import { LANGS, type Lang } from "../lib/site/words"
 import { LISTED, html, mainText, readText } from "./site-helpers"
@@ -171,9 +171,10 @@ describe("Coming soon, said once per group on the home page", () => {
     expect(g.lede).not.toMatch(/Coming soon|Segera hadir/)
   })
 
-  it.each(LANGS)("the matrix shows the unbuilt columns as one band, with the words hidden per cell and the legend naming the band (%s)", (lang) => {
-    const mx = section(html("index", lang), "r2-matrix")
+  it.each(LANGS)("variant band shows the unbuilt columns as one band, with the words hidden per cell and the legend naming the band (%s)", (lang) => {
     const r = R2[lang].matrix
+    const p = matrixParts(r, "band")
+    const mx = p.head1 + p.head2 + p.body + p.legend
     const nAv = r.groups[0][1] as number
     const soonCells = r.rows.flatMap((_r: string, ri: number) => (r.cols ?? []).map((_c: string, ci: number) => (ci >= nAv ? cell(ri, ci) : "")).filter((k) => k === "soon")).length
     const cells = [...mx.matchAll(/<td class="c-soon band"[^>]*>(.*?)<\/td>/g)]
@@ -189,6 +190,38 @@ describe("Coming soon, said once per group on the home page", () => {
     expect(mx).toMatch(/<th scope="colgroup" colspan="2" class="grp g2 band"><span>/)
     expect(mx).toMatch(new RegExp(`<span class="c-soon"><svg[^>]*>.*?</svg><span class="swatch" aria-hidden="true"></span>${SOON[lang]}</span>`))
     expect(r.hint).toBe(lang === "en" ? "Scroll sideways for the channels that follow." : "Geser ke samping untuk kanal berikutnya.")
+  })
+
+  it("folds a group's cells: soon when any channel has it coming, else yes, else n/a", () => {
+    // social networks are columns 4..8, job boards 9..10
+    expect([0, 1, 2, 3, 4, 5].map((ri) => foldCell(ri, 4, 9))).toEqual(["soon", "soon", "soon", "na", "soon", "soon"])
+    expect([0, 1, 2, 3, 4, 5].map((ri) => foldCell(ri, 9, 11))).toEqual(["soon", "na", "na", "soon", "na", "na"])
+    expect(foldCell(0, 0, 4)).toBe("yes")
+  })
+
+  it.each(LANGS)("variant folded draws one column per unbuilt group with its channels listed, a clock per soon cell, and one mark per meaning (%s)", (lang) => {
+    const r = R2[lang].matrix
+    const p = matrixParts(r, "folded")
+    const names = lang === "en" ? ["Social networks (5)", "Job boards (2)"] : ["Media sosial (5)", "Papan lowongan (2)"]
+    names.forEach((n) => expect(p.head2).toContain(`<span class="fold-name">${n}</span>`))
+    expect(p.head2).toContain('<span class="fold-list">Facebook, Instagram, X, Threads, LinkedIn</span>')
+    expect(p.head2).toContain('<span class="fold-list">Glints, Jobseeker</span>')
+    expect(p.head1).toMatch(new RegExp(`<th scope="colgroup" colspan="2" class="grp g1 fold"><span>${SOON[lang]}</span></th>`))
+    const rows = [...p.body.matchAll(/<tr>(.*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<td class="c-(\w+)/g)].map((c) => c[1]))
+    rows.forEach((cells) => expect(cells).toHaveLength(6))
+    expect(rows.map((c) => c.slice(4))).toEqual(r.rows.map((_: string, ri: number) => [foldCell(ri, 4, 9), foldCell(ri, 9, 11)]))
+    for (const m of p.body.matchAll(/<td class="c-soon fold"[^>]*>(.*?)<\/td>/g)) {
+      expect(m[1]).toContain("<svg")
+      expect(m[1]).toContain(`<span class="visually-hidden">${SOON[lang]}</span>`)
+    }
+    expect(p.legend).not.toContain("swatch")
+    expect(p.body).not.toContain("band")
+  })
+
+  it.each(LANGS)("the home page draws the matrix of MATRIX_VARIANT (%s)", (lang) => {
+    const mx = section(html("index", lang), "r2-matrix")
+    expect(mx).toContain(matrixParts(R2[lang].matrix, MATRIX_VARIANT).body)
+    expect(mx.includes('class="matrix folded"')).toBe(MATRIX_VARIANT === "folded")
   })
 })
 

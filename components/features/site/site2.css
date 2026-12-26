@@ -241,6 +241,11 @@
 .matrix-card{min-width:0;max-width:100%;overflow:hidden}
 .matrix-card .table-wrap{max-width:100%}
 .matrix{min-width:760px}
+/* variant C: the unbuilt columns folded into one per group, each listing its channels in small text */
+.matrix.folded{min-width:560px}
+.matrix .fold .fold-name{display:block}
+.matrix .fold .fold-list{display:block;max-width:14ch;margin-inline:auto;font-size:var(--text-xs);font-weight:var(--weight-regular);color:var(--text-secondary);white-space:normal}
+.matrix.folded .c-soon{color:var(--text-secondary)}
 /* fix round D: five install routes; the last one takes the full row, so no half-empty row */
 .routes > :last-child:nth-child(odd){grid-column:1/-1}
 /* fix round E: the hidden cell words (for screen readers) are placed inside the scroll region, not against the page,
@@ -266,6 +271,11 @@
 .tiles.n8 .tile,.tiles.n8 .tile:not(.on){min-height:168px}
 .tiles.n4 .tile{min-height:132px}
 .soon-group h3{color:var(--soon-fg)}
+/* the Coming soon tiles hold only a glyph and a name: they end at their content, one low row, so Available is the heavier row */
+.soon-group .tiles{grid-auto-rows:auto}
+.soon-group .tile,.soon-group .tiles.n8 .tile:not(.on){min-height:0;display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4)}
+.soon-group .tile .glyph{width:32px;height:32px;flex-shrink:0}
+.soon-group .tile-name{min-width:0;font-size:var(--text-base)}
 /* 3. the legend ring is drawn whole (its own 24-unit drawing, r 9) and never squeezed */
 .legend svg{flex-shrink:0;overflow:visible}
 /* 4. the two Coming soon moments: an isometric picture and the terminal the person will see */
