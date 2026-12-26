@@ -97,9 +97,10 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
 /* ---------------------------------------------------------------- header */
 .skip-link{position:absolute;inset-inline-start:var(--space-4);top:var(--space-3);z-index:calc(var(--z-sticky) + 1);background:var(--surface-card);color:var(--text-primary);padding:var(--space-2) var(--space-4);border-radius:var(--radius-sm);font-weight:var(--weight-semibold);text-decoration:none;transform:translateY(-200%)}
 .skip-link:focus-visible{transform:none}
-.site-header{position:sticky;top:0;z-index:var(--z-sticky);background:color-mix(in oklab,var(--surface-page) 92%,transparent);backdrop-filter:saturate(1.2) blur(12px);border-bottom:1px solid transparent;transition:border-color var(--dur-base) ease-out}
+/* an even, opaque ground across the full width, whatever scrolls under it (Meridian's header standard) */
+.site-header{position:sticky;top:0;z-index:var(--z-sticky);background:var(--surface-page);border-bottom:1px solid transparent;transition:border-color var(--dur-base) ease-out}
 .site-header[data-scrolled]{border-bottom-color:var(--hairline)}
-.bar{display:flex;align-items:center;gap:var(--space-6);min-height:68px}
+.bar{display:flex;align-items:center;gap:var(--space-6);min-height:76px}
 .logo{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--text-primary);text-decoration:none;font-family:var(--font-display);font-weight:700;font-size:var(--text-2xl);letter-spacing:var(--tracking-tight);border-radius:var(--radius-xs);flex-shrink:0}
 .logo svg{width:26px;height:26px;color:var(--brand-800)}
 [data-theme="dark"] .logo svg{color:var(--brand-300)}
@@ -112,29 +113,41 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
 .icon-btn:hover{background:var(--surface-sunken);border-color:var(--border-control-hover);color:var(--text-primary)}
 .icon-btn:not(:disabled):active{scale:.96}
 .icon-btn svg{width:18px;height:18px;flex-shrink:0}
+/* the header tools (Meridian's header standard, 2026-12-26): 44 px boxes, a 1 px --border-control edge, --radius-md, 20 px icons, 10 px side padding */
+.site-header .icon-btn,.menu-tools .icon-btn{border-radius:var(--radius-md);padding-inline:10px}
+.site-header .icon-btn svg,.menu-tools .icon-btn svg{width:20px;height:20px}
+.site-header .nav a{padding-inline:14px}
+.site-header .btn-install{min-height:var(--tap-min);padding-inline:var(--space-4);border-radius:var(--radius-md)}
+.site-header .btn-install svg{width:20px;height:20px}
 .theme-btn .i-sun{display:none}
 [data-theme="dark"] .theme-btn .i-sun{display:block}
 [data-theme="dark"] .theme-btn .i-moon{display:none}
+/* language, theme and GitHub: the name shows as a tip on hover and on keyboard focus (the accessible name says the same) */
+.has-tip{position:relative}
+.has-tip::after{content:attr(data-tip);position:absolute;inset-inline-end:0;top:calc(100% + var(--space-1-5));z-index:1;padding:var(--space-1) var(--space-2);border-radius:var(--radius-xs);background:var(--surface-inverse);color:var(--text-inverse);font:var(--weight-semibold) var(--text-xs)/1.3 var(--font-sans);white-space:nowrap;opacity:0;translate:0 -4px;pointer-events:none;transition-property:opacity,translate;transition-duration:var(--dur-fast);transition-timing-function:ease-out}
+.has-tip:focus-visible::after{opacity:1;translate:0 0}
+@media (hover:hover){.has-tip:hover::after{opacity:1;translate:0 0}}
 .menu-btn{display:none}
 .menu-btn .i-x{display:none}
 .menu-btn[aria-expanded="true"] .i-x{display:block}
 .menu-btn[aria-expanded="true"] .i-menu{display:none}
 .phone-menu{display:none}
-@media (max-width:1023px){
+/* phone header below 860 px, as the header standard sets */
+@media (max-width:859px){
   .nav{display:none}
   .menu-btn{display:inline-flex}
-  .bar-end .btn-install{display:none}
-  .phone-menu{position:fixed;inset:68px 0 0;z-index:var(--z-overlay);background:var(--surface-page);padding:var(--space-4) var(--space-4) var(--space-8);overflow:auto;opacity:0;translate:0 calc(-1 * var(--space-2));pointer-events:none;transition-property:opacity,translate;transition-duration:var(--dur-fast);transition-timing-function:ease-out;display:block;visibility:hidden}
+  /* the bar keeps only the logo and the menu button; the menu holds the links, Download and the tools */
+  .bar-end > :not(.menu-btn){display:none}
+  .phone-menu{position:fixed;inset:76px 0 0;z-index:var(--z-overlay);background:var(--surface-page);padding:var(--space-4) var(--space-4) var(--space-8);overflow:auto;opacity:0;translate:0 calc(-1 * var(--space-2));pointer-events:none;transition-property:opacity,translate;transition-duration:var(--dur-fast);transition-timing-function:ease-out;display:block;visibility:hidden}
   .phone-menu[data-open]{opacity:1;translate:0 0;pointer-events:auto;visibility:visible;transition-duration:var(--dur-slow)}
   .phone-menu nav{display:grid;gap:var(--space-1)}
   .phone-menu nav a{display:flex;align-items:center;gap:var(--space-3);min-height:52px;padding-inline:var(--space-3);border-radius:var(--radius-sm);color:var(--text-primary);text-decoration:none;font-family:var(--font-display);font-weight:650;font-size:var(--text-2xl)}
   .phone-menu nav a svg{width:20px;height:20px;color:var(--text-muted);flex-shrink:0}
   .phone-menu nav a[aria-current="page"]{background:var(--surface-sunken)}
   .phone-menu .btn{width:100%;margin-top:var(--space-6)}
+  .menu-tools{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-4)}
+  .menu-tools .has-tip::after{inset-inline:0 auto}
 }
-/* on a phone the long name stays for screen readers, so the link keeps its name (the build, 2026-12-24) */
-@media (max-width:479px){.lang-btn .lang-long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
-@media (min-width:480px){.lang-btn .lang-short{display:none}}
 
 /* ---------------------------------------------------------------- buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--control-h-xl);padding-inline:var(--space-5);border-radius:var(--radius-sm);border:1px solid transparent;font:var(--weight-semibold) var(--text-lg)/1 var(--font-sans);text-decoration:none;cursor:pointer;white-space:nowrap;transition-property:background-color,border-color,color,scale;transition-duration:var(--dur-fast);transition-timing-function:ease-out}

@@ -1,0 +1,198 @@
+import { expect, test, type Page } from "@playwright/test"
+import { HOMES, open } from "./helpers"
+
+// Meridian's header standard (2026-12-26): the four nav links, the tools in order with their names and tips
+// (tips also on keyboard focus), GitHub in the theme button's box, every tool 44 px high, equal gaps,
+// tool edges at least 3:1 against the page, and the phone bar and menu. The config runs it in light and in dark.
+
+const WORDS = {
+  en: { nav: ["Product", "Pricing", "Compare", "Docs"], code: "ID", lang: "Bahasa Indonesia (ID)", langTip: "Bahasa Indonesia", theme: "Switch to dark theme", themeDark: "Switch to light theme", dl: "Download", skip: "Skip to content" },
+  id: { nav: ["Produk", "Harga", "Perbandingan", "Dokumentasi"], code: "EN", lang: "English (EN)", langTip: "English", theme: "Ganti ke tema gelap", themeDark: "Ganti ke tema terang", dl: "Unduh", skip: "Lewati ke konten" },
+} as const
+
+type Box = { w: number; h: number; radius: string; border: string; icon: number }
+
+async function box(page: Page, scope: string, cls: string): Promise<Box> {
+  return page.locator(`${scope} .${cls}`).evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    const s = getComputedStyle(el)
+    const svg = [...el.querySelectorAll("svg")].find((x) => x.getClientRects().length)!
+    return { w: r.width, h: r.height, radius: s.borderRadius, border: `${s.borderTopWidth} ${s.borderTopColor}`, icon: svg.getBoundingClientRect().width }
+  })
+}
+
+async function openMenu(page: Page) {
+  await page.locator(".site-header .menu-btn").click()
+  await expect(page.locator("#phone-menu")).toHaveAttribute("data-open", "")
+}
+
+const tipOf = (page: Page, sel: string) => page.locator(sel).evaluate((el) => {
+  const s = getComputedStyle(el, "::after")
+  return { opacity: s.opacity, text: s.content.replace(/^"|"$/g, "") }
+})
+
+for (const [lang, path] of HOMES) {
+  const words = WORDS[lang]
+  // the theme button names the theme it switches to, so its name follows the project's colour scheme
+  const theme = (dark: boolean) => (dark ? words.themeDark : words.theme)
+
+  test(`the nav holds the four links and the skip link comes first ${lang}`, async ({ page }, info) => {
+    const w = { ...words, theme: theme(info.project.name === "dark") }
+    await open(page, path, 1440)
+    const nav = page.locator(".site-header .nav a")
+    await expect(nav).toHaveText([...w.nav])
+    for (const href of await nav.evaluateAll((as) => as.map((a) => a.getAttribute("href")!))) {
+      expect(href).not.toMatch(/download/)
+      expect((await page.request.get(href)).status()).toBe(200)
+    }
+    await page.keyboard.press("Tab")
+    const skip = page.locator(".skip-link")
+    await expect(skip).toBeFocused()
+    await expect(skip).toHaveText(w.skip)
+  })
+
+  test(`the tools, in order, with their names and tips ${lang}`, async ({ page }, info) => {
+    const w = { ...words, theme: theme(info.project.name === "dark") }
+    await open(page, path, 1440)
+    const tools = page.locator(".bar-end > :visible")
+    await expect(tools).toHaveCount(4)
+    await expect(tools.nth(0)).toHaveAccessibleName(w.lang)
+    await expect(tools.nth(0)).toHaveText(w.code)
+    await expect(tools.nth(1)).toHaveAccessibleName(w.theme)
+    await expect(tools.nth(2)).toHaveAccessibleName("GitHub")
+    await expect(tools.nth(2)).toHaveText("")
+    await expect(tools.nth(3)).toHaveText(w.dl)
+    await expect(tools.nth(3)).toHaveAttribute("href", lang === "en" ? "/download" : "/id/download")
+    const tips: [string, string][] = [[".bar-end .lang-btn", w.langTip], [".bar-end .theme-btn", w.theme], [".bar-end .gh-btn", "GitHub"]]
+    for (const [sel, text] of tips) expect(await tipOf(page, sel)).toEqual({ opacity: "0", text })
+  })
+
+  test(`the tips show on keyboard focus ${lang}`, async ({ page }) => {
+    await open(page, path, 1440)
+    await page.locator(".site-header .nav a").last().focus()
+    for (const sel of [".bar-end .lang-btn", ".bar-end .theme-btn", ".bar-end .gh-btn"]) {
+      await page.keyboard.press("Tab")
+      await expect(page.locator(sel)).toBeFocused()
+      await expect.poll(async () => (await tipOf(page, sel)).opacity).toBe("1")
+    }
+  })
+
+  for (const width of [1440, 1280, 390]) {
+    test(`GitHub box equals the theme box, every tool 44 px high ${lang} ${width}`, async ({ page }) => {
+      await open(page, path, width)
+      let scope = ".bar-end"
+      if (width < 860) { await openMenu(page); scope = ".menu-tools" }
+      const gh = await box(page, scope, "gh-btn")
+      const theme = await box(page, scope, "theme-btn")
+      const langBox = await box(page, scope, "lang-btn")
+      expect(Math.abs(gh.w - theme.w)).toBeLessThanOrEqual(1)
+      expect(Math.abs(gh.h - theme.h)).toBeLessThanOrEqual(1)
+      expect(Math.abs(gh.icon - theme.icon)).toBeLessThanOrEqual(1)
+      expect(gh.radius).toBe(theme.radius)
+      expect(gh.border).toBe(theme.border)
+      for (const b of [gh, theme, langBox]) expect(Math.abs(b.h - 44)).toBeLessThanOrEqual(1)
+      expect(langBox.w).toBeGreaterThanOrEqual(44)
+      if (width >= 860) expect(Math.abs((await page.locator(".bar-end .btn-install").boundingBox())!.height - 44)).toBeLessThanOrEqual(1)
+    })
+  }
+
+  for (const width of [1440, 1280]) {
+    test(`equal gaps between the header tools ${lang} ${width}`, async ({ page }) => {
+      await open(page, path, width)
+      const gaps = await page.locator(".bar-end").evaluate((end) => {
+        const rs = [...end.children].filter((el) => el.getClientRects().length).map((el) => el.getBoundingClientRect())
+        return rs.slice(1).map((r, i) => r.left - rs[i].right)
+      })
+      expect(gaps).toHaveLength(3)
+      for (const g of gaps) expect(Math.abs(g - gaps[0])).toBeLessThanOrEqual(1)
+    })
+  }
+
+  test(`the tool edges stand at least 3:1 against the page ${lang}`, async ({ page }) => {
+    await open(page, path, 1440)
+    const ratios = await page.evaluate(() => {
+      const rgb = (c: string) => {
+        const k = document.createElement("canvas").getContext("2d")!
+        k.fillStyle = c
+        k.fillRect(0, 0, 1, 1)
+        return [...k.getImageData(0, 0, 1, 1).data].slice(0, 3)
+      }
+      const lum = (c: string) => {
+        const [r, g, b] = rgb(c).map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4 })
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const page = lum(getComputedStyle(document.body).backgroundColor)
+      return [...document.querySelectorAll(".bar-end .icon-btn:not(.menu-btn)")].map((el) => {
+        const e = lum(getComputedStyle(el).borderTopColor)
+        return (Math.max(e, page) + 0.05) / (Math.min(e, page) + 0.05)
+      })
+    })
+    expect(ratios).toHaveLength(3)
+    for (const r of ratios) expect(r).toBeGreaterThanOrEqual(3)
+  })
+
+  test(`the phone menu: links, Download, then the tools, every target 44 px ${lang}`, async ({ page }, info) => {
+    const w = { ...words, theme: theme(info.project.name === "dark") }
+    await open(page, path, 390)
+    const menuBtn = await page.locator(".site-header .menu-btn").boundingBox()
+    expect(menuBtn!.height).toBeGreaterThanOrEqual(44)
+    expect(menuBtn!.width).toBeGreaterThanOrEqual(44)
+    await openMenu(page)
+    const items = await page.locator("#phone-menu").evaluate((m) =>
+      [...m.querySelectorAll("a, button")].map((el) => {
+        const r = el.getBoundingClientRect()
+        return { name: el.getAttribute("aria-label") ?? el.textContent!.trim(), top: Math.round(r.top), w: r.width, h: r.height }
+      }))
+    expect(items.map((i) => i.name)).toEqual([...w.nav, w.dl, w.lang, w.theme, "GitHub"])
+    expect(items.filter((i) => i.h < 44 || i.w < 44)).toEqual([])
+    const row = items.slice(5).map((i) => i.top)
+    expect(new Set(row).size).toBe(1)
+    const dl = items[4]
+    expect(dl.w).toBeGreaterThan(390 - 2 * 16 - 2)
+  })
+
+  test(`the phone bar at 320 holds only the logo and the menu button ${lang}`, async ({ page }) => {
+    await open(page, path, 320)
+    const seen = await page.locator(".site-header").evaluate((h) => {
+      const vis = [...h.querySelectorAll("a, button")].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden")
+      return {
+        kinds: vis.map((el) => (el.classList.contains("logo") ? "logo" : el.classList.contains("menu-btn") ? "menu" : el.className)),
+        right: Math.max(...vis.map((el) => el.getBoundingClientRect().right)),
+        scroll: document.documentElement.scrollWidth,
+      }
+    })
+    expect(seen.kinds).toEqual(["logo", "menu"])
+    expect(seen.right).toBeLessThanOrEqual(320)
+    expect(seen.scroll).toBeLessThanOrEqual(320)
+  })
+
+  test(`the sticky header keeps an even, opaque ground over a dark section ${lang}`, async ({ page }) => {
+    await open(page, path, 1440)
+    const dark = page.locator("main section.tone-dark, main .close").first()
+    await dark.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 30))
+    const strip = (await page.locator(".site-header").boundingBox())!
+    expect(strip.y).toBeLessThanOrEqual(1)
+    // a point 4 px from the header's bottom, at five x positions, chosen where no control stands
+    const y = Math.round(strip.height - 4)
+    const shot = await page.screenshot({ clip: { x: 0, y: 0, width: 1440, height: Math.ceil(strip.height) } })
+    const samples = await page.evaluate(async ({ src, y }) => {
+      const img = new Image()
+      img.src = src
+      await img.decode()
+      const k = document.createElement("canvas")
+      k.width = img.width
+      k.height = img.height
+      const c = k.getContext("2d")!
+      c.drawImage(img, 0, 0)
+      const scale = img.width / 1440
+      return [4, 360, 720, 1080, 1436].map((x) => [...c.getImageData(Math.round(x * scale), Math.round(y * scale), 1, 1).data].slice(0, 3))
+    }, { src: `data:image/png;base64,${shot.toString("base64")}`, y })
+    const page0 = await page.evaluate(() => {
+      const k = document.createElement("canvas").getContext("2d")!
+      k.fillStyle = getComputedStyle(document.querySelector(".site-header")!).backgroundColor
+      k.fillRect(0, 0, 1, 1)
+      return [...k.getImageData(0, 0, 1, 1).data].slice(0, 3)
+    })
+    for (const s of samples) for (let i = 0; i < 3; i++) expect(Math.abs(s[i] - page0[i])).toBeLessThanOrEqual(3)
+  })
+}

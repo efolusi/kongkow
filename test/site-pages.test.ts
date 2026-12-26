@@ -47,7 +47,7 @@ describe.each(LISTED)("the %s page (%s)", (page, lang) => {
 
   it("links to its own page in the other language", () => {
     const other: Lang = lang === "en" ? "id" : "en"
-    expect(markup).toContain(`class="icon-btn lang-btn" href="${pathOf(page, other)}"`)
+    expect(markup).toContain(`class="icon-btn lang-btn has-tip" href="${pathOf(page, other)}"`)
   })
 
   it("has no long dash in what it shows", () => {
@@ -303,5 +303,73 @@ describe("the measured layout rules", () => {
 
   it("draws the compare table's row dividers through the tinted column in the accent subtle border", () => {
     expect(css).toContain(".cmp .us{border-bottom-color:var(--accent-subtle-border)}")
+  })
+})
+
+describe.each(LANGS)("the header standard (%s)", (lang) => {
+  const markup = html("pricing", lang)
+  const bar = /<header[\s\S]*?<\/header>/.exec(markup)![0]
+  const menu = /<div class="phone-menu"[\s\S]*?<\/div>/.exec(markup)![0]
+  const ends = /<div class="bar-end">([\s\S]*?)<\/div>/.exec(bar)![1]
+  const classes = (part: string) => [...part.matchAll(/<(?:a|button) class="([^"]+)"/g)].map((m) => m[1])
+  const word = lang === "en" ? "Download" : "Unduh"
+
+  it("has four nav links and no download link in them", () => {
+    const navs = [...markup.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)].map((m) => m[1])
+    expect(navs).toHaveLength(2)
+    for (const nav of navs) {
+      expect([...nav.matchAll(/<a /g)]).toHaveLength(4)
+      expect(nav).not.toContain(pathOf("download", lang))
+    }
+    expect(readText(navs[0]).replace(/\s+/g, " ").trim()).toBe(lang === "en" ? "Product Pricing Compare Docs" : "Produk Harga Perbandingan Dokumentasi")
+  })
+
+  it("has one filled Download button in the bar and one in the menu, with the download icon", () => {
+    for (const part of [bar, menu]) {
+      const filled = [...part.matchAll(/<a class="btn btn-primary[^"]*" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+      expect(filled).toHaveLength(1)
+      expect(filled[0][1]).toBe(pathOf("download", lang))
+      expect(filled[0][2]).toContain("i-download")
+      expect(readText(filled[0][2]).trim()).toBe(word)
+    }
+  })
+
+  it("puts the tools in order: language, theme, GitHub, Download, menu", () => {
+    expect(classes(ends).map((c) => c.split(" ").find((x) => /-btn$|^btn-install$/.test(x) && x !== "icon-btn"))).toEqual(["lang-btn", "theme-btn", "gh-btn", "btn-install", "menu-btn"])
+    expect(classes(/<span class="menu-tools">([\s\S]*?)<\/span>\s*<\/div>$/.exec(menu)?.[1] ?? "").map((c) => c.split(" ")[1])).toEqual(["lang-btn", "theme-btn", "gh-btn"])
+  })
+
+  it("gives GitHub the theme button's box, a name and a tip", () => {
+    const gh = /<a class="([^"]*gh-btn[^"]*)"[^>]*>/.exec(ends)!
+    expect(gh[1].split(" ")).toContain("icon-btn")
+    expect(/<button class="icon-btn theme-btn/.test(ends)).toBe(true)
+    expect(gh[0]).toContain('aria-label="GitHub"')
+    expect(gh[0]).toContain('data-tip="GitHub"')
+    expect(gh[0]).toContain('href="https://github.com/')
+  })
+
+  it("names the theme button and gives it the same tip", () => {
+    const b = /<button class="icon-btn theme-btn[^"]*"[^>]*>/.exec(ends)![0]
+    const name = lang === "en" ? "Switch to dark theme" : "Ganti ke tema gelap"
+    expect(b).toContain(`aria-label="${name}"`)
+    expect(b).toContain(`data-tip="${name}"`)
+  })
+
+  it("shows the other language as its code, named in full", () => {
+    const a = /<a class="icon-btn lang-btn[^"]*"[^>]*>([\s\S]*?)<\/a>/.exec(ends)!
+    const code = lang === "en" ? "ID" : "EN"
+    const full = lang === "en" ? "Bahasa Indonesia" : "English"
+    expect(readText(a[1].replace(/<svg[\s\S]*?<\/svg>/g, "")).trim()).toBe(code)
+    expect(a[0]).toContain(`aria-label="${full} (${code})"`)
+    expect(a[0]).toContain(`data-tip="${full}"`)
+    expect(a[1]).not.toContain(full)
+  })
+
+  it("starts with the skip link to the main content", () => {
+    const first = /<(a|button|input|select|textarea)\b[^>]*>([^<]*)/.exec(markup)!
+    expect(first[0]).toContain('class="skip-link" href="#main"')
+    expect(first[2]).toBe(lang === "en" ? "Skip to content" : "Lewati ke konten")
+    expect(markup.indexOf('class="skip-link"')).toBeLessThan(markup.indexOf("<header"))
+    expect(markup).toContain('<main id="main"')
   })
 })

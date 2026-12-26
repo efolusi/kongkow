@@ -27,7 +27,11 @@ export function SiteBehaviour() {
 
     // theme: switches in place, without a burst of colour transitions
     document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((b) => {
-      const label = () => b.setAttribute("aria-label", (root.dataset.theme === "dark" ? b.dataset.toLight : b.dataset.toDark) ?? "")
+      const label = () => {
+        const name = (root.dataset.theme === "dark" ? b.dataset.toLight : b.dataset.toDark) ?? ""
+        b.setAttribute("aria-label", name)
+        b.dataset.tip = name
+      }
       label()
       on(b, "click", () => {
         const css = document.createElement("style")
