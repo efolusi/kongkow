@@ -41,12 +41,19 @@ for (const path of ["/", "/compare", "/id/compare"]) {
             const cs = getComputedStyle(c), nc = next.children[ci], ns = nc ? getComputedStyle(nc) : null
             const own = parseFloat(cs.borderBottomWidth) > 0 && cs.borderBottomStyle !== "none"
             const width = own ? cs.borderBottomWidth : ns && parseFloat(ns.borderTopWidth) > 0 ? ns.borderTopWidth : "0px"
-            const a = lum(rgb(own ? cs.borderBottomColor : ns ? ns.borderTopColor : "transparent")), b = lum(bgOf(c))
-            return { ci, width, ratio: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100 }
+            const line = rgb(own ? cs.borderBottomColor : ns ? ns.borderTopColor : "transparent"), ground = bgOf(c)
+            const a = lum(line), b = lum(ground)
+            // a transparent divider counts as none
+            return { ci, width: line[3] < 0.5 ? "0px" : width, ground: ground.slice(0, 3).join(","), ratio: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100 }
           })
           const widths = new Set(w.map((x) => x.width))
-          const plain = Math.min(...w.filter((x) => x.width !== "0px").map((x) => x.ratio))
-          const bad = w.filter((x) => x.width === "0px" || x.ratio < Math.min(plain, 1.2) - 0.01 || x.ratio > plain * 1.5 + 0.01)
+          // the plain cells are the ones on the row's most common ground; a tinted cell's divider reads at least as
+          // well as the plain divider (and at most 1.5 times it)
+          const count = new Map<string, number>(); w.forEach((x) => count.set(x.ground, (count.get(x.ground) ?? 0) + 1))
+          const plainGround = [...count.entries()].sort((p, q) => q[1] - p[1])[0][0]
+          const plainCells = w.filter((x) => x.ground === plainGround && x.width !== "0px")
+          const plain = plainCells.length ? Math.min(...plainCells.map((x) => x.ratio)) : 0
+          const bad = w.filter((x) => x.width === "0px" || (x.ground !== plainGround && (x.ratio < plain - 0.01 || x.ratio > plain * 1.5 + 0.01)))
           if (widths.size > 1 || bad.length) out.push({ table: t.className || "table", row: ri, widths: [...widths], bad })
         })
       }

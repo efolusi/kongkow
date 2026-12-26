@@ -105,6 +105,8 @@ for (const [lang, path] of HOMES) {
       })
       expect(gaps).toHaveLength(3)
       for (const g of gaps) expect(Math.abs(g - gaps[0])).toBeLessThanOrEqual(1)
+      // the standard sets 8 px between the header tools
+      for (const g of gaps) expect(Math.abs(g - 8)).toBeLessThanOrEqual(1)
     })
   }
 
@@ -216,5 +218,58 @@ for (const [lang, path] of HOMES) {
       expect(r.weight).toBe(r.current === "page" ? "600" : "400")
     }
     expect(rows.filter((r) => r.current === "page")).toHaveLength(1)
+  })
+}
+
+// the open phone menu: the bar stays with the close button, the panel ends under its tools row, and the first
+// link's ring shows only after a keyboard open (focus moves there either way)
+for (const [lang, path] of HOMES) {
+  const ring = (page: Page) => page.locator("#phone-menu nav a").first().evaluate((a) => {
+    const s = getComputedStyle(a)
+    return { focused: document.activeElement === a, drawn: s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0 || s.boxShadow !== "none" }
+  })
+  test(`the phone menu ring shows after a keyboard open only ${lang}`, async ({ page }) => {
+    await open(page, path, 390)
+    await page.locator(".site-header .menu-btn").click()
+    expect(await ring(page)).toEqual({ focused: true, drawn: false })
+    await page.keyboard.press("Escape")
+    await page.locator(".site-header .menu-btn").focus()
+    await page.keyboard.press("Enter")
+    expect(await ring(page)).toEqual({ focused: true, drawn: true })
+    await page.keyboard.press("Escape")
+    await page.keyboard.press("Space")
+    expect(await ring(page)).toEqual({ focused: true, drawn: true })
+  })
+  test(`the open phone menu keeps the bar and ends under its tools ${lang}`, async ({ page }) => {
+    await open(page, path, 390)
+    await openMenu(page)
+    const m = await page.evaluate(() => {
+      const r = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+      const panel = r("#phone-menu"), tools = r("#phone-menu .menu-tools"), bar = r(".site-header"), btn = r(".site-header .menu-btn")
+      return { barVisible: bar.bottom <= panel.top + 1 && bar.height > 0, btnInBar: btn.top >= bar.top && btn.bottom <= bar.bottom, below: panel.bottom - tools.bottom, viewport: innerHeight }
+    })
+    expect(m.barVisible).toBe(true)
+    expect(m.btnInBar).toBe(true)
+    // the panel ends at its padding under the tools row, not at the bottom of the screen
+    expect(m.below).toBeLessThanOrEqual(48)
+  })
+}
+
+// the menu button: aria-expanded and its name follow the state, Escape closes and focus goes back to the button
+for (const [lang, path] of HOMES) {
+  test(`the phone menu button states and Escape ${lang}`, async ({ page }) => {
+    await open(page, path, 390)
+    const btn = page.locator(".site-header .menu-btn")
+    await expect(btn).toHaveAttribute("aria-expanded", "false")
+    await expect(btn).toHaveAttribute("aria-controls", "phone-menu")
+    const closedName = await btn.getAttribute("aria-label")
+    await btn.click()
+    await expect(btn).toHaveAttribute("aria-expanded", "true")
+    expect(await btn.getAttribute("aria-label")).not.toBe(closedName)
+    await page.keyboard.press("Escape")
+    await expect(btn).toHaveAttribute("aria-expanded", "false")
+    await expect(page.locator("#phone-menu")).not.toHaveAttribute("data-open", "")
+    expect(await btn.evaluate((b) => document.activeElement === b)).toBe(true)
+    expect(await btn.getAttribute("aria-label")).toBe(closedName)
   })
 }

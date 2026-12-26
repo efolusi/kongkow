@@ -138,12 +138,14 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
   .menu-btn{display:inline-flex}
   /* the bar keeps only the logo and the menu button; the menu holds the links, Download and the tools */
   .bar-end > :not(.menu-btn){display:none}
-  .phone-menu{position:fixed;inset:76px 0 0;z-index:var(--z-overlay);background:var(--surface-page);padding:var(--space-4) var(--space-4) var(--space-8);overflow:auto;opacity:0;translate:0 calc(-1 * var(--space-2));pointer-events:none;transition-property:opacity,translate;transition-duration:var(--dur-fast);transition-timing-function:ease-out;display:block;visibility:hidden}
+  .phone-menu{position:fixed;inset:76px 0 auto;max-height:calc(100dvh - 76px);border-bottom:1px solid var(--border-default);z-index:var(--z-overlay);background:var(--surface-page);padding:var(--space-4) var(--space-4) var(--space-8);overflow:auto;opacity:0;translate:0 calc(-1 * var(--space-2));pointer-events:none;transition-property:opacity,translate;transition-duration:var(--dur-fast);transition-timing-function:ease-out;display:block;visibility:hidden}
   .phone-menu[data-open]{opacity:1;translate:0 0;pointer-events:auto;visibility:visible;transition-duration:var(--dur-slow)}
   .phone-menu nav{display:grid}
   /* the header standard's row form: plain text links, no icon, no ground, one divider under each row */
   .phone-menu nav a{display:flex;align-items:center;min-height:52px;padding:14px 4px;border-bottom:1px solid var(--border-default);color:var(--text-primary);text-decoration:none;font-weight:400;font-size:17px}
   .phone-menu nav a[aria-current="page"]{font-weight:600}
+  /* opened by a tap or a click: the first link holds focus without a ring, until a key is pressed */
+  .phone-menu[data-pointer] a:focus-visible{outline:none;box-shadow:none}
   .phone-menu .btn{width:100%;margin-top:var(--space-6)}
   .menu-tools{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-4)}
   .menu-tools .has-tip::after{inset-inline:0 auto}

@@ -49,16 +49,20 @@ export function SiteBehaviour() {
     const menuBtn = document.querySelector<HTMLButtonElement>(".site-header .menu-btn")
     const menu = document.getElementById("phone-menu")
     if (menuBtn && menu) {
-      const set = (open: boolean) => {
+      // focus moves to the first link either way, so a screen reader lands there; the ring shows only after a
+      // keyboard open (Enter or Space), not after a tap or a click, until the next key press
+      const set = (open: boolean, byPointer = false) => {
         menuBtn.setAttribute("aria-expanded", String(open))
         menuBtn.setAttribute("aria-label", (open ? menuBtn.dataset.close : menuBtn.dataset.open) ?? "")
         if (open) {
           menu.setAttribute("data-open", "")
+          menu.toggleAttribute("data-pointer", byPointer)
           menu.querySelector("a")?.focus()
         } else menu.removeAttribute("data-open")
         document.body.classList.toggle("menu-open", open)
       }
-      on(menuBtn, "click", () => set(menuBtn.getAttribute("aria-expanded") !== "true"))
+      on(menuBtn, "click", (e) => set(menuBtn.getAttribute("aria-expanded") !== "true", (e as MouseEvent).detail > 0))
+      on(menu, "keydown", () => menu.removeAttribute("data-pointer"))
       on(document, "keydown", (e) => {
         if ((e as KeyboardEvent).key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") {
           set(false)
