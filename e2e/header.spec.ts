@@ -196,3 +196,25 @@ for (const [lang, path] of HOMES) {
     for (const s of samples) for (let i = 0; i < 3; i++) expect(Math.abs(s[i] - page0[i])).toBeLessThanOrEqual(3)
   })
 }
+
+// the standard's row form for the phone menu (written 2026-12-26 evening): plain text links, no icon, no ground,
+// one divider under each row, the current page by aria-current and semibold weight only
+for (const [lang, path] of HOMES) {
+  test(`the phone menu rows are plain links with one divider each ${lang}`, async ({ page }) => {
+    await open(page, path, 390)
+    await openMenu(page)
+    const rows = await page.locator("#phone-menu nav a").evaluateAll((els) => els.map((a) => {
+      const s = getComputedStyle(a)
+      return { svg: a.querySelectorAll("svg").length, bg: s.backgroundColor, divider: `${s.borderBottomWidth} ${s.borderBottomStyle}`, weight: s.fontWeight, current: a.getAttribute("aria-current"), h: a.getBoundingClientRect().height }
+    }))
+    expect(rows).toHaveLength(4)
+    for (const r of rows) {
+      expect(r.svg).toBe(0)
+      expect(r.bg).toMatch(/rgba\(0, 0, 0, 0\)|transparent/)
+      expect(r.divider).toBe("1px solid")
+      expect(r.h).toBeGreaterThanOrEqual(52)
+      expect(r.weight).toBe(r.current === "page" ? "600" : "400")
+    }
+    expect(rows.filter((r) => r.current === "page")).toHaveLength(1)
+  })
+}

@@ -140,10 +140,10 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
   .bar-end > :not(.menu-btn){display:none}
   .phone-menu{position:fixed;inset:76px 0 0;z-index:var(--z-overlay);background:var(--surface-page);padding:var(--space-4) var(--space-4) var(--space-8);overflow:auto;opacity:0;translate:0 calc(-1 * var(--space-2));pointer-events:none;transition-property:opacity,translate;transition-duration:var(--dur-fast);transition-timing-function:ease-out;display:block;visibility:hidden}
   .phone-menu[data-open]{opacity:1;translate:0 0;pointer-events:auto;visibility:visible;transition-duration:var(--dur-slow)}
-  .phone-menu nav{display:grid;gap:var(--space-1)}
-  .phone-menu nav a{display:flex;align-items:center;gap:var(--space-3);min-height:52px;padding-inline:var(--space-3);border-radius:var(--radius-sm);color:var(--text-primary);text-decoration:none;font-family:var(--font-display);font-weight:650;font-size:var(--text-2xl)}
-  .phone-menu nav a svg{width:20px;height:20px;color:var(--text-muted);flex-shrink:0}
-  .phone-menu nav a[aria-current="page"]{background:var(--surface-sunken)}
+  .phone-menu nav{display:grid}
+  /* the header standard's row form: plain text links, no icon, no ground, one divider under each row */
+  .phone-menu nav a{display:flex;align-items:center;min-height:52px;padding:14px 4px;border-bottom:1px solid var(--border-default);color:var(--text-primary);text-decoration:none;font-weight:400;font-size:17px}
+  .phone-menu nav a[aria-current="page"]{font-weight:600}
   .phone-menu .btn{width:100%;margin-top:var(--space-6)}
   .menu-tools{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-4)}
   .menu-tools .has-tip::after{inset-inline:0 auto}
