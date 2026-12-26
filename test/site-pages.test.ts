@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import nextConfig from "../next.config.mjs"
 import { T } from "../lib/site/design/copy.js"
@@ -246,5 +247,31 @@ describe("section titles stand above their content", () => {
     const mx = page.slice(at, page.indexOf("</section>", at))
     expect(mx).toMatch(/<div class="r2-head"><h2 id="mx-h">/)
     expect(mx).not.toContain("r2-head wide")
+  })
+})
+
+describe("the GitHub control in the header", () => {
+  const css = readFileSync(new URL("../components/features/site/site.css", import.meta.url), "utf8")
+  const NAME: Record<Lang, string> = { en: "Source on GitHub", id: "Kode sumber di GitHub" }
+
+  it.each(LANGS)("is an icon alone in the theme button's box, named in %s", (lang) => {
+    const header = html("index", lang).match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? ""
+    const link = header.match(/<a class="icon-btn gh-btn"[^>]*>([\s\S]*?)<\/a>/)
+    expect(link).not.toBeNull()
+    const [tag, inner] = [link![0], link![1]]
+    expect(tag).toContain('href="https://github.com/sgnd/kongkow"')
+    expect(tag).toContain(`aria-label="${NAME[lang]}"`)
+    expect(tag).toContain(`title="${NAME[lang]}"`)
+    expect(tag).toContain(`data-tip="${NAME[lang]}"`)
+    expect(inner).toMatch(/^<svg aria-hidden="true"[^>]*class="i-github"/)
+    expect(inner.replace(/<svg[\s\S]*?<\/svg>/g, "").trim()).toBe("")
+    expect(header).toMatch(/class="icon-btn theme-btn"/)
+    expect(header.indexOf("theme-btn")).toBeLessThan(header.indexOf("gh-btn"))
+    expect(header.indexOf("gh-btn")).toBeLessThan(header.indexOf("btn-install"))
+  })
+
+  it("shows its tip on keyboard focus as well as on hover", () => {
+    expect(css).toMatch(/\.gh-btn:hover::after,\.gh-btn:focus-visible::after\{opacity:1/)
+    expect(css).toMatch(/\.gh-btn::after\{content:attr\(data-tip\)/)
   })
 })
