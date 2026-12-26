@@ -11,7 +11,8 @@ import { BASE_IDS, LEGAL_PAGES, LEGAL_PATHS } from "../lib/legal/part"
 import { LEGAL_DOCS } from "../lib/legal/pages"
 
 const COMMIT = "dbab8599a17146f9ec6ff49d80ab1f8d98e04681"
-const COPIES = ["legal-base-en.js", "legal-base-id.js", "legal-compose.js", "legal-inline.js"]
+// legal-base-en.js and legal-base-id.js are unchanged copies of efolusi/efolusi at 36a5e12, header as upstream
+const COPIES = ["legal-compose.js", "legal-inline.js"]
 
 const render = (page: (typeof LEGAL_PAGES)[number], lang: (typeof LANGS)[number]) => renderPage(page, lang)
 const PATHS = SITE_PAGES.flatMap((page) => LANGS.map((lang) => pathOf(page, lang)))
@@ -24,15 +25,15 @@ describe("the copies of the base text", () => {
     expect(head).toContain(`https://github.com/efolusi/efolusi/blob/${COMMIT}/LICENSE`)
   })
 
-  it("are legal version 2026-12-21", () => {
-    expect(LEGAL_VERSION).toBe("2026-12-21")
+  it("are legal version 2026-12-25", () => {
+    expect(LEGAL_VERSION).toBe("2026-12-25")
   })
 
   it("show the later of the base date and the part date on every page", () => {
-    expect(LEGAL_UPDATED).toBe("2026-12-23")
+    expect(LEGAL_UPDATED).toBe("2026-12-25")
     for (const page of LEGAL_PAGES) {
-      expect(LEGAL_DOCS[page].en.metaLine).toContain("Version 2026-12-21 · Last updated 23 December 2026")
-      expect(LEGAL_DOCS[page].id.metaLine).toContain("Versi 2026-12-21 · Terakhir diperbarui 23 Desember 2026")
+      expect(LEGAL_DOCS[page].en.metaLine).toContain("Version 2026-12-25 · Last updated 26 December 2026")
+      expect(LEGAL_DOCS[page].id.metaLine).toContain("Versi 2026-12-25 · Terakhir diperbarui 26 Desember 2026")
     }
   })
 
@@ -79,6 +80,12 @@ describe.each(LEGAL_PAGES)("the %s page", (page) => {
     const other = lang === "en" ? "id" : "en"
     expect(html).toContain(`href="${LEGAL_PATHS[page][other]}"`)
     expect(html).toContain('<main id="main">')
+  })
+
+  it.each(LANGS)("names no Google Analytics, only Cloudflare Web Analytics (%s)", (lang) => {
+    const html = render(page, lang)
+    if (page === "privacy") expect(html).toContain("Cloudflare")
+    expect(html).not.toContain("Google Analytics")
   })
 
   it.each(LANGS)("describes the command line as it is, not the retired hosted service (%s)", (lang) => {

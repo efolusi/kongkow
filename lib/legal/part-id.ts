@@ -11,16 +11,16 @@ const links = { terms: LEGAL_PATHS.terms.id, privacy: LEGAL_PATHS.privacy.id }
 
 export const termsPart: LegalPart = {
   links,
-  updated: "2026-12-23",
+  updated: "2026-12-26",
   meta: {
     title: "Ketentuan layanan · Kongkow",
-    description: "Ketentuan untuk baris perintah Kongkow dan situs web ini: lisensi, konten Anda, batas tanggung jawab kami, dan cara menghubungi kami.",
+    description: "Ketentuan untuk command line Kongkow dan situs web ini: lisensi, konten Anda, batas tanggung jawab kami, dan cara menghubungi kami.",
   },
   title: "Ketentuan layanan Kongkow",
   scope: [
     {
       ul: [
-        "**Kongkow**, baris perintah yang berjalan di perangkat Anda. Lihat [Kongkow](#kongkow).",
+        "**Kongkow**, command line yang berjalan di perangkat Anda. Lihat [Kongkow](#kongkow).",
         `**${SITE_HOST}**, situs web ini. Lihat [Situs web ini](#site).`,
       ],
     },
@@ -30,7 +30,7 @@ export const termsPart: LegalPart = {
       id: "kongkow",
       head: "Kongkow",
       blocks: [
-        "Kongkow adalah baris perintah untuk menulis draf, menjadwalkan, dan menerbitkan kiriman Anda ke jejaring sosial yang Anda hubungkan. Kongkow berjalan di komputer atau server Anda sendiri sehingga bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya. Kami tidak menjalankan layanan Kongkow untuk Anda, dan untuk memakai Kongkow, Anda tidak memerlukan akun di kami.",
+        "Kongkow adalah command line untuk menulis draf, menjadwalkan, dan menerbitkan kiriman Anda ke jejaring sosial yang Anda hubungkan. Kongkow berjalan di komputer atau server Anda sendiri sehingga bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya. Kami tidak menjalankan layanan Kongkow untuk Anda, dan untuk memakai Kongkow, Anda tidak memerlukan akun di kami.",
         "Draf, jadwal, dan token Anda tetap berada di map `~/.kongkow` di perangkat Anda, atau di map yang ditetapkan `KONGKOW_HOME`. Kongkow mengirim kiriman hanya ke tujuan yang Anda sebut, pada waktu yang Anda tentukan. Untuk menghapus apa yang disimpan Kongkow, hapus map itu. Kiriman yang ditulis Kongkow ke tujuan berupa map tetap berada di map pilihan Anda sampai Anda menghapusnya.",
         "Kode sumbernya diterbitkan di bawah GNU Affero General Public License versi 3 (AGPL-3.0). Lisensi komersial tersedia untuk pemakaian yang tidak cocok dengan AGPL. Lihat [Lisensi open source](#licences).",
       ],
@@ -63,16 +63,16 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links,
-  updated: "2026-12-23",
+  updated: "2026-12-26",
   meta: {
     title: "Pemberitahuan privasi · Kongkow",
-    description: "Data pribadi yang ditangani baris perintah Kongkow dan situs web ini, tempat data itu disimpan, siapa yang menerimanya, dan hak Anda atasnya.",
+    description: "Data pribadi yang ditangani command line Kongkow dan situs web ini, tempat data itu disimpan, siapa yang menerimanya, dan hak Anda atasnya.",
   },
   title: "Pemberitahuan privasi Kongkow",
   scope: [
     {
       ul: [
-        "**Kongkow**, baris perintah yang berjalan di perangkat Anda. Lihat [Kongkow](#kongkow).",
+        "**Kongkow**, command line yang berjalan di perangkat Anda. Lihat [Kongkow](#kongkow).",
         `**${SITE_HOST}**, situs web ini. Lihat [Situs web ini](#site).`,
       ],
     },
@@ -98,7 +98,7 @@ export const privacyPart: LegalPart = {
       id: "deletion",
       head: "Menghapus data Anda",
       blocks: [
-        "Baris perintah Kongkow tidak memberi kami data tentang Anda sehingga tidak ada yang perlu kami hapus darinya. Untuk menghapus apa yang disimpan Kongkow, hapus map Kongkow di perangkat Anda: `~/.kongkow`, atau map yang ditetapkan `KONGKOW_HOME`. Untuk menghapus kiriman yang sudah terbit, hapus di jejaring yang menyimpannya.",
+        "Command line Kongkow tidak memberi kami data tentang Anda sehingga tidak ada yang perlu kami hapus darinya. Untuk menghapus apa yang disimpan Kongkow, hapus map Kongkow di perangkat Anda: `~/.kongkow`, atau map yang ditetapkan `KONGKOW_HOME`. Untuk menghapus kiriman yang sudah terbit, hapus di jejaring yang menyimpannya.",
         `Bila Anda pernah menulis kepada kami, kami menyimpan pesan Anda selama diperlukan untuk menjawab Anda dan untuk mencatat surat-menyurat itu. Dasar pemrosesan: kepentingan yang sah. Anda dapat meminta kami menghapusnya: [${CONTACT_EMAIL}](mailto:${CONTACT_EMAIL}).`,
       ],
     },

@@ -12,7 +12,7 @@ const links = { terms: LEGAL_PATHS.terms.en, privacy: LEGAL_PATHS.privacy.en }
 
 export const termsPart: LegalPart = {
   links,
-  updated: "2026-12-23",
+  updated: "2026-12-26",
   meta: {
     title: "Terms of service · Kongkow",
     description: "The terms for the Kongkow command line and this website: the licence, your content, the limits of our liability, and how to reach us.",
@@ -64,7 +64,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links,
-  updated: "2026-12-23",
+  updated: "2026-12-26",
   meta: {
     title: "Privacy notice · Kongkow",
     description: "What personal data the Kongkow command line and this website handle, where it stays, who receives it, and the rights you have over it.",
