@@ -32,8 +32,8 @@ describe("the copies of the base text", () => {
   it("show the later of the base date and the part date on every page", () => {
     expect(LEGAL_UPDATED).toBe("2026-12-25")
     for (const page of LEGAL_PAGES) {
-      expect(LEGAL_DOCS[page].en.metaLine).toContain("Version 2026-12-25 · Last updated 27 December 2026")
-      expect(LEGAL_DOCS[page].id.metaLine).toContain("Versi 2026-12-25 · Terakhir diperbarui 27 Desember 2026")
+      expect(LEGAL_DOCS[page].en.metaLine).toContain("Version 2026-12-25 · Last updated 26 December 2026")
+      expect(LEGAL_DOCS[page].id.metaLine).toContain("Versi 2026-12-25 · Terakhir diperbarui 26 Desember 2026")
     }
   })
 
