@@ -238,3 +238,13 @@ describe("the security headers", () => {
     expect(csp).not.toMatch(/blob:|wss:|https:(?!\/\/)/)
   })
 })
+
+describe("section titles stand above their content", () => {
+  it.each(LANGS)("the channel table's title and lead are stacked, not side by side (%s)", (lang) => {
+    const page = html("index", lang)
+    const at = page.indexOf('<section class="r2-matrix')
+    const mx = page.slice(at, page.indexOf("</section>", at))
+    expect(mx).toMatch(/<div class="r2-head"><h2 id="mx-h">/)
+    expect(mx).not.toContain("r2-head wide")
+  })
+})

@@ -14,7 +14,6 @@
 .r2-head{display:grid;gap:var(--space-4);max-width:720px;margin-bottom:var(--space-12)}
 .r2-head h2,.r2-split h2,.r2-dm h2,.r2-jobs h2,.r2-keys h2{font-size:var(--text-5xl);letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
 .r2-head p,.r2-lede,.r2-dm-copy p,.r2-jobs-copy p{color:var(--text-secondary);font-size:var(--text-xl);line-height:var(--leading-relaxed);text-wrap:pretty;margin:0}
-.r2-head.wide{max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;column-gap:var(--space-12)}
 
 /* badges: Meridian's Badge (variants soon, secondary, success, size page); here only its icon size and its width */
 .ef-badge{width:max-content}
@@ -166,7 +165,6 @@
 /* tablet */
 @media (max-width:1023px){
   .r2-hero-grid,.r2-split,.r2-dm-grid,.r2-jobs-grid,.r2-keys-grid,.r2-price-grid,.r2-plans-grid{grid-template-columns:minmax(0,1fr)}
-  .r2-head.wide{grid-template-columns:minmax(0,1fr)}
   .price-fig{justify-items:start;text-align:start}
   .r2-keys-grid .keys-art{order:-1}
 }
