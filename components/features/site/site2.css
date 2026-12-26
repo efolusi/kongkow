@@ -263,8 +263,8 @@
 .soon-group h3{color:var(--soon-fg)}
 /* the Coming soon tiles hold only a glyph and a name: they end at their content, one low row, so Available is the heavier row */
 .soon-group .tiles{grid-auto-rows:auto}
-/* four per row like the Available row: eight in one row left each name too little room at 1440 */
-.soon-group .tiles.n8{--cols:4}
+/* four per row in both groups, two on a phone, whatever the tile count: eight in one row left each name too little room at 1440 */
+.on-group .tiles,.soon-group .tiles{--cols:4}
 .soon-group .tile,.soon-group .tiles.n8 .tile:not(.on){min-height:0;display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4)}
 .soon-group .tile .glyph{width:32px;height:32px;flex-shrink:0}
 .soon-group .tile-name{min-width:0;font-size:var(--text-base)}
@@ -285,7 +285,7 @@
 }
 @media (max-width:1279px){.tiles.n8{--cols:4}}
 @media (max-width:1023px){.r2-dm-grid,.r2-jobs-grid{grid-template-columns:minmax(0,1fr)}.r2-jobs-grid .moment-art{order:1}}
-@media (max-width:767px){.tiles.n8,.tiles.n4,.soon-group .tiles.n8{--cols:2}.tiles.n8 .tile,.tiles.n8 .tile:not(.on),.tiles.n4 .tile{min-height:0}.tiles{grid-auto-rows:auto}.moment-art{padding:var(--space-4) var(--space-2)}.moment-term pre{font-size:var(--text-xs)}}
+@media (max-width:767px){.tiles.n8,.tiles.n4,.on-group .tiles,.soon-group .tiles{--cols:2}.tiles.n8 .tile,.tiles.n8 .tile:not(.on),.tiles.n4 .tile{min-height:0}.tiles{grid-auto-rows:auto}.moment-art{padding:var(--space-4) var(--space-2)}.moment-term pre{font-size:var(--text-xs)}}
 /* fix round G: the moment terminal scrolls inside its own width on a phone, never widening the page */
 .r2-dm-copy,.r2-jobs-copy{min-width:0;grid-template-columns:minmax(0,1fr)}
 .moment-term{min-width:0;max-width:100%}
