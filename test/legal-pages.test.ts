@@ -139,3 +139,18 @@ describe("the content security policy", () => {
     expect(site("en")).not.toContain("no analytics")
   })
 })
+
+// The shared legal base may only be copied unchanged from efolusi/efolusi (app/dictionaries/legal-base-{en,id}.js).
+// These are the sha256 of the copies at upstream commit 36a5e12, version 2026-12-25. A new legal version updates the
+// copy and these two values together; any other edit of the files makes this test red.
+describe("the shared legal base", () => {
+  const UPSTREAM_36A5E12 = {
+    en: "b9a2fc988d360612fd38016d72a311527740893c969548fbc3b1e319e40f4155",
+    id: "4c1974dad13f95bf1024a9c1535152831ae5cdbc67ad8c086680952cf2d824d6",
+  }
+  it.each(["en", "id"] as const)("is the unchanged upstream copy (%s)", async (lang) => {
+    const { createHash } = await import("node:crypto")
+    const bytes = readFileSync(`lib/legal/base/legal-base-${lang}.js`)
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe(UPSTREAM_36A5E12[lang])
+  })
+})
