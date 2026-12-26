@@ -52,6 +52,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: dummy
       - run: pnpm lint
       - run: pnpm run build
+      # The measured layout rules in the runner's Chrome (playwright.config.ts starts the built site; channel
+      # "chrome", so no browser download). A miss turns CI red, so no release can tag.
+      - run: pnpm exec playwright test
+        timeout-minutes: 10
       # The Worker build the deploy runs. It needs no Cloudflare secret.
       - run: pnpm exec opennextjs-cloudflare build || { find .open-next -maxdepth 3; exit 1; }
       # The words test again, now on the pages the build wrote (test/site-words.test.ts).

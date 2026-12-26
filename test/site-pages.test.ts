@@ -1,10 +1,11 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import nextConfig from "../next.config.mjs"
 import { T } from "../lib/site/design/copy.js"
-import { R2, cell } from "../lib/site/design/home2.js"
+import { R2, cell, foldCell } from "../lib/site/design/home2.js"
 import { llmsFullTxt, llmsTxt } from "../lib/site/llms"
 import { pageMetadata } from "../lib/site/metadata"
-import { SITE_PAGES, pageMeta, pathOf, type SitePage } from "../lib/site/render"
+import { SITE_PAGES, matrixParts, pageMeta, pathOf, type SitePage } from "../lib/site/render"
 import { CLI_HOLDER, ORGANIZATION_ID, jsonLd } from "../lib/site/structured-data"
 import { LANGS, type Lang } from "../lib/site/words"
 import { LISTED, html, mainText, readText } from "./site-helpers"
@@ -46,7 +47,7 @@ describe.each(LISTED)("the %s page (%s)", (page, lang) => {
 
   it("links to its own page in the other language", () => {
     const other: Lang = lang === "en" ? "id" : "en"
-    expect(markup).toContain(`class="icon-btn lang-btn" href="${pathOf(page, other)}"`)
+    expect(markup).toContain(`class="icon-btn lang-btn has-tip" href="${pathOf(page, other)}"`)
   })
 
   it("has no long dash in what it shows", () => {
@@ -177,6 +178,55 @@ describe("Coming soon, said once in the home page's channel grid", () => {
     expect(soonList).not.toMatch(/tile on/)
     expect(g.lede).not.toMatch(/Coming soon|Segera hadir/)
   })
+
+  it("folds a group's cells: soon when any channel has it coming, else yes, else n/a", () => {
+    // social networks are columns 4..8, job boards 9..10
+    expect([0, 1, 2, 3, 4, 5].map((ri) => foldCell(ri, 4, 9))).toEqual(["soon", "soon", "soon", "na", "soon", "soon"])
+    expect([0, 1, 2, 3, 4, 5].map((ri) => foldCell(ri, 9, 11))).toEqual(["soon", "na", "na", "soon", "na", "na"])
+    expect(foldCell(0, 0, 4)).toBe("yes")
+  })
+
+  it.each(LANGS)("the matrix folds each unbuilt group into one column with its channels listed, a clock per soon cell, and one mark per meaning (%s)", (lang) => {
+    const r = R2[lang].matrix
+    const p = matrixParts(r)
+    const names = lang === "en" ? ["Social networks (5)", "Job boards (2)"] : ["Media sosial (5)", "Papan lowongan (2)"]
+    names.forEach((n) => expect(p.head2).toContain(`<span class="fold-name">${n}</span>`))
+    // each name is its own span so the list breaks only between names
+    expect(p.head2).toContain('<span class="fold-list"><span>Facebook</span>, <span>Instagram</span>, <span>X</span>, <span>Threads</span>, <span>LinkedIn</span></span>')
+    expect(p.head2).toContain('<span class="fold-list"><span>Glints</span>, <span>Jobseeker</span></span>')
+    expect(p.head1).toMatch(new RegExp(`<th scope="colgroup" colspan="2" class="grp g1 fold"><span>${SOON[lang]}</span></th>`))
+    const rows = [...p.body.matchAll(/<tr>(.*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<td class="c-(\w+)/g)].map((c) => c[1]))
+    rows.forEach((cells) => expect(cells).toHaveLength(6))
+    expect(rows.map((c) => c.slice(4))).toEqual(r.rows.map((_: string, ri: number) => [foldCell(ri, 4, 9), foldCell(ri, 9, 11)]))
+    // Telegram (the first column) reads n/a for the feed and the DMs, from cell()
+    expect(rows.map((c) => c[0])).toEqual(["yes", "yes", "na", "na", "na", "na"])
+    for (const m of p.body.matchAll(/<td class="c-soon fold"[^>]*>(.*?)<\/td>/g)) {
+      expect(m[1]).toContain("<svg")
+      expect(m[1]).toContain(`<span class="visually-hidden">${SOON[lang]}</span>`)
+    }
+    expect(r.hint).toBe(lang === "en" ? "Scroll sideways for what is coming." : "Geser ke samping untuk yang segera hadir.")
+  })
+
+  it.each(LANGS)("the home page draws the folded matrix (%s)", (lang) => {
+    const mx = section(html("index", lang), "r2-matrix")
+    expect(mx).toContain('class="matrix folded"')
+    expect(mx).toContain(matrixParts(R2[lang].matrix).body)
+  })
+})
+
+describe("the marks in the home page's channel grid", () => {
+  const tile = (markup: string, name: string) => {
+    const at = markup.indexOf(`<span class="tile-name">${name}</span>`)
+    return markup.slice(markup.lastIndexOf("<li ", at), at)
+  }
+  it.each(LANGS)("LinkedIn shows its own mark, the job boards keep the briefcase (%s)", (lang) => {
+    const markup = html("index", lang)
+    const linkedin = tile(markup, "LinkedIn")
+    expect(linkedin).toContain('class="mark"')
+    expect(linkedin).toContain("M20.45 2H3.55")
+    expect(linkedin).not.toContain("M16 20V4a2 2 0 0 0-2-2h-4")
+    for (const board of ["Glints", "Jobseeker"]) expect(tile(markup, board)).toContain("M16 20V4a2 2 0 0 0-2-2h-4")
+  })
 })
 
 describe("the time in the commands", () => {
@@ -221,5 +271,105 @@ describe("the security headers", () => {
     expect(csp).toContain("connect-src 'self' https://cloudflareinsights.com;")
     expect(csp).toContain("object-src 'none'")
     expect(csp).not.toMatch(/blob:|wss:|https:(?!\/\/)/)
+  })
+})
+
+describe("section titles stand above their content", () => {
+  it.each(LANGS)("the channel table's title and lead are stacked, not side by side (%s)", (lang) => {
+    const page = html("index", lang)
+    const at = page.indexOf('<section class="r2-matrix')
+    const mx = page.slice(at, page.indexOf("</section>", at))
+    expect(mx).toMatch(/<div class="r2-head"><h2 id="mx-h">/)
+    expect(mx).not.toContain("r2-head wide")
+  })
+})
+
+describe("the measured layout rules", () => {
+  const css = readFileSync(new URL("../components/features/site/site.css", import.meta.url), "utf8")
+  const css2 = readFileSync(new URL("../components/features/site/site2.css", import.meta.url), "utf8")
+  it("lets the questions list run the full content column", () => {
+    expect(css).toMatch(/\.faq\{display:grid;gap:var\(--space-3\)\}/)
+    expect(css).not.toMatch(/\.faq\{[^}]*max-width/)
+    expect(css).toContain(".states .st .faq{width:min(420px,100%)}")
+  })
+
+  it("keeps the install block inside the close card's padding", () => {
+    expect(css).toContain(".close > *{min-width:0}")
+  })
+
+  it("never stretches a lone card to the full row", () => {
+    expect(css + css2).not.toMatch(/:last-child:nth-child\(odd\)\{grid-column:1\/-1\}/)
+  })
+
+  it("draws the compare table's row dividers through the tinted column in the accent subtle border", () => {
+    expect(css).toContain(".cmp .us{border-bottom-color:var(--accent-subtle-border)}")
+  })
+})
+
+describe.each(LANGS)("the header standard (%s)", (lang) => {
+  const markup = html("pricing", lang)
+  const bar = /<header[\s\S]*?<\/header>/.exec(markup)![0]
+  const menu = /<div class="phone-menu"[\s\S]*?<\/div>/.exec(markup)![0]
+  const ends = /<div class="bar-end">([\s\S]*?)<\/div>/.exec(bar)![1]
+  const classes = (part: string) => [...part.matchAll(/<(?:a|button) class="([^"]+)"/g)].map((m) => m[1])
+  const word = lang === "en" ? "Download" : "Unduh"
+
+  it("has four nav links and no download link in them", () => {
+    const navs = [...markup.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)].map((m) => m[1])
+    expect(navs).toHaveLength(2)
+    for (const nav of navs) {
+      expect([...nav.matchAll(/<a /g)]).toHaveLength(4)
+      expect(nav).not.toContain(pathOf("download", lang))
+    }
+    expect(readText(navs[0]).replace(/\s+/g, " ").trim()).toBe(lang === "en" ? "Product Pricing Compare Docs" : "Produk Harga Perbandingan Dokumentasi")
+  })
+
+  it("has one filled Download button in the bar and one in the menu, with the download icon", () => {
+    for (const part of [bar, menu]) {
+      const filled = [...part.matchAll(/<a class="btn btn-primary[^"]*" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+      expect(filled).toHaveLength(1)
+      expect(filled[0][1]).toBe(pathOf("download", lang))
+      expect(filled[0][2]).toContain("i-download")
+      expect(readText(filled[0][2]).trim()).toBe(word)
+    }
+  })
+
+  it("puts the tools in order: language, theme, GitHub, Download, menu", () => {
+    expect(classes(ends).map((c) => c.split(" ").find((x) => /-btn$|^btn-install$/.test(x) && x !== "icon-btn"))).toEqual(["lang-btn", "theme-btn", "gh-btn", "btn-install", "menu-btn"])
+    expect(classes(/<span class="menu-tools">([\s\S]*?)<\/span>\s*<\/div>$/.exec(menu)?.[1] ?? "").map((c) => c.split(" ")[1])).toEqual(["lang-btn", "theme-btn", "gh-btn"])
+  })
+
+  it("gives GitHub the theme button's box, a name and a tip", () => {
+    const gh = /<a class="([^"]*gh-btn[^"]*)"[^>]*>/.exec(ends)!
+    expect(gh[1].split(" ")).toContain("icon-btn")
+    expect(/<button class="icon-btn theme-btn/.test(ends)).toBe(true)
+    expect(gh[0]).toContain('aria-label="GitHub"')
+    expect(gh[0]).toContain('data-tip="GitHub"')
+    expect(gh[0]).toContain('href="https://github.com/')
+  })
+
+  it("names the theme button and gives it the same tip", () => {
+    const b = /<button class="icon-btn theme-btn[^"]*"[^>]*>/.exec(ends)![0]
+    const name = lang === "en" ? "Switch to dark theme" : "Ganti ke tema gelap"
+    expect(b).toContain(`aria-label="${name}"`)
+    expect(b).toContain(`data-tip="${name}"`)
+  })
+
+  it("shows the other language as its code, named in full", () => {
+    const a = /<a class="icon-btn lang-btn[^"]*"[^>]*>([\s\S]*?)<\/a>/.exec(ends)!
+    const code = lang === "en" ? "ID" : "EN"
+    const full = lang === "en" ? "Bahasa Indonesia" : "English"
+    expect(readText(a[1].replace(/<svg[\s\S]*?<\/svg>/g, "")).trim()).toBe(code)
+    expect(a[0]).toContain(`aria-label="${full} (${code})"`)
+    expect(a[0]).toContain(`data-tip="${full}"`)
+    expect(a[1]).not.toContain(full)
+  })
+
+  it("starts with the skip link to the main content", () => {
+    const first = /<(a|button|input|select|textarea)\b[^>]*>([^<]*)/.exec(markup)!
+    expect(first[0]).toContain('class="skip-link" href="#main"')
+    expect(first[2]).toBe(lang === "en" ? "Skip to content" : "Lewati ke konten")
+    expect(markup.indexOf('class="skip-link"')).toBeLessThan(markup.indexOf("<header"))
+    expect(markup).toContain('<main id="main"')
   })
 })

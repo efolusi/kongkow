@@ -9,3 +9,4 @@ export declare function pageMeta(page: SitePage, lang: Lang): { title: string; d
 export declare function renderPage(page: SitePage | "not-found", lang: Lang): string
 export declare function pageName(page: SitePage, lang: Lang): string
 export declare function badgeClass(variant: "soon" | "secondary" | "success"): string
+export declare function matrixParts(mx: unknown): { head1: string; head2: string; body: string; legend: string }

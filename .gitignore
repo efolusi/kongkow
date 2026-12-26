@@ -10,3 +10,7 @@ logs
 .open-next/
 .wrangler/
 .dev.vars
+
+# Playwright output
+/test-results/
+/playwright-report/
