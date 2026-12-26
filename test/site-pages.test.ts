@@ -175,18 +175,19 @@ describe("Coming soon, said once per group on the home page", () => {
     const mx = section(html("index", lang), "r2-matrix")
     const r = R2[lang].matrix
     const nAv = r.groups[0][1] as number
-    const soonCells = r.rows.flatMap((_r: string, ri: number) => r.cols.map((_c: string, ci: number) => cell(ri, ci)).filter((k) => k === "soon")).length
+    const soonCells = r.rows.flatMap((_r: string, ri: number) => r.cols.map((_c: string, ci: number) => (ci >= nAv ? cell(ri, ci) : "")).filter((k) => k === "soon")).length
     const cells = [...mx.matchAll(/<td class="c-soon band"[^>]*>(.*?)<\/td>/g)]
     expect(cells).toHaveLength(soonCells)
     cells.forEach((m) => {
       expect(m[1]).not.toContain("<svg")
       expect(m[1]).toBe(`<span class="visually-hidden">${SOON[lang]}</span>`)
     })
-    expect(mx).not.toMatch(/<td class="c-soon"/)
+    // a coming-soon cell in an available column is outside the band and keeps its clock mark
+    for (const m of mx.matchAll(/<td class="c-soon"[^>]*>(.*?)<\/td>/g)) expect(m[1]).toContain("<svg")
     expect((mx.match(/<th scope="col" class="band">/g) ?? []).length).toBe(r.cols.length - nAv)
     expect(mx).toMatch(/<th scope="colgroup" colspan="5" class="grp g1 band"><span>/)
     expect(mx).toMatch(/<th scope="colgroup" colspan="2" class="grp g2 band"><span>/)
-    expect(mx).toMatch(new RegExp(`<span class="c-soon"><span class="swatch" aria-hidden="true"></span>${SOON[lang]}</span>`))
+    expect(mx).toMatch(new RegExp(`<span class="c-soon"><svg[^>]*>.*?</svg><span class="swatch" aria-hidden="true"></span>${SOON[lang]}</span>`))
     expect(r.hint).toBe(lang === "en" ? "Scroll sideways for the channels that follow." : "Geser ke samping untuk kanal berikutnya.")
   })
 })
