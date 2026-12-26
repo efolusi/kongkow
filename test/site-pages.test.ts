@@ -179,6 +179,21 @@ describe("Coming soon, said once in the home page's channel grid", () => {
   })
 })
 
+describe("the marks in the home page's channel grid", () => {
+  const tile = (markup: string, name: string) => {
+    const at = markup.indexOf(`<span class="tile-name">${name}</span>`)
+    return markup.slice(markup.lastIndexOf("<li ", at), at)
+  }
+  it.each(LANGS)("LinkedIn shows its own mark, the job boards keep the briefcase (%s)", (lang) => {
+    const markup = html("index", lang)
+    const linkedin = tile(markup, "LinkedIn")
+    expect(linkedin).toContain('class="mark"')
+    expect(linkedin).toContain("M20.45 2H3.55")
+    expect(linkedin).not.toContain("M16 20V4a2 2 0 0 0-2-2h-4")
+    for (const board of ["Glints", "Jobseeker"]) expect(tile(markup, board)).toContain("M16 20V4a2 2 0 0 0-2-2h-4")
+  })
+})
+
 describe("the time in the commands", () => {
   it.each(LANGS)("is never a day that has passed (%s)", (lang) => {
     const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)

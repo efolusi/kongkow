@@ -27,6 +27,13 @@ describe("the site's styles", () => {
   })
 })
 
+describe("the channel grid", () => {
+  it("starts the Available status on the tile's left edge, with the name and the description", () => {
+    // Meridian's badge pads its start by --space-2; in a tile it has no visible ground, so the pad read as an indent.
+    expect(site2).toContain(".tile .ef-badge{padding-inline-start:0}")
+  })
+})
+
 describe("the hero", () => {
   it("is never taller than 780px, or than the window under the 68px header", () => {
     // On a tall window an uncapped hero put the heading 800px down, with empty space above and below it.

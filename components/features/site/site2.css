@@ -44,6 +44,8 @@
 .tile.on{background:var(--accent-subtle);border-color:var(--accent-subtle-border)}
 .tile.on .glyph{background:var(--kk-green);color:var(--accent-contrast)}
 .tile.more{border-style:dashed;background:transparent}
+/* the Available status starts on the name's left edge: the badge has no visible ground in a tile, so its inline-start padding only indented it */
+.tile .ef-badge{padding-inline-start:0}
 .tiles.n8 .tile:not(.on){min-height:112px}
 .tiles.n8 .tile.on{grid-column:span 1}
 
