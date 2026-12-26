@@ -19,11 +19,12 @@ describe("Meridian's Badge", () => {
     expect(html("index", "en")).toContain('class="ef-badge ef-badge--soon" data-size="page"')
   })
 
-  it("takes the look of the approved render: an outline above a section, a filled light pill in a card", () => {
+  it("takes the look of the approved render: an outline above a section, no second pill in the terminal bar", () => {
     const page = html("index", "en")
     expect(page).toMatch(/<div class="r2-dm-copy"><span class="ef-badge ef-badge--soon" data-size="page">/)
     expect(page).toMatch(/<div class="r2-jobs-copy"><span class="ef-badge ef-badge--secondary" data-size="page">/)
-    expect(page).toMatch(/<div class="code-head"><span>[^<]*<\/span><span class="ef-badge ef-badge--secondary" data-size="page">/)
+    // one "Coming soon" above the heading and one on the art are enough: the terminal bar carries only its title
+    expect(page).toMatch(/<div class="code moment-term"><div class="code-head"><span>[^<]*<\/span><\/div>/)
     expect(page).not.toContain('class="code-head" data-theme="dark"')
   })
 
