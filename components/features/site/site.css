@@ -27,6 +27,8 @@
   --hairline:var(--border-default);
   --soon-fg:var(--text-secondary);
   --soon-bg:var(--surface-sunken);
+  /* the band of unbuilt columns in the matrix: a light wash of the text colour, so header text keeps its page contrast */
+  --soon-band:color-mix(in oklab,var(--text-primary) 5%,var(--surface-page));
   /* the pictures */
   --art-ink:var(--illustration-ink);
   --art-top:var(--illustration-face-top);
@@ -57,6 +59,7 @@
   --art-mark:var(--illustration-ink);
 }
 [data-theme="dark"]{
+  --soon-band:color-mix(in oklab,var(--text-primary) 8%,var(--surface-page));
   --accent-hover:color-mix(in oklab,var(--kk-green) 86%,var(--sand-25));
   --accent-active:color-mix(in oklab,var(--kk-green) 74%,var(--sand-25));
   --accent-contrast:var(--surface-code);

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest"
 // the rules that make them, so they are not dropped by accident.
 const site2 = readFileSync("components/features/site/site2.css", "utf8")
 const globals = readFileSync("app/globals.css", "utf8")
+const site = readFileSync("components/features/site/site.css", "utf8")
 
 describe("the site's styles", () => {
   it("load Meridian 2.18.0's tokens, not the restated 1.21.7 values", () => {
@@ -19,6 +20,13 @@ describe("the site's styles", () => {
 
   it("keep the big Free inside the edge", () => {
     expect(site2).toMatch(/\.price-fig \.big\{padding-inline-end:\.06em\}/)
+  })
+
+  it("tint the matrix's unbuilt columns with one band token, set for light and dark, and keep the group name in view", () => {
+    expect(site2).toMatch(/\.matrix \.band\{background:var\(--soon-band\)\}/)
+    expect(site2).toMatch(/\.matrix \.grp>span\{[^}]*position:sticky/)
+    expect(site2).toMatch(/\.legend \.swatch\{[^}]*background:var\(--soon-band\)/)
+    expect(site.match(/--soon-band:/g)).toHaveLength(2)
   })
 
   it("show the matrix's sideways hint on a phone only", () => {

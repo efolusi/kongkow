@@ -153,6 +153,44 @@ describe("the counts the site names", () => {
   })
 })
 
+describe("Coming soon, said once per group on the home page", () => {
+  const section = (markup: string, cls: string) => markup.slice(markup.indexOf(`<section class="${cls}`), markup.indexOf("</section>", markup.indexOf(`<section class="${cls}`)))
+  const SOON = { en: "Coming soon", id: "Segera hadir" } as const
+
+  it.each(LANGS)("the channel grid puts every unbuilt tile under one label that counts them, with no chip per tile (%s)", (lang) => {
+    const grid = section(html("index", lang), "r2-grid")
+    const g = R2[lang].grid
+    const unbuilt = (i: number) => (g.groups[i].items as unknown[][]).filter((t) => !t[1] && !t[3]).length
+    const label = g.soonGroup(unbuilt(0), unbuilt(1))
+    expect(label).toMatch(lang === "en" ? /^Coming soon: 5 networks and 2 job boards$/ : /^Segera hadir: 5 media sosial dan 2 papan lowongan$/)
+    expect(grid).toContain(label)
+    expect(grid.split(SOON[lang]).length - 1).toBe(1)
+    const soonList = grid.slice(grid.indexOf("soon-group"))
+    expect((soonList.match(/<li class="mr-feature-card tile/g) ?? []).length).toBe(tiles(lang).filter((i) => !i[1]).length)
+    expect(soonList).not.toMatch(/tile on/)
+    expect(g.lede).not.toMatch(/Coming soon|Segera hadir/)
+  })
+
+  it.each(LANGS)("the matrix shows the unbuilt columns as one band, with the words hidden per cell and the legend naming the band (%s)", (lang) => {
+    const mx = section(html("index", lang), "r2-matrix")
+    const r = R2[lang].matrix
+    const nAv = r.groups[0][1] as number
+    const soonCells = r.rows.flatMap((_r: string, ri: number) => r.cols.map((_c: string, ci: number) => cell(ri, ci)).filter((k) => k === "soon")).length
+    const cells = [...mx.matchAll(/<td class="c-soon band"[^>]*>(.*?)<\/td>/g)]
+    expect(cells).toHaveLength(soonCells)
+    cells.forEach((m) => {
+      expect(m[1]).not.toContain("<svg")
+      expect(m[1]).toBe(`<span class="visually-hidden">${SOON[lang]}</span>`)
+    })
+    expect(mx).not.toMatch(/<td class="c-soon"/)
+    expect((mx.match(/<th scope="col" class="band">/g) ?? []).length).toBe(r.cols.length - nAv)
+    expect(mx).toMatch(/<th scope="colgroup" colspan="5" class="grp g1 band"><span>/)
+    expect(mx).toMatch(/<th scope="colgroup" colspan="2" class="grp g2 band"><span>/)
+    expect(mx).toMatch(new RegExp(`<span class="c-soon"><span class="swatch" aria-hidden="true"></span>${SOON[lang]}</span>`))
+    expect(r.hint).toBe(lang === "en" ? "Scroll sideways for the channels that follow." : "Geser ke samping untuk kanal berikutnya.")
+  })
+})
+
 describe("the time in the commands", () => {
   it.each(LANGS)("is never a day that has passed (%s)", (lang) => {
     const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
