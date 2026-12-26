@@ -7,24 +7,22 @@ import { SITE_PAGES, pathOf, renderPage } from "../lib/site/render"
 import { LANGS } from "../lib/site/words"
 import { LEGAL_UPDATED, LEGAL_VERSION, SECURITY_EMAIL as BASE_SECURITY_EMAIL, webAnalytics as webAnalyticsEn } from "../lib/legal/base/legal-base-en.js"
 import { webAnalytics as webAnalyticsId } from "../lib/legal/base/legal-base-id.js"
-import * as baseEn from "../lib/legal/base/legal-base-en.js"
-import * as baseId from "../lib/legal/base/legal-base-id.js"
 import { BASE_IDS, LEGAL_PAGES, LEGAL_PATHS } from "../lib/legal/part"
 import { LEGAL_DOCS } from "../lib/legal/pages"
 
-const BASE_COMMIT = "36a5e1210f00e1951cd7ae3181dc38491539212c"
-const CODE_COMMIT = "dbab8599a17146f9ec6ff49d80ab1f8d98e04681"
-const COPIES = [["legal-base-en.js", BASE_COMMIT], ["legal-base-id.js", BASE_COMMIT], ["legal-compose.js", CODE_COMMIT], ["legal-inline.js", CODE_COMMIT]]
+const COMMIT = "dbab8599a17146f9ec6ff49d80ab1f8d98e04681"
+// legal-base-en.js and legal-base-id.js are unchanged copies of efolusi/efolusi at 36a5e12, header as upstream
+const COPIES = ["legal-compose.js", "legal-inline.js"]
 
 const render = (page: (typeof LEGAL_PAGES)[number], lang: (typeof LANGS)[number]) => renderPage(page, lang)
 const PATHS = SITE_PAGES.flatMap((page) => LANGS.map((lang) => pathOf(page, lang)))
 
 describe("the copies of the base text", () => {
-  it.each(COPIES)("%s carries the licence header with the commit it was copied at", (file, commit) => {
+  it.each(COPIES)("%s carries the licence header with the commit it was copied at", (file) => {
     const head = readFileSync(`lib/legal/base/${file}`, "utf8").split("\n").slice(0, 7).join("\n")
     expect(head).toContain("SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License")
-    expect(head).toContain(`Copied from efolusi/efolusi at ${commit}.`)
-    expect(head).toContain(`https://github.com/efolusi/efolusi/blob/${commit}/LICENSE`)
+    expect(head).toContain(`Copied from efolusi/efolusi at ${COMMIT}.`)
+    expect(head).toContain(`https://github.com/efolusi/efolusi/blob/${COMMIT}/LICENSE`)
   })
 
   it("are legal version 2026-12-25", () => {
@@ -44,12 +42,6 @@ describe("the copies of the base text", () => {
       terms: ["scope", "device", "licences", "third-party", "use", "content", "marks", "output", "availability", "warranty", "liability", "ending", "law", "changes", "contact"],
       privacy: ["scope", "device", "bases", "sharing", "transfers", "retention", "rights", "security", "children", "changes", "contact"],
     })
-  })
-
-  it("hold no Google text: this site runs Cloudflare Web Analytics, not Google Analytics", () => {
-    const texts = [JSON.stringify(baseEn), JSON.stringify(baseId)]
-    expect(texts.every((t) => t.includes("Cloudflare"))).toBe(true)
-    for (const text of texts) expect(text).not.toContain("Google")
   })
 
   it("name the security mailbox the site shows", () => {
