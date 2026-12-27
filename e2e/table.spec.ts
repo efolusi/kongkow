@@ -54,7 +54,8 @@ for (const path of ["/", "/compare", "/id/compare"]) {
           const plainCells = w.filter((x) => x.ground === plainGround && x.width !== "0px")
           const plain = plainCells.length ? Math.min(...plainCells.map((x) => x.ratio)) : 0
           const bad = w.filter((x) => x.width === "0px" || (x.ground !== plainGround && (x.ratio < plain - 0.01 || x.ratio > plain * 1.5 + 0.01)))
-          if (widths.size > 1 || bad.length) out.push({ table: t.className || "table", row: ri, widths: [...widths], bad })
+          // no plain cell draws a divider: the row has no reference, so it fails rather than pass on a 0 bar
+          if (widths.size > 1 || bad.length || !plainCells.length) out.push({ table: t.className || "table", row: ri, widths: [...widths], bad, plainCells: plainCells.length })
         })
       }
       return out

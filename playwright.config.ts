@@ -12,6 +12,8 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:4400",
     channel: "chrome",
     reducedMotion: "reduce",
+    // no scrollbars, so widths measure the same on every machine; no keychain prompt on a Mac
+    launchOptions: { args: ["--hide-scrollbars", "--use-mock-keychain", "--password-store=basic"] },
   },
   projects: [
     { name: "light", use: { colorScheme: "light" } },

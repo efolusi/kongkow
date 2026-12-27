@@ -143,7 +143,9 @@ for (const [lang, path] of HOMES) {
     const items = await page.locator("#phone-menu").evaluate((m) =>
       [...m.querySelectorAll("a, button")].map((el) => {
         const r = el.getBoundingClientRect()
-        return { name: el.getAttribute("aria-label") ?? el.textContent!.trim(), top: Math.round(r.top), w: r.width, h: r.height }
+        // the theme button carries both names; CSS shows the one for the current theme
+        const shown = [...el.querySelectorAll(".visually-hidden")].find((x) => getComputedStyle(x).display !== "none")
+        return { name: el.getAttribute("aria-label") ?? shown?.textContent ?? el.textContent!.trim(), top: Math.round(r.top), w: r.width, h: r.height }
       }))
     expect(items.map((i) => i.name)).toEqual([...w.nav, w.dl, w.lang, w.theme, "GitHub"])
     expect(items.filter((i) => i.h < 44 || i.w < 44)).toEqual([])
@@ -293,4 +295,52 @@ for (const [lang, path] of HOMES) {
     expect(await page.locator(".site-header .menu-btn").isVisible()).toBe(true)
     expect(await page.locator(".site-header nav").first().isVisible()).toBe(false)
   })
+
+  test(`a tap outside the open phone menu closes it ${lang}`, async ({ page }) => {
+    await open(page, path, 390)
+    await openMenu(page)
+    const btn = page.locator(".site-header .menu-btn")
+    // a tap inside the panel, off any link, keeps it open
+    await page.locator("#phone-menu").click({ position: { x: 2, y: 2 } })
+    await expect(page.locator("#phone-menu")).toHaveAttribute("data-open", "")
+    // below the panel, on the page
+    const panel = (await page.locator("#phone-menu").boundingBox())!
+    await page.mouse.click(195, Math.min(panel.y + panel.height + 20, 880))
+    await expect(btn).toHaveAttribute("aria-expanded", "false")
+    await expect(page.locator("#phone-menu")).not.toHaveAttribute("data-open", "")
+    // the button itself still toggles, and Escape still closes and gives focus back
+    await openMenu(page)
+    await page.keyboard.press("Escape")
+    await expect(btn).toHaveAttribute("aria-expanded", "false")
+    await expect(btn).toBeFocused()
+  })
+
+  // the theme button's name and tip in the first frame: the head script sets <html data-theme>, CSS picks the
+  // words; the page's own scripts are blocked, so nothing has hydrated when it is read
+  for (const stored of [null, "light", "dark"] as const) {
+    test(`the theme button is named right before hydration ${lang} stored ${stored ?? "none"}`, async ({ page }, info) => {
+      const dark = stored ? stored === "dark" : info.project.name === "dark"
+      if (stored) await page.addInitScript((t) => localStorage.setItem("kongkow_theme", t), stored)
+      await page.route(/\/_next\/static\/.*\.js(\?|$)/, (r) => r.abort())
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto(path, { waitUntil: "domcontentloaded" })
+      expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(dark ? "dark" : "light")
+      await expect(page.locator(".bar-end .theme-btn")).toHaveAccessibleName(theme(dark))
+      expect((await tipOf(page, ".bar-end .theme-btn")).text).toBe(theme(dark))
+    })
+  }
 }
+
+// without JavaScript the head script does not run: <html data-theme="light"> stays, so the button switches to dark
+test.describe("JavaScript off", () => {
+  test.use({ javaScriptEnabled: false })
+  for (const [lang, path] of HOMES) {
+    test(`the theme button is named for the light page it sits on ${lang}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto(path, { waitUntil: "domcontentloaded" })
+      const name = WORDS[lang].theme
+      await expect(page.locator(".bar-end .theme-btn")).toHaveAccessibleName(name)
+      expect((await tipOf(page, ".bar-end .theme-btn")).text).toBe(name)
+    })
+  }
+})
