@@ -25,21 +25,15 @@ export function SiteBehaviour() {
       }
     }
 
-    // theme: switches in place, without a burst of colour transitions
+    // theme: switches in place, without a burst of colour transitions; the button's name and tip follow
+    // <html data-theme> in CSS, so nothing here relabels it
     document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((b) => {
-      const label = () => {
-        const name = (root.dataset.theme === "dark" ? b.dataset.toLight : b.dataset.toDark) ?? ""
-        b.setAttribute("aria-label", name)
-        b.dataset.tip = name
-      }
-      label()
       on(b, "click", () => {
         const css = document.createElement("style")
         css.textContent = "*,*::before,*::after{transition:none!important}"
         document.head.appendChild(css)
         root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"
         store(root.dataset.theme)
-        label()
         void getComputedStyle(document.body).opacity
         requestAnimationFrame(() => css.remove())
       })
@@ -71,6 +65,11 @@ export function SiteBehaviour() {
       })
       on(menu, "click", (e) => {
         if ((e.target as Element).closest("a")) set(false)
+      })
+      // a tap or a click outside the menu and its button closes it; focus stays where the person put it
+      on(document, "pointerdown", (e) => {
+        const t = e.target as Node
+        if (menuBtn.getAttribute("aria-expanded") === "true" && !menu.contains(t) && !menuBtn.contains(t)) set(false)
       })
     }
 

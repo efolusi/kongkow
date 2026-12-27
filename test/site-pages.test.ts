@@ -348,11 +348,16 @@ describe.each(LANGS)("the header standard (%s)", (lang) => {
     expect(gh[0]).toContain('href="https://github.com/')
   })
 
-  it("names the theme button and gives it the same tip", () => {
+  it("puts both theme names in the markup, for CSS to pick before any script", () => {
     const b = /<button class="icon-btn theme-btn[^"]*"[^>]*>/.exec(ends)![0]
     const name = lang === "en" ? "Switch to dark theme" : "Ganti ke tema gelap"
-    expect(b).toContain(`aria-label="${name}"`)
-    expect(b).toContain(`data-tip="${name}"`)
+    const other = lang === "en" ? "Switch to light theme" : "Ganti ke tema terang"
+    expect(b).not.toContain("aria-label=")
+    expect(b).toContain(`data-to-dark="${name}"`)
+    expect(b).toContain(`data-to-light="${other}"`)
+    const body = /<button class="icon-btn theme-btn[\s\S]*?<\/button>/.exec(ends)![0]
+    expect(body).toContain(`<span class="visually-hidden to-dark">${name}</span>`)
+    expect(body).toContain(`<span class="visually-hidden to-light">${other}</span>`)
   })
 
   it("shows the other language as its code, named in full", () => {
