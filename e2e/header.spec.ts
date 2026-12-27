@@ -28,7 +28,8 @@ async function openMenu(page: Page) {
 
 const tipOf = (page: Page, sel: string) => page.locator(sel).evaluate((el) => {
   const s = getComputedStyle(el, "::after")
-  return { opacity: s.opacity, text: s.content.replace(/^"|"$/g, "") }
+  // the tooltip text is the first quoted string; it carries an empty alternative ( / "") so it stays out of the name
+  return { opacity: s.opacity, text: s.content.match(/^"((?:[^"\\]|\\.)*)"/)?.[1] ?? s.content }
 })
 
 for (const [lang, path] of HOMES) {
