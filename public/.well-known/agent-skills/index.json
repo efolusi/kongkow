@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "kongkow",
+      "type": "skill-md",
+      "description": "Manage local posts, publish channels (Telegram, Mastodon, Bluesky, file), scheduled items, groups, bookmarks and vault credentials through the kongkow CLI. Use when the user mentions kongkow, posts, publishing or scheduling to Telegram, Mastodon or Bluesky, or local content channels. Not for SSH or servers (that is komando).",
+      "url": "/.well-known/agent-skills/kongkow/SKILL.md",
+      "digest": "sha256:3460008aade17d40fac5d4c7eb8d1988fb227ba3ca666ac3bdf9a79a8fb4233e"
+    }
+  ]
+}
