@@ -31,12 +31,13 @@ test("every sitemap URL is on the site and answers 200", async ({ request }) => 
   }
 })
 
-for (const path of ["/llms.txt", "/llms-full.txt"]) {
+// llms.txt's first line is the product name alone; llms-full.txt may say more after it
+for (const [path, first] of [["/llms.txt", /^# Kongkow$/], ["/llms-full.txt", /^# Kongkow\b/]] as const) {
   test(`${path} is plain text that starts with # Kongkow`, async ({ request }) => {
     const res = await request.get(path)
     expect(res.status()).toBe(200)
     expect(res.headers()["content-type"]).toMatch(/^text\/plain/)
-    expect((await res.text()).split("\n")[0]).toBe("# Kongkow")
+    expect((await res.text()).split("\n")[0]).toMatch(first)
   })
 }
 
