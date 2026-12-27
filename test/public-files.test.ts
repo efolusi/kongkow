@@ -10,7 +10,9 @@ import { describe, expect, it } from "vitest"
 const PUBLIC = join(__dirname, "..", "public")
 const FAVICONS = ["favicon.ico", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"]
 const BRANDS = ["apple", "claude-code", "codex", "cursor", "gemini", "github", "linux-tux", "microsoft-windows-icon"].map((b) => `brands/${b}.svg`)
-const SERVED = [...FAVICONS, ...BRANDS, "_headers"]
+// The agent skills index and the CLI's skill of the release VERSION names (test/agent-readiness.test.ts).
+const SKILLS = [".well-known/agent-skills/index.json", ".well-known/agent-skills/kongkow/SKILL.md"]
+const SERVED = [...FAVICONS, ...BRANDS, ...SKILLS, "_headers"]
 
 function files(dir: string, base = ""): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -20,7 +22,7 @@ function files(dir: string, base = ""): string[] {
 }
 
 describe("public files", () => {
-  it("are only the favicon set, the logos of the download page and the cache rule of the static files", () => {
+  it("are only the favicon set, the logos of the download page, the agent skill and the cache rule of the static files", () => {
     expect(files(PUBLIC).sort()).toEqual([...SERVED].sort())
   })
 })
