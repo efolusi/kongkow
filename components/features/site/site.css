@@ -1,4 +1,4 @@
-/* kongkow site, design round 1 (2026-12-23), as built from round 2. Meridian 2.18.0 tokens only (loaded in
+/* kongkow site, design round 1 (2026-12-23), as built from round 2. Meridian 2.20.1 tokens only (loaded in
    app/globals.css from the npm package). kongkow's accent is Meridian's --terminal-green: the colour of "it went out",
    apart from komando (copper), zoyya (olive), cops (info blue), toolips (terminal cyan) and trady (terminal yellow).
    Meridian has no green ramp, so the ramp below is mixed from that one token and Meridian surfaces (a Meridian gap,
@@ -22,6 +22,9 @@
   --text-link:var(--accent-ink);
   --text-link-hover:color-mix(in oklab,var(--kk-green) 62%,var(--sand-950));
   --focus-ring-color:var(--kk-green);
+  /* the edge of a filled accent and the accent word: green, not Meridian's copper fallback, until design-tokens takes
+     a product accent family (DT65); the site draws neither today, so nothing visible changes */
+  --accent-edge:var(--kk-green);
   --ring:0 0 0 2px var(--surface-page),0 0 0 4px var(--focus-ring-color);
   --band:var(--surface-subtle);
   --hairline:var(--border-default);
