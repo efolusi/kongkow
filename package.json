@@ -18,7 +18,7 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "@efolusi/meridian": "2.18.0",
+    "@efolusi/meridian": "2.20.1",
     "next": "16.4.6",
     "react": "19.2.1",
     "react-dom": "19.2.1"

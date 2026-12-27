@@ -56,6 +56,14 @@ jobs:
       # "chrome", so no browser download). A miss turns CI red, so no release can tag.
       - run: pnpm exec playwright test
         timeout-minutes: 10
+      # The pictures the browser tests save of the parts they check (test-results/shots/), light and dark.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: shots
+          path: test-results/shots/
+          if-no-files-found: ignore
+          retention-days: 14
       # The Worker build the deploy runs. It needs no Cloudflare secret.
       - run: pnpm exec opennextjs-cloudflare build || { find .open-next -maxdepth 3; exit 1; }
       # The words test again, now on the pages the build wrote (test/site-words.test.ts).
