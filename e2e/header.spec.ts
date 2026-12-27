@@ -280,6 +280,8 @@ for (const [lang, path] of HOMES) {
 
 // the fold point: from 912 px the full bar fits in one row (the Indonesian words are the longest), below it the menu
 for (const [lang, path] of HOMES) {
+  // the name the theme button carries for the theme it switches to (the words of this language)
+  const theme = (dark: boolean) => (dark ? WORDS[lang].themeDark : WORDS[lang].theme)
   test(`the bar fits from 912 px and folds below it ${lang}`, async ({ page }) => {
     await open(page, path, 912)
     const m = await page.evaluate(() => {
