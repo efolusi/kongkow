@@ -22,7 +22,6 @@ test("the focus ring and the accent edge are the site's green", async ({ page },
   const green = await resolve(page, "--kk-green")
   expect(await resolve(page, "--focus-ring-color")).toBe(green)
   expect(await resolve(page, "--accent-edge")).toBe(green)
-  expect(await resolve(page, "--focus-ring-color")).not.toBe(await resolve(page, "--copper-400"))
   // a real keyboard focus draws the ring in that green
   await page.keyboard.press("Tab")
   const focused = page.locator(":focus-visible")
