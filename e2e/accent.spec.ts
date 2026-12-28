@@ -20,9 +20,10 @@ const shot = (info: { project: { name: string } }, name: string) => `test-result
 test("the focus ring and the accent edge are the site's green", async ({ page }, info) => {
   await open(page, "/", 1440)
   const green = await resolve(page, "--kk-green")
+  // a token that is not set resolves to the body colour; the green must be a real value, not that
+  expect(green).not.toBe(await resolve(page, "--kk-token-that-is-not-set"))
   expect(await resolve(page, "--focus-ring-color")).toBe(green)
   expect(await resolve(page, "--accent-edge")).toBe(green)
-  expect(await resolve(page, "--focus-ring-color")).not.toBe(await resolve(page, "--copper-400"))
   // a real keyboard focus draws the ring in that green
   await page.keyboard.press("Tab")
   const focused = page.locator(":focus-visible")

@@ -22,8 +22,9 @@
   --text-link:var(--accent-ink);
   --text-link-hover:color-mix(in oklab,var(--kk-green) 62%,var(--sand-950));
   --focus-ring-color:var(--kk-green);
-  /* the edge of a filled accent and the accent word: green, not Meridian's copper fallback, until design-tokens takes
-     a product accent family (DT65); the site draws neither today, so nothing visible changes */
+  /* the edge of a filled accent, and through it Meridian's accent word and terminal cursor: green, not Meridian's
+     copper fallback, until design-tokens takes a product accent family; the site draws none of them today, so
+     nothing visible changes */
   --accent-edge:var(--kk-green);
   --ring:0 0 0 2px var(--surface-page),0 0 0 4px var(--focus-ring-color);
   --band:var(--surface-subtle);
