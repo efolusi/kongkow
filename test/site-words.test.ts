@@ -147,3 +147,24 @@ describe("the vault's limit", () => {
     expect(count("docs")).toBe(2)
   })
 })
+
+// The FAQ on agents says how far its stops go: Kongkow knows an agent only by the variables its tool sets, as the
+// CLI's README says. Both languages, in the answer itself and on the rendered home page.
+const AGENT_LIMIT = {
+  en: "Kongkow knows an agent only by the variables its tool sets: a program that leaves them out counts as a person, so these stops catch the mistakes of an agent that announces itself.",
+  id: "Kongkow mengenali agen hanya dari variabel yang diatur oleh alatnya: program tanpa variabel itu dianggap manusia, jadi penghentian ini menangkap kesalahan agen yang menyebut dirinya agen.",
+} as const
+
+// The home page says the same limit in its token list, without the FAQ's reference to the stops.
+const AGENT_HOME = {
+  en: "Kongkow knows an AI agent only by the variables its tool sets: a program that leaves them out counts as a person.",
+  id: "Kongkow mengenali agen AI hanya dari variabel yang diatur oleh alatnya: program tanpa variabel itu dianggap manusia.",
+} as const
+
+describe("the agent stops' limit", () => {
+  it.each(LANGS)("ends the FAQ answer about agents, and the home page says it (%s)", (lang) => {
+    const answer = T[lang].home.faq.find((qa) => String(qa[1]).includes("NEEDS_PERSON"))?.[1] ?? ""
+    expect(answer.endsWith(AGENT_LIMIT[lang])).toBe(true)
+    expect(readText(html("index", lang))).toContain(AGENT_HOME[lang])
+  })
+})
