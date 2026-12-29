@@ -152,7 +152,7 @@ describe("the vault's limit", () => {
 // CLI's README says. Both languages, in the answer itself and on the rendered home page.
 const AGENT_LIMIT = {
   en: "Kongkow knows an agent only by the variables its tool sets: a program that leaves them out counts as a person, so these stops catch the mistakes of an agent that announces itself.",
-  id: "Kongkow mengenali agen hanya dari variabel yang dipasang alatnya: program tanpa variabel itu dianggap manusia, jadi penghentian ini menangkap kesalahan agen yang mengaku sebagai agen.",
+  id: "Kongkow mengenali agen hanya dari variabel yang diatur oleh alatnya: program tanpa variabel itu dianggap manusia, jadi penghentian ini menangkap kesalahan agen yang menyebut dirinya agen.",
 } as const
 
 describe("the agent stops' limit", () => {
