@@ -131,3 +131,19 @@ describe("Indonesian words", () => {
     expect([...text.matchAll(ID_FAULTS)].map((m) => text.slice(Math.max(0, (m.index ?? 0) - 30), (m.index ?? 0) + 30))).toEqual([])
   })
 })
+
+// The vault's limit stands where the vault is offered: the key is a file beside the store, so a program that runs
+// as the same user (an AI agent too) can read both. Same sentence on the home page and on the docs cards for
+// credentials and security, in both languages.
+const VAULT_LIMIT = {
+  en: "The vault key is a file beside it, so keep no real token here on a computer where an AI agent runs as your user.",
+  id: "Kunci brankas berupa file di sampingnya, jadi jangan simpan token asli di sini pada komputer tempat agen AI berjalan sebagai pengguna Anda.",
+} as const
+
+describe("the vault's limit", () => {
+  it.each(LANGS)("is said once on the home page and twice on the docs page (%s)", (lang) => {
+    const count = (page: "index" | "docs") => readText(html(page, lang)).split(VAULT_LIMIT[lang]).length - 1
+    expect(count("index")).toBe(1)
+    expect(count("docs")).toBe(2)
+  })
+})
