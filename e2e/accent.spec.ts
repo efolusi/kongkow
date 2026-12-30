@@ -18,7 +18,7 @@ const resolve = (page: Page, prop: string) => page.evaluate((p) => {
 const shot = (info: { project: { name: string } }, name: string) => `test-results/shots/${name}-${info.project.name}-en.png`
 
 test("the focus ring and the accent edge are the site's green", async ({ page }, info) => {
-  await open(page, "/", 1440)
+  await open(page, "/en", 1440)
   const green = await resolve(page, "--kk-green")
   // a token that is not set resolves to the body colour; the green must be a real value, not that
   expect(green).not.toBe(await resolve(page, "--kk-token-that-is-not-set"))
@@ -33,7 +33,7 @@ test("the focus ring and the accent edge are the site's green", async ({ page },
 })
 
 test("a linked card keeps its ink on a real hover", async ({ page }, info) => {
-  await open(page, "/docs", 1440)
+  await open(page, "/en/docs", 1440)
   const card = page.locator("a.doc-card").first()
   const ink = () => card.evaluate((el) => ({
     title: getComputedStyle(el.querySelector("h3")!).color,

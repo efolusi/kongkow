@@ -31,8 +31,6 @@ describe.each(LISTED)("the %s page (%s)", (page, lang) => {
     const here = ids(markup)
     const bad = [...markup.matchAll(/<a\s[^>]*href="([^"]*)"/g)]
       .map((m) => (m[1] as string).replace(/&amp;/g, "&"))
-      // the middleware answers /en and /en/... with a 308 to the same path without /en
-      .map((href) => (href === "/en" ? "/" : href.startsWith("/en/") ? href.slice(3) : href))
       .filter((href) => {
         if (href.startsWith("#")) return !here.has(href.slice(1))
         if (href.startsWith("/")) {
@@ -51,7 +49,8 @@ describe.each(LISTED)("the %s page (%s)", (page, lang) => {
     const other: Lang = lang === "en" ? "id" : "en"
     expect(markup).toContain(`class="icon-btn lang-btn has-tip" href="${switchOf(page, other)}"`)
     const english = pathOf(page, "en")
-    expect(switchOf(page, other)).toBe(other === "id" ? pathOf(page, "id") : english === "/" ? "/en" : `/en${english}`)
+    expect(switchOf(page, other)).toBe(pathOf(page, other))
+    expect(english).toMatch(/^\/en(\/|$)/)
   })
 
   it("has no long dash in what it shows", () => {
@@ -72,7 +71,7 @@ describe.each(LISTED)("the %s page (%s)", (page, lang) => {
     expect(description.length).toBeGreaterThanOrEqual(100)
     expect(description.length).toBeLessThanOrEqual(160)
     expect(meta.alternates?.canonical).toBe(pathOf(page, lang))
-    expect(meta.alternates?.languages).toEqual({ en: pathOf(page, "en"), id: pathOf(page, "id"), "x-default": pathOf(page, "en") })
+    expect(meta.alternates?.languages).toEqual({ en: pathOf(page, "en"), id: pathOf(page, "id"), "x-default": "/" })
   })
 
   it("carries structured data that points to the one company record", () => {

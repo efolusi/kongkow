@@ -63,7 +63,7 @@ for (const [lang, path] of HOMES) {
     await expect(tools.nth(2)).toHaveAccessibleName("GitHub")
     await expect(tools.nth(2)).toHaveText("")
     await expect(tools.nth(3)).toHaveText(w.dl)
-    await expect(tools.nth(3)).toHaveAttribute("href", lang === "en" ? "/download" : "/id/download")
+    await expect(tools.nth(3)).toHaveAttribute("href", lang === "en" ? "/en/download" : "/id/download")
     const tips: [string, string][] = [[".bar-end .lang-btn", w.langTip], [".bar-end .theme-btn", w.theme], [".bar-end .gh-btn", "GitHub"]]
     for (const [sel, text] of tips) expect(await tipOf(page, sel)).toEqual({ opacity: "0", text })
   })

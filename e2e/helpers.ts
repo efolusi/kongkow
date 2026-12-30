@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test"
 
 export const WIDTHS = [1440, 1024, 768, 390] as const
-export const HOMES = [["en", "/"], ["id", "/id"]] as const
+export const HOMES = [["en", "/en"], ["id", "/id"]] as const
 
 // open a page at one width; the config sets the colour scheme per project and reduces motion,
 // so nothing is mid-animation when it is measured

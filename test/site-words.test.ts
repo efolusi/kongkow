@@ -109,8 +109,8 @@ describe("the words the site shows", () => {
 
   it.runIf(required || built.length > 0)("are free of hedging words on every built page", () => {
     // Every page in both languages is prerendered; fewer means the build is not the one that ships.
-    expect(built.some((f) => f.endsWith("index.html"))).toBe(true)
-    expect(built.some((f) => f.endsWith("id.html"))).toBe(true)
+    expect(built.some((f) => f.endsWith("/en.html"))).toBe(true)
+    expect(built.some((f) => f.endsWith("/id.html"))).toBe(true)
     expect(built.length).toBeGreaterThanOrEqual(18)
     expect(built.flatMap((file) => hits(file, pageText(readFileSync(file, "utf8"))))).toEqual([])
   })

@@ -3,7 +3,7 @@ import { WIDTHS, open } from "./helpers"
 
 // The questions list runs the full content column: its left edge on the section title's, its right edge on the
 // column's right edge; every chevron has the same right inset.
-for (const path of ["/pricing", "/id/pricing"]) for (const width of WIDTHS) {
+for (const path of ["/en/pricing", "/id/pricing"]) for (const width of WIDTHS) {
   test(`questions ${path} ${width}`, async ({ page }) => {
     await open(page, path, width)
     const q = await page.evaluate(() => {

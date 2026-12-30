@@ -3,7 +3,7 @@ import { WIDTHS, open } from "./helpers"
 
 // Spacing minimums: a badge right before a heading stands at least 12 px above it; a control group or badge
 // right after running text stands at least 16 px below it. Wider gaps pass.
-const PAGES = ["/", "/id", "/download", "/docs", "/pricing", "/compare", "/id/download", "/id/pricing"]
+const PAGES = ["/en", "/id", "/en/download", "/en/docs", "/en/pricing", "/en/compare", "/id/download", "/id/pricing"]
 
 for (const path of PAGES) for (const width of WIDTHS) {
   test(`spacing ${path} ${width}`, async ({ page }) => {

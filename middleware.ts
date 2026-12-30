@@ -43,7 +43,7 @@ export function isRetiredPath(pathname: string): boolean {
 }
 
 /**
- * The site pages under each language: English at the root, Indonesian under /id. A test keeps this list equal to
+ * The site pages under each language: English under /en, Indonesian under /id. A test keeps this list equal to
  * SITE_PAGES of lib/site/render.js (not imported here, so the renderer stays out of the middleware bundle).
  */
 export const LANGUAGE_PAGES = ["pricing", "compare", "docs", "download", "terms", "privacy", "data-deletion", "states"] as const
@@ -53,43 +53,41 @@ const PRIVATE = "private, no-store"
 
 /** The language a page path is written in, or null when it is not a site page. */
 export function languageOfPath(pathname: string): "en" | "id" | null {
-  if (pathname === "/") return "en"
-  if (pathname === "/id") return "id"
-  const m = /^(\/id)?\/([^/]+)$/.exec(pathname)
-  if (!m || !(LANGUAGE_PAGES as readonly string[]).includes(m[2])) return null
-  return m[1] ? "id" : "en"
+  const m = /^\/(en|id)(?:\/([^/]+))?$/.exec(pathname)
+  if (!m || (m[2] !== undefined && !(LANGUAGE_PAGES as readonly string[]).includes(m[2]))) return null
+  return m[1] as "en" | "id"
+}
+
+/** The English address of an old page address without a prefix (/pricing), or null. Built from the list, never from the path. */
+export function oldAddressTarget(pathname: string): string | null {
+  const page = /^\/([^/]+)\/?$/.exec(pathname)?.[1]
+  return page && (LANGUAGE_PAGES as readonly string[]).includes(page) ? `/en/${page}` : null
 }
 
 /**
- * The language rule of every Efolusi site (Meridian's chooseLanguage), on this site's addresses:
- * - /en and /en/...: 308 to the same path without /en, and the stored choice becomes English;
- * - /: a reader whose choice (stored, then browser, then country, then English) is Indonesian goes 307 to /id;
- * - reading a page in a language stores that language, only when it changes.
- * Every answer that depends on the reader or sets the cookie is private, no-store.
+ * The language rule of every Efolusi site (Meridian's chooseLanguage) in address scheme B:
+ * - /: the picker. 307 to /en or /id by the stored choice, then browser, then country, then English. Private.
+ * - /en/... and /id/...: fixed pages that never redirect; reading one stores its language, only when it changes,
+ *   and that answer is private.
+ * - an old address without a prefix (/pricing): a permanent 308 to /en/..., the same for every reader, so it may be cached.
  */
 export function languageAnswer(request: NextRequest): NextResponse | null {
   const { pathname, search } = request.nextUrl
-  if (pathname === "/en" || pathname.startsWith("/en/")) {
-    // one leading slash, so /en//host stays on this site
-    const res = NextResponse.redirect(new URL(`/${pathname.slice(3).replace(/^\/+/, "")}${search}`, request.url), 308)
-    res.headers.append("Set-Cookie", languageCookie("en"))
+  if (pathname === "/") {
+    const choice = chooseLanguage(request)
+    const res = NextResponse.redirect(new URL(`/${choice.lang}${search}`, request.url), 307)
+    for (const [k, v] of Object.entries(guessRedirectHeaders())) res.headers.set(k, v)
     res.headers.set("Cache-Control", PRIVATE)
     return res
   }
+  const old = oldAddressTarget(pathname)
+  if (old) return NextResponse.redirect(new URL(`${old}${search}`, request.url), 308)
   const lang = languageOfPath(pathname)
   if (!lang) return null
   const choice = chooseLanguage(request)
-  if (pathname === "/" && choice.lang === "id") {
-    const res = NextResponse.redirect(new URL(`/id${search}`, request.url), 307)
-    for (const [k, v] of Object.entries(guessRedirectHeaders())) res.headers.set(k, v)
-    return res
-  }
   const res = NextResponse.next()
-  if (pathname === "/") res.headers.set("Vary", guessRedirectHeaders().Vary)
   if (choice.source !== "cookie" || choice.lang !== lang) {
     res.headers.append("Set-Cookie", languageCookie(lang))
-    res.headers.set("Cache-Control", PRIVATE)
-  } else if (pathname === "/") {
     res.headers.set("Cache-Control", PRIVATE)
   }
   return res

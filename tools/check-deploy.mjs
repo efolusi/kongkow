@@ -19,7 +19,7 @@
 // whole wait still fails, and a page a Cloudflare cache answered fails at once.
 import { pathToFileURL } from "node:url"
 
-export const PAGES = ["/", "/id", "/pricing", "/docs"]
+export const PAGES = ["/en", "/id", "/en/pricing", "/en/docs"]
 export const PAGE_CACHE_RULE = /^public, max-age=0, must-revalidate/i
 /** Unhashed files the Worker answers besides the pages (text for search and AI tools, a share picture); each must carry the page cache rule. */
 export const UNHASHED_FILES = ["/llms.txt", "/llms-full.txt", "/og/en.png"]

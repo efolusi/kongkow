@@ -42,7 +42,7 @@ for (const [path, first] of [["/llms.txt", /^# Kongkow$/], ["/llms-full.txt", /^
 }
 
 test("the home page carries a SoftwareApplication with its fields", async ({ request }) => {
-  const html = await (await request.get("/")).text()
+  const html = await (await request.get("/en")).text()
   const graphs = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(
     (m) => (JSON.parse(m[1])["@graph"] ?? []) as Array<Record<string, unknown>>,
   )

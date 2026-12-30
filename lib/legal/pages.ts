@@ -51,7 +51,7 @@ export function legalMetadata(page: LegalPage, lang: Lang): Metadata {
     description: meta.description,
     alternates: {
       canonical: paths[lang],
-      languages: { en: paths.en, id: paths.id, "x-default": paths.en },
+      languages: { en: paths.en, id: paths.id, "x-default": "/" },
     },
   }
 }

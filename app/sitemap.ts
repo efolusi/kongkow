@@ -25,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     LANGS.map((lang) => ({
       url: url(page, lang),
       lastModified: updatedOf(page),
-      alternates: { languages: { en: url(page, "en"), id: url(page, "id"), "x-default": url(page, "en") } },
+      alternates: { languages: { en: url(page, "en"), id: url(page, "id"), "x-default": `https://${PRODUCTION_HOST}/` } },
     })),
   )
 }
