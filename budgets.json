@@ -1,0 +1,7 @@
+{
+  "_how": "Limits per page, in bytes after gzip, of what the browser fetches for one page: the HTML, plus every same-site <script src> and <link rel=stylesheet> the HTML names (the first-load JS and CSS). tools/check-budgets.mjs measures them against the built site (next start) after `pnpm run build`. These are a starting value: they were set before the first measured run, at a deliberately loose level (a page of this kind with React 19 and Next 16 sends roughly 100-150 KB of gzipped JS). The script prints each value and a suggested limit (measured + 10%); the next change lowers these to that suggestion.",
+  "htmlGzip": 61440,
+  "jsGzip": 256000,
+  "cssGzip": 61440,
+  "totalGzip": 358400
+}
