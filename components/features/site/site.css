@@ -26,7 +26,9 @@
      copper fallback, until design-tokens takes a product accent family; the site draws none of them today, so
      nothing visible changes */
   --accent-edge:var(--kk-green);
-  --ring:0 0 0 2px var(--surface-page),0 0 0 4px var(--focus-ring-color);
+  /* Meridian's ring (tokens --focus-ring), with its offset band in the page colour the site sits on */
+  --focus-ring-offset:var(--surface-page);
+  --ring:var(--focus-ring);
   --band:var(--surface-subtle);
   --hairline:var(--border-default);
   --soon-fg:var(--text-secondary);
@@ -86,7 +88,9 @@ img,svg{display:block;max-width:100%}
 a{color:var(--text-link);text-decoration-line:underline;text-decoration-thickness:from-font;text-underline-offset:.18em;text-decoration-color:color-mix(in oklab,currentColor 40%,transparent);transition-property:color,text-decoration-color;transition-duration:var(--dur-fast);transition-timing-function:ease-out}
 a:hover{color:var(--text-link-hover);text-decoration-color:currentColor}
 :focus{outline:none}
-:focus-visible{outline:none;box-shadow:var(--ring);border-radius:var(--radius-xs)}
+/* Meridian's ring (its tokens/base.css): a 2 px outline 2 px out in --focus-ring-color over the same band of the shadow
+   ring, so forced colours still paint it; e2e/header-standard.spec.ts compares it with Meridian's rule */
+:focus-visible{outline:2px solid var(--focus-ring-color);outline-offset:2px;box-shadow:var(--ring);border-radius:var(--radius-xs)}
 ::selection{background:var(--accent-subtle-border);color:var(--text-primary)}
 h1,h2,h3,h4{font-family:var(--font-display);font-weight:680;letter-spacing:var(--tracking-display);line-height:var(--leading-tight);margin:0;text-wrap:balance;color:var(--text-primary)}
 p{margin:0;text-wrap:pretty}
@@ -107,6 +111,8 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
 .bar{display:flex;align-items:center;gap:var(--space-6);min-height:76px}
 .logo{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--text-primary);text-decoration:none;font-family:var(--font-display);font-weight:700;font-size:var(--text-2xl);letter-spacing:var(--tracking-tight);border-radius:var(--radius-xs);flex-shrink:0}
 .logo svg{width:26px;height:26px;color:var(--brand-800)}
+/* the header standard's brand (Meridian 2.21.0 SiteHeader): the word 22 px, weight 600, line 22 px, -0.02em, 10 px from the mark */
+.site-header .logo{gap:10px;font-size:22px;font-weight:600;line-height:22px;letter-spacing:-0.02em}
 [data-theme="dark"] .logo svg{color:var(--brand-300)}
 .nav{display:flex;gap:var(--space-1);margin-inline-start:var(--space-4)}
 .nav a{display:inline-flex;align-items:center;min-height:var(--tap-min);padding-inline:var(--space-3);border-radius:var(--radius-sm);color:var(--text-secondary);text-decoration:none;font-weight:var(--weight-medium);font-size:var(--text-md);transition-property:color,background-color;transition-duration:var(--dur-fast);transition-timing-function:ease-out}
@@ -120,7 +126,7 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
 /* the header tools (Meridian's header standard, 2026-12-26): 44 px boxes, a 1 px --border-control edge, --radius-md, 20 px icons, 10 px side padding */
 .site-header .icon-btn,.menu-tools .icon-btn{border-radius:var(--radius-md);padding-inline:10px}
 .site-header .icon-btn svg,.menu-tools .icon-btn svg{width:20px;height:20px}
-.site-header .nav a{padding-inline:14px}
+.site-header .nav a{padding:10px 14px;border-radius:var(--radius-md)}
 .site-header .btn-install{min-height:var(--tap-min);padding-inline:var(--space-4);border-radius:var(--radius-md)}
 .site-header .btn-install svg{width:20px;height:20px}
 .theme-btn .i-sun{display:none}
@@ -147,7 +153,9 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
   .menu-btn{display:inline-flex}
   /* the bar keeps only the logo and the menu button; the menu holds the links, Download and the tools */
   .bar-end > :not(.menu-btn){display:none}
-  .phone-menu{position:fixed;inset:76px 0 auto;max-height:calc(100dvh - 76px);border-bottom:1px solid var(--border-default);z-index:var(--z-overlay);background:var(--surface-page);padding:var(--space-4) var(--space-4) var(--space-8);overflow:auto;opacity:0;translate:0 calc(-1 * var(--space-2));pointer-events:none;transition-property:opacity,translate;transition-duration:var(--dur-fast);transition-timing-function:ease-out;display:block;visibility:hidden}
+  /* the header standard's phone bar: 64 px, under it the 1 px edge */
+  .bar{min-height:64px}
+  .phone-menu{position:fixed;inset:64px 0 auto;max-height:calc(100dvh - 64px);border-bottom:1px solid var(--border-default);z-index:var(--z-overlay);background:var(--surface-page);padding:var(--space-4) var(--space-4) var(--space-8);overflow:auto;opacity:0;translate:0 calc(-1 * var(--space-2));pointer-events:none;transition-property:opacity,translate;transition-duration:var(--dur-fast);transition-timing-function:ease-out;display:block;visibility:hidden}
   .phone-menu[data-open]{opacity:1;translate:0 0;pointer-events:auto;visibility:visible;transition-duration:var(--dur-slow)}
   .phone-menu nav{display:grid}
   /* the header standard's row form: plain text links, no icon, no ground, one divider under each row */
@@ -219,7 +227,8 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
 .install-tabs button:hover{color:var(--code-ink-bright);background:var(--code-raised)}
 .install-tabs button[aria-selected="true"]{color:var(--code-ink-bright)}
 .install-tabs button[aria-selected="true"]::after{content:'';position:absolute;inset-inline:var(--space-3);bottom:0;height:2px;border-radius:2px;background:var(--terminal-bright-green)}
-.install-tabs button:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-ring-color)}
+/* the row scrolls sideways, so it clips anything outside a tab: the tab draws its ring inside itself */
+.install-tabs button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--focus-ring-color)}
 .install .code{border:0;border-radius:0}
 .install-note{padding:0 var(--space-5) var(--space-3);color:var(--code-ink-muted);font:var(--weight-regular) var(--text-sm)/1.45 var(--font-sans)}
 .install-note a{color:var(--code-ink-bright)}
@@ -605,7 +614,7 @@ a.is-hover:not(.btn):not(.doc-card){color:var(--text-link-hover);text-decoration
 .deep .step-ic{background:color-mix(in oklab,var(--sand-25) 12%,transparent);color:var(--sand-25)}
 .deep .step[aria-pressed="true"] .step-ic{background:var(--sand-25);color:var(--deep)}
 .deep .code{border-color:color-mix(in oklab,var(--sand-25) 14%,transparent)}
-.deep :focus-visible{box-shadow:0 0 0 2px var(--deep),0 0 0 4px var(--terminal-bright-green)}
+.deep :focus-visible{outline-color:var(--terminal-bright-green);box-shadow:0 0 0 2px var(--deep),0 0 0 4px var(--terminal-bright-green)}
 /* the type moment */
 .statement{padding-block:var(--space-24)}
 .statement h2{font-size:var(--text-7xl);letter-spacing:-.035em;line-height:1.02;max-width:15ch}
