@@ -28,7 +28,7 @@ const ORGANIZATION = {
 export const CLI_HOLDER = HOLDER
 /** The shared key of the holder across the Efolusi sites, as the shared JSON-LD shape sets it. */
 export const HOLDER_ID = "https://efolusi.com/#holder"
-const HOLDER = { "@type": "Person", "@id": HOLDER_ID, name: CLI_HOLDER } as const
+const HOLDER_PERSON = { "@type": "Person", "@id": HOLDER_ID, name: CLI_HOLDER } as const
 
 /** Who makes and publishes the command line, the one line both llms files carry. */
 export const MADE_BY = `Made and published by ${CLI_HOLDER}`
@@ -61,7 +61,7 @@ export function jsonLd(page: SitePage, lang: Lang): string {
         copyrightHolder: { "@id": HOLDER_ID },
         publisher: { "@id": HOLDER_ID },
       },
-      HOLDER,
+      HOLDER_PERSON,
     )
   } else {
     graph.push({
