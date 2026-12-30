@@ -68,6 +68,8 @@ for (const path of ["/en", "/en/compare", "/id/compare"]) {
 for (const [lang, path] of HOMES) for (const width of [1440, 1200, 1024, 390]) {
   test(`table hint follows the overflow ${lang} ${width}`, async ({ page }) => {
     await open(page, path, width)
+    // the page's script measures the table once it has started; before that, CSS alone shows the hint below 1280 px
+    await expect(page.locator(".r2-matrix")).toHaveAttribute("data-scrolls", /^(yes|no)$/)
     const m = await page.evaluate(() => {
       const wrap = document.querySelector<HTMLElement>(".r2-matrix .table-wrap")!
       const hint = document.querySelector<HTMLElement>(".r2-matrix .matrix-hint")!
