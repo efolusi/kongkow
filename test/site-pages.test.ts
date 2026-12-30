@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import nextConfig from "../next.config.mjs"
-import { T, VERSION } from "../lib/site/design/copy.js"
+import { CAVEAT, T, VERSION } from "../lib/site/design/copy.js"
 import { R2, cell, foldCell } from "../lib/site/design/home2.js"
 import { llmsFullTxt, llmsTxt } from "../lib/site/llms"
 import { pageMetadata } from "../lib/site/metadata"
@@ -119,33 +119,57 @@ describe("the states page", () => {
 const tiles = (lang: Lang) => (R2[lang].grid.groups as Array<{ items: unknown[][] }>).flatMap((g) => g.items) as Array<[string, number]>
 
 describe("the counts the site names", () => {
-  const AVAILABLE = ["Telegram", "Mastodon", "Bluesky", "Folder"]
+  // The kinds of channel sgnd/kongkow v1.2.0 sends to (internal/dest/social.go and the folder), in the grid's order.
+  const AVAILABLE = ["Telegram", "Mastodon", "Bluesky", "Threads", "LinkedIn", "Facebook", "Instagram", "Folder"]
 
-  it.each(LANGS)("four channel kinds work today, in the grid, the number and the matrix (%s)", (lang) => {
+  it.each(LANGS)("eight channel kinds work today, in the grid, the number and the matrix (%s)", (lang) => {
     const r = R2[lang]
     expect(tiles(lang).filter((item) => item[1]).map((item) => item[0])).toEqual(AVAILABLE)
     expect(r.number.n).toBe(AVAILABLE.length)
     expect(r.matrix.groups[0][1]).toBe(AVAILABLE.length)
     const cols = r.matrix.cols as string[]
     expect(cols.slice(0, AVAILABLE.length)).toEqual(AVAILABLE)
-    // Post and Schedule work on exactly the available channels; nothing else works today.
-    cols.forEach((_c: string, ci: number) =>
-      r.matrix.rows.forEach((_r: string, ri: number) => expect(cell(ri, ci) === "yes").toBe(ri < 2 && ci < AVAILABLE.length)),
-    )
+    // Post and Schedule work on every available channel; nothing works on a channel that is not built.
+    cols.forEach((_c: string, ci: number) => {
+      expect([cell(0, ci), cell(1, ci)].every((k) => k === "yes")).toBe(ci < AVAILABLE.length)
+      r.matrix.rows.forEach((_r: string, ri: number) => {
+        if (ci >= AVAILABLE.length) expect(cell(ri, ci)).not.toBe("yes")
+      })
+    })
   })
 
-  it("marks feed and DMs on Telegram as not for this channel: a bot has no home timeline and cannot list chats", () => {
+  // Each row against the v1.2.0 source: the channels where it works, and where it is Coming soon.
+  // rows: post, schedule, thread chain, read the feed, comments, read DMs, reply to DMs, check jobs
+  const WORKS: Record<number, string[]> = {
+    2: ["Mastodon", "Bluesky", "Threads"], // docs/design/thread-chains.md: any other channel is a usage error
+    3: ["Mastodon", "Bluesky", "Facebook", "Instagram"], // internal/dest/feed.go, HasFeed
+    4: ["Mastodon", "Bluesky"], // internal/dest/comments.go, HasComments
+    5: ["Mastodon", "Bluesky", "Facebook", "Instagram"], // internal/dest/messages.go, HasMessages
+    6: ["Mastodon", "Bluesky", "Facebook", "Instagram"],
+    7: [],
+  }
+  it.each(Object.entries(WORKS))("row %s works on exactly the channels v1.2.0 has it for", (row, names) => {
+    const cols = R2.en.matrix.cols as string[]
+    expect(cols.filter((_c, ci) => cell(Number(row), ci) === "yes")).toEqual(names)
+  })
+
+  it("marks comments on Threads, Facebook and Instagram Coming soon: they wait for a permission from Meta", () => {
+    const cols = R2.en.matrix.cols as string[]
+    expect(cols.slice(0, AVAILABLE.length).filter((_c, ci) => cell(4, ci) === "soon")).toEqual(["Threads", "Facebook", "Instagram"])
+    expect(cell(4, cols.indexOf("LinkedIn"))).toBe("na")
+  })
+
+  it("marks feed, chains, comments and DMs on Telegram as not for this channel: a bot has no home timeline and cannot list chats", () => {
     const tg = (R2.en.matrix.cols as string[]).indexOf("Telegram")
     expect(tg).toBe(0)
-    // rows: post, schedule, read the feed, check jobs, read DMs, reply to DMs
-    expect([0, 1, 2, 3, 4, 5].map((ri) => cell(ri, tg))).toEqual(["yes", "yes", "na", "na", "na", "na"])
+    expect(R2.en.matrix.rows.map((_r: string, ri: number) => cell(ri, tg))).toEqual(["yes", "yes", "na", "na", "na", "na", "na", "na"])
   })
 
   it.each(LANGS)("the number on the page and the words around it agree (%s)", (lang) => {
     const text = mainText(html("index", lang))
-    const four = lang === "en" ? /\bFour channel kinds\b/ : /\bEmpat jenis kanal\b/
-    expect(text).toMatch(four)
-    expect(text).not.toMatch(lang === "en" ? /\b(Three|Five|Six) channel kinds\b/ : /\b(Tiga|Lima|Enam) jenis kanal\b/)
+    const eight = lang === "en" ? /\bEight channel kinds\b/ : /\bDelapan jenis kanal\b/
+    expect(text).toMatch(eight)
+    expect(text).not.toMatch(lang === "en" ? /\b(Three|Four|Five|Six|Seven|Nine) channel kinds\b/ : /\b(Tiga|Empat|Lima|Enam|Tujuh|Sembilan) jenis kanal\b/)
   })
 
   it.each(LANGS)("five ways to install, and the download page shows five (%s)", (lang) => {
@@ -173,7 +197,7 @@ describe("Coming soon, said once in the home page's channel grid", () => {
     const g = R2[lang].grid
     const unbuilt = (i: number) => (g.groups[i].items as unknown[][]).filter((t) => !t[1] && !t[3]).length
     const label = g.soonGroup(unbuilt(0), unbuilt(1))
-    expect(label).toMatch(lang === "en" ? /^Coming soon: 5 networks and 2 job boards$/ : /^Segera hadir: 5 media sosial dan 2 papan lowongan$/)
+    expect(label).toMatch(lang === "en" ? /^Coming soon: 1 network and 2 job boards$/ : /^Segera hadir: 1 media sosial dan 2 papan lowongan$/)
     expect(grid).toContain(label)
     expect(grid.split(SOON[lang]).length - 1).toBe(1)
     const soonList = grid.slice(grid.indexOf("soon-group"))
@@ -182,38 +206,95 @@ describe("Coming soon, said once in the home page's channel grid", () => {
     expect(g.lede).not.toMatch(/Coming soon|Segera hadir/)
   })
 
+  it("counts in English with the right plural form", () => {
+    expect(R2.en.grid.soonGroup(1, 1)).toBe("Coming soon: 1 network and 1 job board")
+    expect(R2.en.grid.soonGroup(5, 2)).toBe("Coming soon: 5 networks and 2 job boards")
+  })
+
   it("folds a group's cells: soon when any channel has it coming, else yes, else n/a", () => {
-    // social networks are columns 4..8, job boards 9..10
-    expect([0, 1, 2, 3, 4, 5].map((ri) => foldCell(ri, 4, 9))).toEqual(["soon", "soon", "soon", "na", "soon", "soon"])
-    expect([0, 1, 2, 3, 4, 5].map((ri) => foldCell(ri, 9, 11))).toEqual(["soon", "na", "na", "soon", "na", "na"])
-    expect(foldCell(0, 0, 4)).toBe("yes")
+    // the available channels are columns 0..7, X is 8, the job boards 9..10
+    expect([0, 1, 2, 3, 4, 5, 6, 7].map((ri) => foldCell(ri, 8, 9))).toEqual(["soon", "soon", "soon", "soon", "soon", "soon", "soon", "na"])
+    expect([0, 1, 2, 3, 4, 5, 6, 7].map((ri) => foldCell(ri, 9, 11))).toEqual(["soon", "na", "na", "na", "na", "na", "na", "soon"])
+    expect(foldCell(0, 0, 8)).toBe("yes")
   })
 
   it.each(LANGS)("the matrix folds each unbuilt group into one column with its channels listed, a clock per soon cell, and one mark per meaning (%s)", (lang) => {
     const r = R2[lang].matrix
     const p = matrixParts(r)
-    const names = lang === "en" ? ["Social networks (5)", "Job boards (2)"] : ["Media sosial (5)", "Papan lowongan (2)"]
+    const names = lang === "en" ? ["Social networks (1)", "Job boards (2)"] : ["Media sosial (1)", "Papan lowongan (2)"]
     names.forEach((n) => expect(p.head2).toContain(`<span class="fold-name">${n}</span>`))
     // each name is its own span so the list breaks only between names
-    expect(p.head2).toContain('<span class="fold-list"><span>Facebook</span>, <span>Instagram</span>, <span>X</span>, <span>Threads</span>, <span>LinkedIn</span></span>')
+    expect(p.head2).toContain('<span class="fold-list"><span>X</span></span>')
     expect(p.head2).toContain('<span class="fold-list"><span>Glints</span>, <span>Jobseeker</span></span>')
     expect(p.head1).toMatch(new RegExp(`<th scope="colgroup" colspan="2" class="grp g1 fold"><span>${SOON[lang]}</span></th>`))
     const rows = [...p.body.matchAll(/<tr>(.*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<td class="c-(\w+)/g)].map((c) => c[1]))
-    rows.forEach((cells) => expect(cells).toHaveLength(6))
-    expect(rows.map((c) => c.slice(4))).toEqual(r.rows.map((_: string, ri: number) => [foldCell(ri, 4, 9), foldCell(ri, 9, 11)]))
-    // Telegram (the first column) reads n/a for the feed and the DMs, from cell()
-    expect(rows.map((c) => c[0])).toEqual(["yes", "yes", "na", "na", "na", "na"])
-    for (const m of p.body.matchAll(/<td class="c-soon fold"[^>]*>(.*?)<\/td>/g)) {
-      expect(m[1]).toContain("<svg")
-      expect(m[1]).toContain(`<span class="visually-hidden">${SOON[lang]}</span>`)
+    expect(rows).toHaveLength(8)
+    rows.forEach((cells) => expect(cells).toHaveLength(10))
+    expect(rows.map((c) => c.slice(8))).toEqual(r.rows.map((_: string, ri: number) => [foldCell(ri, 8, 9), foldCell(ri, 9, 11)]))
+    // Telegram (the first column) reads n/a for everything but post and schedule, from cell()
+    expect(rows.map((c) => c[0])).toEqual(["yes", "yes", "na", "na", "na", "na", "na", "na"])
+    for (const m of p.body.matchAll(/<td class="c-soon( fold)?"[^>]*>(.*?)<\/td>/g)) {
+      expect(m[2]).toContain("<svg")
+      expect(m[2]).toContain(`<span class="visually-hidden">${SOON[lang]}</span>`)
     }
-    expect(r.hint).toBe(lang === "en" ? "Scroll sideways for what is coming." : "Geser ke samping untuk yang segera hadir.")
+    // the table scrolls past available channels too, so the hint names every channel
+    expect(r.hint).toBe(lang === "en" ? "Scroll sideways to see every channel." : "Geser ke samping untuk melihat semua kanal.")
   })
 
   it.each(LANGS)("the home page draws the folded matrix (%s)", (lang) => {
     const mx = section(html("index", lang), "r2-matrix")
     expect(mx).toContain('class="matrix folded"')
     expect(mx).toContain(matrixParts(R2[lang].matrix).body)
+  })
+})
+
+// The direct-message terminal shows what v1.2.0 prints in text mode, line for line: internal/cli/messages.go
+// (conversationsResult.Text: "%s  %s" with countOf, a blank line, "conversation %s  with %s  unread %d", "%s  %s" with
+// the sender and its time, the text on "  | " rows (internal/out/lines.go, Content), a blank line and "older
+// conversations: --cursor %s"; replyResult.Text: "replied in conversation %s on %s", "to: %s"). Names carry an at
+// sign (internal/dest/feed.go, handle); a Mastodon time is the server's created_at. The reply's "link: %s" line is left
+// out on purpose: the site shows no made-up post link ("proof on the site" in test/site-walk.test.ts).
+describe.each(LANGS)("the direct-message terminal (%s)", (lang) => {
+  const lines = (R2[lang].dm.term.lines as string[][]).map(([, text]) => text)
+  const FORMS = [
+    /^\$ kongkow channel mastodon messages (\S+)$/,
+    /^(\S+)  1 conversation$/,
+    /^$/,
+    /^conversation (\d+)  with (@[A-Za-z0-9_]+)  unread \d+$/,
+    /^(@[A-Za-z0-9_]+)  \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/,
+    /^ {2}\| \S.*$/,
+    /^$/,
+    /^older conversations: --cursor (\d+)$/,
+    /^\$ kongkow channel mastodon reply (\S+) \\$/,
+    /^ {4}--conversation (\d+) \\$/,
+    /^ {4}--text '[^']+'$/,
+    /^replied in conversation (\d+) on (\S+)$/,
+    /^to: (@[A-Za-z0-9_]+)$/,
+  ]
+
+  it("prints each line in the v1.2.0 text form", () => {
+    expect(lines).toHaveLength(FORMS.length)
+    lines.forEach((line, i) => expect(line, `line ${i + 1}`).toMatch(FORMS[i] as RegExp))
+  })
+
+  it("holds together: one channel, one conversation, one person", () => {
+    const at = (i: number, g = 1) => (FORMS[i] as RegExp).exec(lines[i] as string)?.[g]
+    const channel = at(0)
+    for (const [i, g] of [[1, 1], [8, 1], [11, 2]]) expect(at(i as number, g as number)).toBe(channel)
+    const id = at(3)
+    // on Mastodon a conversation is the ID of its newest status; with one conversation the cursor is that ID
+    for (const i of [7, 9, 11]) expect(at(i)).toBe(id)
+    const who = at(3, 2)
+    for (const i of [4, 12]) expect(at(i)).toBe(who)
+  })
+
+  it("runs commands the release has, with flags it has, and fits a phone", () => {
+    const schema = JSON.parse(readFileSync("test/fixtures/kongkow-schema.json", "utf8")) as { data: { commands: Array<{ path: string; flags: Array<{ name: string }> }> } }
+    const flags = (path: string) => schema.data.commands.find((c) => c.path === path)?.flags.map((f) => f.name)
+    expect(flags("channel mastodon messages")).toBeDefined()
+    expect(flags("channel mastodon reply")).toEqual(expect.arrayContaining(["conversation", "text"]))
+    for (const line of lines) expect(line.length, line).toBeLessThanOrEqual(41)
+    expect(lines.some((line) => /^link: /.test(line))).toBe(false)
   })
 })
 
@@ -247,7 +328,8 @@ describe("llms.txt", () => {
     expect(text.startsWith("# Kongkow\n\n> ")).toBe(true)
     expect(text).toContain(`Version: ${VERSION}`)
     expect(text).toContain("AGPL-3.0")
-    expect(text).toContain("Telegram, Mastodon, Bluesky and a folder")
+    expect(text).toContain("Telegram, Mastodon, Bluesky, Threads, LinkedIn, a Facebook Page, Instagram and a folder")
+    expect(text).toContain(CAVEAT.en)
     for (const [page, lang] of LISTED.filter(([, l]) => l === "en")) expect(text).toContain(`https://kongkow.efolusi.com${pathOf(page, lang)})`)
     expect(text).not.toMatch(/[\u2013\u2014]/)
   })

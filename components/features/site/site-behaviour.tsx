@@ -148,6 +148,22 @@ export function SiteBehaviour() {
       })
     })
 
+    // the channel table's sideways hint shows exactly where the table scrolls; without this script, CSS shows it
+    // below 1280 px, where the table may not fit. The table and its box are watched, so a late web font or a larger
+    // text size moves the hint too, and it is measured again once the fonts are in.
+    const fits = () =>
+      document.querySelectorAll<HTMLElement>(".r2-matrix").forEach((sec) => {
+        const wrap = sec.querySelector<HTMLElement>(".table-wrap")
+        if (wrap) sec.dataset.scrolls = wrap.scrollWidth > wrap.clientWidth + 1 ? "yes" : "no"
+      })
+    fits()
+    if ("ResizeObserver" in window) {
+      const sizes = new ResizeObserver(fits)
+      document.querySelectorAll(".r2-matrix .table-wrap, .r2-matrix table").forEach((el) => sizes.observe(el))
+      off.push(() => sizes.disconnect())
+    } else on(window, "resize", fits)
+    void document.fonts?.ready.then(fits)
+
     // the section moments (motion.md): each plays once when its section is 30% in view
     document.querySelectorAll("[data-reveal]").forEach((g, gi) =>
       g.querySelectorAll<HTMLElement>(".tile").forEach((t, i) => t.style.setProperty("--n", String(gi * 3 + i))),

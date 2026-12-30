@@ -50,8 +50,8 @@ test.describe("the counted number", () => {
             requestAnimationFrame(step)
           }),
       )
-      expect(before).toBe("4")
-      expect(new Set(seen)).toEqual(new Set(["4"]))
+      expect(before).toBe("8")
+      expect(new Set(seen)).toEqual(new Set(["8"]))
     })
   }
 })

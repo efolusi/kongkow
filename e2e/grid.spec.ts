@@ -17,7 +17,8 @@ for (const [lang, path] of HOMES) for (const width of WIDTHS) {
         const g = t.querySelector(".glyph")!.getBoundingClientRect(), n = t.querySelector(".tile-name")!.getBoundingClientRect(), r = t.getBoundingClientRect()
         return { h: t10(r.height), gap: t10(n.left - g.right), top: Math.round(r.top) }
       })
-      const link = document.querySelector(".soon-group .tile:nth-child(5) svg")
+      const name = [...document.querySelectorAll(".grid-groups .tile-name")].find((n) => n.textContent === "LinkedIn")
+      const link = name?.closest(".tile")?.querySelector(".glyph svg") ?? null
       return { on, soon, linkedinMark: link ? link.classList.contains("mark") : null }
     })
     expect(m.on.length).toBeGreaterThan(0)
