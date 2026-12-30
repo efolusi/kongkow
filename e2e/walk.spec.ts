@@ -68,7 +68,10 @@ for (const [path, lang, home, h1] of [
     await expect(page.locator("html")).toHaveAttribute("lang", lang)
     await expect(page.locator("h1")).toHaveText(h1)
     await expect(page.locator("main .btn-primary")).toHaveAttribute("href", home)
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/)
+    // Next adds its own robots tag to a notFound() answer beside the page's; every one of them must say noindex.
+    const robots = await page.locator('meta[name="robots"]').evaluateAll((els) => els.map((e) => e.getAttribute("content") ?? ""))
+    expect(robots.length).toBeGreaterThan(0)
+    for (const content of robots) expect(content).toMatch(/noindex/)
   })
 }
 
