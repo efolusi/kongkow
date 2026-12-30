@@ -68,10 +68,13 @@ for (const [path, lang, home, h1] of [
     await expect(page.locator("html")).toHaveAttribute("lang", lang)
     await expect(page.locator("h1")).toHaveText(h1)
     await expect(page.locator("main .btn-primary")).toHaveAttribute("href", home)
-    // Next adds its own robots tag to a notFound() answer beside the page's; every one of them must say noindex.
-    const robots = await page.locator('meta[name="robots"]').evaluateAll((els) => els.map((e) => e.getAttribute("content") ?? ""))
-    expect(robots.length).toBeGreaterThan(0)
-    for (const content of robots) expect(content).toMatch(/noindex/)
+    // Next writes the one robots tag of a 404 answer; the page adds none of its own.
+    const robots = await page.locator('meta[name="robots"]').evaluateAll((els) => els.map((e) => e.getAttribute("content")))
+    expect(robots).toEqual(["noindex"])
+    // The same in the HTML as it is sent, before any script runs: that is what a crawler reads first.
+    const sent = (await (await page.request.get(path)).text()).match(/<meta name="robots"[^>]*>/g) ?? []
+    expect(sent).toHaveLength(1)
+    expect(sent[0]).toContain('content="noindex"')
   })
 }
 
