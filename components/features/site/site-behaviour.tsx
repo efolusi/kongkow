@@ -157,24 +157,12 @@ export function SiteBehaviour() {
     const observers: IntersectionObserver[] = []
     if (!reduce && "IntersectionObserver" in window) {
       root.classList.add("js-m")
-      const count = (el: HTMLElement) => {
-        const to = Number(el.dataset.count)
-        const t0 = performance.now()
-        const step = (now: number) => {
-          const p = Math.min(1, (now - t0) / 1200)
-          el.textContent = String(Math.round(to * (1 - (1 - p) ** 3)))
-          if (p < 1) requestAnimationFrame(step)
-        }
-        el.textContent = "0"
-        requestAnimationFrame(step)
-      }
       // A moment plays when it comes into view, rests on its finished frame, and plays again when it scrolls
       // back into view or when the pointer or the keyboard focus enters its section.
       const play = (el: Element) => {
         el.classList.remove("in")
         void (el as HTMLElement).offsetWidth
         el.classList.add("in")
-        if (el.matches(".mr-counter")) count(el as HTMLElement)
       }
       const io = new IntersectionObserver(
         (es) =>

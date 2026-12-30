@@ -118,9 +118,10 @@ describe.each(LANGS)("the output the site shows (%s)", (lang) => {
   const LINK = { masto: /^https:\/\/mastodon\.social\/@[^/\s]+\/\S+$/, bsky: /^https:\/\/bsky\.app\/profile\/[^/\s]+\/post\/\S+$/ }
   const lines = words(lang).filter((s) => / → (tg|masto|bsky|local) {2}/.test(s) && !/^sch_/.test(s))
 
-  it("is shown for the dry run and for the publish", () => {
+  // The demo ends on the scheduled send: nothing is shown as sent before the scheduler has run.
+  it("is shown for the dry run and for the scheduled publish", () => {
     expect(lines.some((l) => l.includes("would_publish"))).toBe(true)
-    expect(lines.some((l) => /  done  /.test(l))).toBe(true)
+    expect(lines.some((l) => /  scheduled  /.test(l))).toBe(true)
   })
 
   it.each(lines)("%s follows the release's format", (line) => {

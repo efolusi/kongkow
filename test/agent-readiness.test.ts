@@ -58,7 +58,8 @@ online("the served skill", () => {
 })
 
 // Every page folder under app/ (both language trees) is a public page; the sitemap must list each one,
-// except the states page, which is unlisted on purpose (lib/site/metadata.ts UNLISTED).
+// except the states page, which is unlisted on purpose (lib/site/metadata.ts UNLISTED), and a catch-all
+// route such as /id/[...missing], which only renders the not-found page.
 function pagePaths(dir: string, base: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name)
@@ -70,7 +71,7 @@ function pagePaths(dir: string, base: string): string[] {
 
 describe("sitemap", () => {
   it("lists every public page of the app routes", () => {
-    const routes = pagePaths(join(__dirname, "..", "app"), "").filter((p) => !/(^|\/)states$/.test(p))
+    const routes = pagePaths(join(__dirname, "..", "app"), "").filter((p) => !/(^|\/)states$/.test(p) && !/\/\[\.\.\./.test(p))
     expect([...PUBLIC_PATHS].sort()).toEqual([...new Set(routes)].sort())
   })
 })
