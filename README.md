@@ -20,7 +20,7 @@ and `languageCookie` (`@efolusi/meridian/lang`):
 Each page's canonical is the page itself; hreflang `en` names `/en/...`, `id` names `/id/...` and `x-default` names `/`.
 The language button is a plain link to the same page under the other prefix. The Worker keeps a `no-store` answer as
 it is (`worker.ts`; seen on a `wrangler dev` preview on 2026-12-30).
-The legal pages, in English and in Indonesian under `/id`, are the base text that every Efolusi product shares with
+The legal pages, in English under `/en` and in Indonesian under `/id`, are the base text that every Efolusi product shares with
 the Kongkow part joined into it. The base is copied, unchanged, into `lib/legal/base/` from efolusi/efolusi at one
 commit (named at the top of each copy; how to copy it again: `docs/legal-base.md` of that repository). The Kongkow
 part is `lib/legal/part-en.ts` and `part-id.ts`, and `lib/legal/pages.ts` joins the two.

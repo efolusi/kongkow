@@ -124,9 +124,9 @@ describe("pages of the retired hosted service", () => {
   it("redirect to what replaced them", async () => {
     const redirects = await nextConfig.redirects?.()
     expect(redirects).toEqual([
-      { source: "/data-deletion/status", destination: "/data-deletion", permanent: true },
-      { source: "/security-challenge", destination: "/terms#reports", permanent: true },
-      { source: "/security-challenge/:path*", destination: "/terms#reports", permanent: true },
+      { source: "/data-deletion/status", destination: "/en/data-deletion", permanent: true },
+      { source: "/security-challenge", destination: "/en/terms#reports", permanent: true },
+      { source: "/security-challenge/:path*", destination: "/en/terms#reports", permanent: true },
     ])
   })
 })

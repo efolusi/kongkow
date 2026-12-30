@@ -30,9 +30,9 @@ const nextConfig = {
   // readers now find the data deletion page and the security contact.
   async redirects() {
     return [
-      { source: "/data-deletion/status", destination: "/data-deletion", permanent: true },
-      { source: "/security-challenge", destination: "/terms#reports", permanent: true },
-      { source: "/security-challenge/:path*", destination: "/terms#reports", permanent: true },
+      { source: "/data-deletion/status", destination: "/en/data-deletion", permanent: true },
+      { source: "/security-challenge", destination: "/en/terms#reports", permanent: true },
+      { source: "/security-challenge/:path*", destination: "/en/terms#reports", permanent: true },
     ];
   },
   // Security headers (ZAP 10021, 10035, 10038, 10063, 90004). See docs/README.md.
