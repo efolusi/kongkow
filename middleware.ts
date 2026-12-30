@@ -1,4 +1,4 @@
-import { chooseLanguage, guessRedirectHeaders, languageCookie } from "@efolusi/meridian/lang"
+import { chooseLanguage, guessRedirectHeaders } from "@efolusi/meridian/lang"
 import { NextResponse, type NextRequest } from "next/server"
 
 /**
@@ -48,15 +48,8 @@ export function isRetiredPath(pathname: string): boolean {
  */
 export const LANGUAGE_PAGES = ["pricing", "compare", "docs", "download", "terms", "privacy", "data-deletion", "states"] as const
 
-/** A response that sets a cookie or depends on the reader is never kept by a shared cache. */
+/** The picker's answer depends on the reader, so no shared cache keeps it. */
 const PRIVATE = "private, no-store"
-
-/** The language a page path is written in, or null when it is not a site page. */
-export function languageOfPath(pathname: string): "en" | "id" | null {
-  const m = /^\/(en|id)(?:\/([^/]+))?$/.exec(pathname)
-  if (!m || (m[2] !== undefined && !(LANGUAGE_PAGES as readonly string[]).includes(m[2]))) return null
-  return m[1] as "en" | "id"
-}
 
 /** The English address of an old page address without a prefix (/pricing), or null. Built from the list, never from the path. */
 export function oldAddressTarget(pathname: string): string | null {
@@ -67,8 +60,9 @@ export function oldAddressTarget(pathname: string): string | null {
 /**
  * The language rule of every Efolusi site (Meridian's chooseLanguage) in address scheme B:
  * - /: the picker. 307 to /en or /id by the stored choice, then browser, then country, then English. Private.
- * - /en/... and /id/...: fixed pages that never redirect; reading one stores its language, only when it changes,
- *   and that answer is private.
+ * - /en/... and /id/...: fixed pages that never pass through here. Their answer never sets a cookie, so it is the
+ *   same for every reader and takes the page cache rule; the page's own script stores its language
+ *   (components/shared/root-document.tsx).
  * - an old address without a prefix (/pricing): a permanent 308 to /en/..., the same for every reader, so it may be cached.
  */
 export function languageAnswer(request: NextRequest): NextResponse | null {
@@ -82,15 +76,7 @@ export function languageAnswer(request: NextRequest): NextResponse | null {
   }
   const old = oldAddressTarget(pathname)
   if (old) return NextResponse.redirect(new URL(`${old}${search}`, request.url), 308)
-  const lang = languageOfPath(pathname)
-  if (!lang) return null
-  const choice = chooseLanguage(request)
-  const res = NextResponse.next()
-  if (choice.source !== "cookie" || choice.lang !== lang) {
-    res.headers.append("Set-Cookie", languageCookie(lang))
-    res.headers.set("Cache-Control", PRIVATE)
-  }
-  return res
+  return null
 }
 
 export function middleware(request: NextRequest) {
@@ -105,8 +91,8 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Next reads the matcher statically, so it is a literal; a test keeps it equal to APP_PREFIXES, RETIRED_PREFIXES
-  // and the language paths.
+  // Next reads the matcher statically, so it is a literal; a test keeps it equal to APP_PREFIXES, RETIRED_PREFIXES,
+  // the root picker and the old addresses without a prefix. The /en and /id pages do not pass through it.
   matcher: [
     "/publishing",
     "/publishing/:path*",
@@ -141,10 +127,6 @@ export const config = {
     "/sdk",
     "/sdk/:path*",
     "/",
-    "/en",
-    "/en/:path*",
-    "/id",
-    "/id/:path*",
     "/pricing",
     "/compare",
     "/docs",
