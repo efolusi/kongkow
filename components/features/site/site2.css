@@ -212,6 +212,9 @@
   .js-m [data-typing].in .reply-bar{opacity:1}
   .js-m [data-lock] .iso{transition:opacity 600ms var(--ease-enter),transform 600ms var(--ease-enter);opacity:.4;transform:scale(.98)}
   .js-m [data-lock].in .iso{opacity:1;transform:none}
+  /* the counted number rises into place; it always shows its true value, so no still picture catches it mid-count */
+  .js-m .mr-counter{display:inline-block;transform:translateY(.1em) scale(.94);transform-origin:50% 100%;transition:transform var(--dur-modal) var(--ease-enter)}
+  .js-m .mr-counter.in{transform:none}
   .blink .c::after{content:"";display:inline-block;width:.55em;height:1.1em;margin-inline-start:2px;vertical-align:text-bottom;background:var(--kk-green);animation:kk-caret 1s steps(1) 3 forwards}
 }
 @keyframes kk-type{0%,100%{opacity:1}}
@@ -331,3 +334,6 @@ main:has(> section.tone-dark:last-child) + .site-footer{margin-top:0}
 .matrix-hint{display:none;align-items:center;gap:var(--space-2);margin:var(--space-3) 0 0;color:var(--text-secondary);font-size:var(--text-sm)}
 .matrix-hint svg{width:16px;height:16px;flex-shrink:0;color:var(--kk-green)}
 @media (max-width:799px){.matrix-hint{display:flex}}
+/* compare at a phone's width: the table scrolls under a Kongkow column that stays at the end edge */
+@media (min-width:768px){.cmp-hint{display:none}}
+@media (max-width:767px){.cmp .us{position:sticky;inset-inline-end:0;z-index:1;background-color:var(--surface-card);background-image:linear-gradient(var(--accent-subtle),var(--accent-subtle));box-shadow:-10px 0 12px -10px rgb(0 0 0/.3)}}

@@ -1,5 +1,5 @@
 import { siteOrigin } from "../seo/hosts"
-import { REPO, TAG, VERSION } from "./design/copy.js"
+import { COMPANY, HOLDER, REPO, TAG, VERSION } from "./design/copy.js"
 import { pageMeta, pageName, pathOf, type SitePage } from "./render"
 import { updatedOf } from "./updated"
 import type { Lang } from "./words"
@@ -19,13 +19,13 @@ const ORGANIZATION = {
   "@type": "Organization",
   "@id": ORGANIZATION_ID,
   name: "Efolusi",
-  legalName: "PT Efolusi Dunia Teknologi",
+  legalName: COMPANY,
   url: "https://efolusi.com",
 }
 
 /** The JSON-LD of a page, serialised safely (`<` escaped, so no text can close the script tag). */
 /** The holder of the open-source command line, spelt as its LICENSE and README name him. */
-export const CLI_HOLDER = "Sugeng Agung Suganda"
+export const CLI_HOLDER = HOLDER
 /** The shared key of the holder across the Efolusi sites, as the shared JSON-LD shape sets it. */
 export const HOLDER_ID = "https://efolusi.com/#holder"
 const HOLDER = { "@type": "Person", "@id": HOLDER_ID, name: CLI_HOLDER } as const
