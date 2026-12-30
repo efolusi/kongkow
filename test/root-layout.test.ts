@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import EnglishLayout, { metadata as englishMetadata } from "../app/(en)/layout"
 import IndonesianLayout, { metadata as indonesianMetadata } from "../app/(id)/layout"
-import { HEAD_SCRIPT } from "../components/shared/root-document"
+import { HEAD_SCRIPT, langScript } from "../components/shared/root-document"
 import { ICON_VERSION } from "../lib/site/metadata"
 import { pageMeta } from "../lib/site/render"
 
@@ -33,6 +33,19 @@ describe("the root layouts", () => {
     expect(html.indexOf("<script>")).toBeLessThan(html.indexOf("<body"))
     expect(HEAD_SCRIPT).toContain('localStorage.getItem("kongkow_theme")')
     expect(HEAD_SCRIPT).toContain('classList.add("m-enter")')
+  })
+
+  it("remember the language of the page on the reader's side, only under their own prefix", () => {
+    expect(render(EnglishLayout)).toContain(langScript("en"))
+    expect(render(IndonesianLayout)).toContain(langScript("id"))
+    const written = (lang: "en" | "id", pathname: string) => {
+      const doc = { cookie: "" }
+      new Function("location", "document", langScript(lang))({ pathname }, doc)
+      return doc.cookie
+    }
+    expect(written("en", "/en")).toBe("lang=en; Path=/; Max-Age=31536000; SameSite=Lax; Secure")
+    expect(written("id", "/id/pricing")).toBe("lang=id; Path=/; Max-Age=31536000; SameSite=Lax; Secure")
+    for (const [lang, path] of [["en", "/"], ["en", "/english"], ["id", "/en/pricing"], ["id", "/idx"]] as const) expect(written(lang, path), path).toBe("")
   })
 
   it("name the shared favicon set with its version, and the manifest", () => {

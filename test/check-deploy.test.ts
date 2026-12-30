@@ -16,7 +16,7 @@ const HASHED = "public, max-age=31536000, immutable"
 const STATIC = "/_next/static/chunks/app-0a1b2c.js"
 
 /** One answer of the stand-in: a version's page, an error status, or a dropped connection. */
-type Answer = { sha: string; cacheControl?: string; status?: number; cfCacheStatus?: string } | "drop"
+type Answer = { sha: string; cacheControl?: string; status?: number; cfCacheStatus?: string; setCookie?: string } | "drop"
 /** Which answer the n-th request (counted from 1) for `path` gets. */
 type Route = (path: string, n: number) => Answer
 
@@ -47,6 +47,7 @@ async function site(route: Route): Promise<string> {
     }
     const headers: Record<string, string> = { "content-type": "text/html; charset=utf-8", "cache-control": answer.cacheControl ?? RULE }
     if (answer.cfCacheStatus) headers["cf-cache-status"] = answer.cfCacheStatus
+    if (answer.setCookie) headers["set-cookie"] = answer.setCookie
     response.writeHead(status, headers)
     response.end(`<!DOCTYPE html><html><head><meta name="release" content="${answer.sha}"/><script src="${STATIC}"></script></head><body>${path}</body></html>`)
   })
@@ -139,6 +140,12 @@ describe("the check after a deploy", () => {
     const yearLong = "s-maxage=31536000, stale-while-revalidate=2592000"
     await expect(run((path) => (path === "/id" ? { sha: NEW, cacheControl: yearLong } : newPage))).rejects.toThrow(
       `/id lacks the page cache rule: cache-control: ${yearLong}`,
+    )
+  })
+
+  it("fails when a new page sets a cookie", async () => {
+    await expect(run((path) => (path === "/en/pricing" ? { sha: NEW, setCookie: "lang=en; Path=/" } : newPage))).rejects.toThrow(
+      "/en/pricing sets a cookie: a page answer must carry no Set-Cookie",
     )
   })
 
