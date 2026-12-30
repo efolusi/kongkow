@@ -55,7 +55,7 @@ export function pageMetadata(page: SitePage, lang: Lang): Metadata {
     description,
     alternates: {
       canonical: pathOf(page, lang),
-      languages: { en: pathOf(page, "en"), id: pathOf(page, "id"), "x-default": pathOf(page, "en") },
+      languages: { en: pathOf(page, "en"), id: pathOf(page, "id"), "x-default": "/" },
     },
     openGraph: { type: "website", locale: OG_LOCALE[lang], url: pathOf(page, lang), siteName: "Kongkow", title, description, images: [card] },
     twitter: { card: "summary_large_image", title, description, images: [OG_PATHS[lang]] },

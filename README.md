@@ -4,16 +4,22 @@ The website of Kongkow, live at https://kongkow.efolusi.com: the landing page, p
 download page, the terms of service, the privacy notice and data deletion, plus `llms.txt`, `llms-full.txt`, a sitemap
 and the social cards. `/states` shows every control state and is not indexed. It is a Next.js site built with OpenNext and served by the Cloudflare Worker `kongkow` (`wrangler.jsonc`).
 
-The pages present the open-source command line (https://github.com/sgnd/kongkow). They are English at `/` and
-Indonesian at `/id`. Their text is in `lib/site/design/copy.js` and `lib/site/design/home2.js`, and every claim there must match the command line's
+The pages present the open-source command line (https://github.com/sgnd/kongkow). They are English under `/en` and
+Indonesian under `/id`. Their text is in `lib/site/design/copy.js` and `lib/site/design/home2.js`, and every claim there must match the command line's
 README, CHANGELOG or `--help`. Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is
 right on both and every page is prerendered at build time (no page reads the request).
-`middleware.ts` applies the language rule of every Efolusi site, with Meridian's `chooseLanguage` and
-`languageCookie` (`@efolusi/meridian/lang`): at `/`, a reader whose choice is Indonesian goes `307` to `/id`, the
-choice being the stored `lang` cookie, then the browser language, then the country, then English. `/en` and `/en/...`
-answer `308` to the same path without `/en` and store English, and the language button to English points there, so
-a reader who chose Indonesian is not sent back to `/id`. Reading a page stores its language when it changes. Every
-answer that depends on the reader or sets the cookie is `Cache-Control: private, no-store`, and the Worker keeps it (`worker.ts` leaves a `no-store` answer as it is; seen on a `wrangler dev` preview on 2026-12-30).
+`middleware.ts` applies the language rule of every Efolusi site in address scheme B, with Meridian's `chooseLanguage`
+and `languageCookie` (`@efolusi/meridian/lang`):
+
+| Address | Answer |
+|---|---|
+| `/` | The picker: `307` to `/en` or `/id`, by the stored `lang` cookie, then the browser language, then the country, then English; `Cache-Control: private, no-store` and `Vary: Cookie, Accept-Language` |
+| `/en/...`, `/id/...` | The page itself, never a redirect by reader; reading it stores its language when that changes, and that answer is `private, no-store` |
+| `/pricing`, `/docs`, ... (old, no prefix) | A permanent `308` to `/en/...` with the query kept, the same for every reader, so it may be cached |
+
+Each page's canonical is the page itself; hreflang `en` names `/en/...`, `id` names `/id/...` and `x-default` names `/`.
+The language button is a plain link to the same page under the other prefix. The Worker keeps a `no-store` answer as
+it is (`worker.ts`; seen on a `wrangler dev` preview on 2026-12-30).
 The legal pages, in English and in Indonesian under `/id`, are the base text that every Efolusi product shares with
 the Kongkow part joined into it. The base is copied, unchanged, into `lib/legal/base/` from efolusi/efolusi at one
 commit (named at the top of each copy; how to copy it again: `docs/legal-base.md` of that repository). The Kongkow
@@ -59,7 +65,7 @@ pnpm test
 pnpm preview    # builds with OpenNext and serves it with wrangler, the way Cloudflare runs it
 ```
 
-`pnpm test:browser` runs the browser tests in `e2e/` on the built site (`pnpm run build` first; it starts the site on port 4400 itself) in the installed Chrome, light and dark, English and Indonesian, at 1440, 1024, 768 and 390 px wide. They measure the layout rules: the channel tiles share their left edges, gaps and row heights, and LinkedIn shows its mark; the channel table's title, lead and table share one left edge and the Available rule spans its columns; table row dividers run through every column, tinted ones too; a badge stands at least 12 px above its heading and a control at least 16 px below the text before it; the questions list fills the content column. The header checks also read the theme button's name and tip before hydration and with JavaScript off, close the phone menu on a tap outside it, and no page (/, /id, /pricing, /docs) scrolls sideways at 320, 390 or 430 px, menu closed or open. CI runs them after the build, and a miss turns it red.
+`pnpm test:browser` runs the browser tests in `e2e/` on the built site (`pnpm run build` first; it starts the site on port 4400 itself) in the installed Chrome, light and dark, English and Indonesian, at 1440, 1024, 768 and 390 px wide. They measure the layout rules: the channel tiles share their left edges, gaps and row heights, and LinkedIn shows its mark; the channel table's title, lead and table share one left edge and the Available rule spans its columns; table row dividers run through every column, tinted ones too; a badge stands at least 12 px above its heading and a control at least 16 px below the text before it; the questions list fills the content column. The header checks also read the theme button's name and tip before hydration and with JavaScript off, close the phone menu on a tap outside it, and no page (/en, /id, /en/pricing, /en/docs) scrolls sideways at 320, 390 or 430 px, menu closed or open. CI runs them after the build, and a miss turns it red.
 
 ## Deploy
 
@@ -69,7 +75,7 @@ pnpm preview    # builds with OpenNext and serves it with wrangler, the way Clou
 `GET /healthz` answers `{"ok":true,"release":"<commit>"}` with `Cache-Control: no-store`, and every page carries the
 same commit in `<meta name="release">`. The commit is `GITHUB_SHA` of the build, or `dev` for a build outside CI.
 After a deploy, `tools/check-deploy.mjs` (the workflow's last step) waits until `/healthz` names the tag's commit,
-then until `/`, `/id`, `/pricing` and `/docs` each carry it, with the page cache rule and no Cloudflare cache in front.
+then until `/en`, `/id`, `/en/pricing` and `/en/docs` each carry it, with the page cache rule and no Cloudflare cache in front.
 
 ## License
 

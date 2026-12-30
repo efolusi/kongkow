@@ -62,8 +62,6 @@ describe.each(LEGAL_PAGES)("the %s page", (page) => {
     const paths = new Set([...PATHS, ...LEGAL_PAGES.flatMap((p) => Object.values(LEGAL_PATHS[p]))])
     const bad = [...html.matchAll(/<a\s[^>]*href="([^"]*)"/g)]
       .map((m) => m[1].replace(/&amp;/g, "&"))
-      // the middleware answers /en/... with a 308 to the same path without /en
-      .map((href) => (href.startsWith("/en/") ? href.slice(3) : href))
       .filter((href) => {
         if (href.startsWith("#")) return !ids.has(href.slice(1))
         if (href.startsWith("/")) {
@@ -84,7 +82,7 @@ describe.each(LEGAL_PAGES)("the %s page", (page) => {
     const other = lang === "en" ? "id" : "en"
     // the language button: to /id/... for Indonesian, to /en/... (a 308 to the English page) for English
     expect(html).toContain(`href="${switchOf(page, other)}"`)
-    expect(switchOf(page, other)).toBe(other === "id" ? LEGAL_PATHS[page].id : `/en${LEGAL_PATHS[page].en}`)
+    expect(switchOf(page, other)).toBe(LEGAL_PATHS[page][other])
     expect(html).toContain('<main id="main">')
   })
 
@@ -106,7 +104,7 @@ describe.each(LEGAL_PAGES)("the %s page", (page) => {
     expect(meta.title).toEqual({ absolute: LEGAL_DOCS[page][lang].meta.title })
     expect(meta.alternates?.canonical).toBe(LEGAL_PATHS[page][lang])
     expect(pathOf(page, lang)).toBe(LEGAL_PATHS[page][lang])
-    expect(meta.alternates?.languages).toEqual({ en: LEGAL_PATHS[page].en, id: LEGAL_PATHS[page].id, "x-default": LEGAL_PATHS[page].en })
+    expect(meta.alternates?.languages).toEqual({ en: LEGAL_PATHS[page].en, id: LEGAL_PATHS[page].id, "x-default": "/" })
   })
 })
 

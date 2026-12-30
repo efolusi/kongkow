@@ -115,8 +115,8 @@ describe("the Kongkow part, what it must say", () => {
     }
   })
 
-  it("serves the Indonesian pages under /id", () => {
+  it("serves English under /en and Indonesian under /id", () => {
     expect(id.termsPart.links).toEqual({ terms: "/id/terms", privacy: "/id/privacy" })
-    expect(en.termsPart.links).toEqual({ terms: "/terms", privacy: "/privacy" })
+    expect(en.termsPart.links).toEqual({ terms: "/en/terms", privacy: "/en/privacy" })
   })
 })

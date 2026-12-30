@@ -24,7 +24,7 @@ for (const [lang, path] of HOMES) for (const width of WIDTHS) {
 
 // Table row dividers: every cell of every body row but the last draws one, the same thickness across the row,
 // never dropped in a tinted column, and no quieter there than the plain divider.
-for (const path of ["/", "/compare", "/id/compare"]) {
+for (const path of ["/en", "/en/compare", "/id/compare"]) {
   test(`dividers ${path}`, async ({ page }) => {
     await open(page, path, 1440)
     const misses = await page.evaluate(() => {

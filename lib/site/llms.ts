@@ -34,7 +34,7 @@ export function llmsTxt(): string {
     "## Pages",
     "",
     ...PAGES.map(page),
-    `- Indonesian: every page under ${origin}/id`,
+    `- English: every page under ${origin}/en; Indonesian: every page under ${origin}/id; ${origin}/ picks one`,
     "",
     "## Docs",
     "",

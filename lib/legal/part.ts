@@ -48,9 +48,9 @@ export const LEGAL_PAGES = ["terms", "privacy", "data-deletion"] as const
 export type LegalPage = (typeof LEGAL_PAGES)[number]
 
 export const LEGAL_PATHS: Record<LegalPage, Record<Lang, string>> = {
-  terms: { en: "/terms", id: "/id/terms" },
-  privacy: { en: "/privacy", id: "/id/privacy" },
-  "data-deletion": { en: "/data-deletion", id: "/id/data-deletion" },
+  terms: { en: "/en/terms", id: "/id/terms" },
+  privacy: { en: "/en/privacy", id: "/id/privacy" },
+  "data-deletion": { en: "/en/data-deletion", id: "/id/data-deletion" },
 }
 
 export const BASE = { en: baseEn, id: baseId } as const

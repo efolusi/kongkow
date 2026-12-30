@@ -4,7 +4,7 @@ import { open } from "./helpers"
 // No page scrolls sideways on a phone: the document is exactly as wide as the window, with the phone menu
 // closed and open. The config hides scrollbars, so clientWidth is the window's width.
 
-const PATHS = ["/", "/id", "/pricing", "/docs"] as const
+const PATHS = ["/en", "/id", "/en/pricing", "/en/docs"] as const
 
 const widths = (page: Page) => page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }))
 

@@ -39,6 +39,9 @@ describe("the site's own origin", () => {
       const langs = e.alternates?.languages as Record<string, string>
       expect(Object.keys(langs)).toEqual(["en", "id", "x-default"])
       expect([langs.en, langs.id]).toContain(e.url)
+      expect(langs.en).toMatch(/^https:\/\/kongkow\.efolusi\.com\/en(\/|$)/)
+      expect(langs.id).toMatch(/^https:\/\/kongkow\.efolusi\.com\/id(\/|$)/)
+      expect(langs["x-default"]).toBe("https://kongkow.efolusi.com/")
     }
   })
 
