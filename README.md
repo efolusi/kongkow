@@ -8,13 +8,13 @@ The pages present the open-source command line (https://github.com/sgnd/kongkow)
 Indonesian under `/id`. Their text is in `lib/site/design/copy.js` and `lib/site/design/home2.js`, and every claim there must match the command line's
 README, CHANGELOG or `--help`. Each language has its own root layout, `app/(en)` and `app/(id)`, so `<html lang>` is
 right on both and every page is prerendered at build time (no page reads the request).
-`middleware.ts` applies the language rule of every Efolusi site in address scheme B, with Meridian's `chooseLanguage`
-and `languageCookie` (`@efolusi/meridian/lang`):
+`middleware.ts` applies the language rule of every Efolusi site in address scheme B, with Meridian's `chooseLanguage`,
+and the pages remember the reader's choice with its `languageCookie` (`@efolusi/meridian/lang`):
 
 | Address | Answer |
 |---|---|
 | `/` | The picker: `307` to `/en` or `/id`, by the stored `lang` cookie, then the browser language, then the country, then English; `Cache-Control: private, no-store` and `Vary: Cookie, Accept-Language` |
-| `/en/...`, `/id/...` | The page itself, never a redirect by reader; reading it stores its language when that changes, and that answer is `private, no-store` |
+| `/en/...`, `/id/...` | The page itself, never a redirect by reader and never a `Set-Cookie`, with the page cache rule; the page's own script writes the `lang` cookie (`components/shared/root-document.tsx`), so the next visit to `/` lands on it |
 | `/pricing`, `/docs`, ... (old, no prefix) | A permanent `308` to `/en/...` with the query kept, the same for every reader, so it may be cached |
 
 Each page's canonical is the page itself; hreflang `en` names `/en/...`, `id` names `/id/...` and `x-default` names `/`.

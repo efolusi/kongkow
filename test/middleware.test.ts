@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server"
 import { afterEach, describe, expect, it } from "vitest"
 import { SITE_PAGES } from "../lib/site/render"
-import { APP_PREFIXES, LANGUAGE_PAGES, RETIRED_PREFIXES, config, languageOfPath, middleware, oldAddressTarget } from "../middleware"
+import { APP_PREFIXES, LANGUAGE_PAGES, RETIRED_PREFIXES, config, middleware, oldAddressTarget } from "../middleware"
 
 afterEach(() => {
   delete process.env.NEXT_PUBLIC_APP_URL
@@ -33,7 +33,7 @@ describe("app routes while the app has no host", () => {
   it("matches exactly the app and retired prefixes, then the language paths", () => {
     expect(config.matcher).toEqual([
       ...[...APP_PREFIXES, ...RETIRED_PREFIXES].flatMap((p) => [p, `${p}/:path*`]),
-      "/", "/en", "/en/:path*", "/id", "/id/:path*",
+      "/",
       ...LANGUAGE_PAGES.map((p) => `/${p}`),
     ])
   })
@@ -104,25 +104,16 @@ describe("the language rule, address scheme B", () => {
       }
     })
 
-    it.each(pages)("%s stores its language privately, only when it changes", (path) => {
-      const lang = path.slice(1, 3)
-      const other = lang === "en" ? "id" : "en"
-      const first = run(path, { cookie: `lang=${other}` })
-      expect(cookieOf(first)).toBe(`lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`)
-      expect(first.headers.get("cache-control")).toBe("private, no-store")
-      const again = run(path, { cookie: `lang=${lang}` })
-      expect(cookieOf(again)).toBeNull()
-      expect(again.headers.get("cache-control")).toBeNull()
+    it.each(pages)("%s never sets a cookie and leaves the cache rule to the Worker, for any reader", (path) => {
+      for (const headers of <Record<string, string>[]>[{}, { cookie: "lang=en" }, { cookie: "lang=id" }, { "accept-language": "id-ID", "cf-ipcountry": "ID" }, { "accept-language": "en-US" }]) {
+        const res = run(path, headers)
+        expect(cookieOf(res), JSON.stringify(headers)).toBeNull()
+        expect(res.headers.get("cache-control"), JSON.stringify(headers)).toBeNull()
+      }
     })
 
-    it("knows the language of a path, and nothing else", () => {
-      expect(languageOfPath("/en")).toBe("en")
-      expect(languageOfPath("/en/terms")).toBe("en")
-      expect(languageOfPath("/id")).toBe("id")
-      expect(languageOfPath("/id/terms")).toBe("id")
-      for (const path of ["/", "/terms", "/en/", "/id/", "/en/settings", "/id/settings", "/en/pricing/x", "/idx", "/english"]) {
-        expect(languageOfPath(path), path).toBeNull()
-      }
+    it("does not route the pages through the middleware", () => {
+      for (const path of pages) expect(config.matcher.some((m) => m === path || m.startsWith(`/${path.slice(1, 3)}`)), path).toBe(false)
     })
   })
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { languageCookie } from "@efolusi/meridian/lang"
 import { preload } from "react-dom"
 import "@/app/globals.css"
 import { PRELOAD_FONTS } from "@/lib/fonts"
@@ -17,6 +18,16 @@ import type { Lang } from "@/lib/site/words"
 export const HEAD_SCRIPT = `(function(){var r=document.documentElement;try{var t=localStorage.getItem("kongkow_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";r.dataset.theme=t}catch(e){}r.classList.add("m-enter")})()`
 
 /**
+ * Remembers the language of the page being read, on the reader's side (the rule of every Efolusi site): the page's
+ * answer carries no Set-Cookie, so a cache may keep it, and this script writes the `lang` cookie that the root
+ * picker (middleware.ts) reads next time. Only on a page under the layout's own prefix, so a 404 writes nothing.
+ * The site's CSP allows inline scripts ('unsafe-inline', next.config.mjs), so no hash is needed.
+ */
+export function langScript(lang: Lang): string {
+  return `(function(){var p=location.pathname;if(p==="/${lang}"||p.indexOf("/${lang}/")===0)document.cookie=${JSON.stringify(languageCookie(lang))}})()`
+}
+
+/**
  * The <html> of every page. A root layout is a file, not a request: app/(en) and
  * app/(id) each pass their own language, so the language is part of the
  * prerendered page and nothing has to look at the request to write it.
@@ -29,6 +40,7 @@ export function RootDocument({ lang, children }: { lang: Lang; children: ReactNo
       {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: langScript(lang) }} />
       </head>
       <body>{children}</body>
     </html>

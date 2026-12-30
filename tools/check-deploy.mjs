@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The check after a deploy (.github/workflows/deploy.yml): the site serves the release that was just
 // deployed, every page is the page of that release, every page leaves with the page cache rule of
-// lib/seo/page-cache.ts, and no Cloudflare cache answered it, so no cache between the visitor and the Worker keeps
+// lib/seo/page-cache.ts and without Set-Cookie (the page's own script remembers the language), and no Cloudflare cache answered it, so no cache between the visitor and the Worker keeps
 // the old page. Then the unhashed files (the text files for agents and a share picture) carry the same rule, and one hashed file of the first page (under
 // /_next/static) carries the rule for hashed files of public/_headers.
 //
@@ -94,6 +94,7 @@ export async function checkDeploy({ site, sha, tries = TRIES, intervalMs = INTER
     })
     const rule = response.headers.get("cache-control") ?? ""
     if (!PAGE_CACHE_RULE.test(rule)) throw new Error(`${path} lacks the page cache rule: cache-control: ${rule}`)
+    if (response.headers.has("set-cookie")) throw new Error(`${path} sets a cookie: a page answer must carry no Set-Cookie`)
     log(`${path} is the page of ${sha}`)
   }
   // A file of the version before may still answer for a few seconds, with the old year-long rule: wait it out.
