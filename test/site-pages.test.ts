@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import nextConfig from "../next.config.mjs"
-import { T } from "../lib/site/design/copy.js"
+import { T, VERSION } from "../lib/site/design/copy.js"
 import { R2, cell, foldCell } from "../lib/site/design/home2.js"
 import { llmsFullTxt, llmsTxt } from "../lib/site/llms"
 import { pageMetadata } from "../lib/site/metadata"
@@ -245,7 +245,7 @@ describe("llms.txt", () => {
   it("names the release, the licence, the channels and every listed English page", () => {
     const text = llmsTxt()
     expect(text.startsWith("# Kongkow\n\n> ")).toBe(true)
-    expect(text).toContain("Version: v1.1.0")
+    expect(text).toContain(`Version: ${VERSION}`)
     expect(text).toContain("AGPL-3.0")
     expect(text).toContain("Telegram, Mastodon, Bluesky and a folder")
     for (const [page, lang] of LISTED.filter(([, l]) => l === "en")) expect(text).toContain(`https://kongkow.efolusi.com${pathOf(page, lang)})`)

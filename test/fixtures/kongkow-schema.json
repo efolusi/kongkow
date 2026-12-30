@@ -7,7 +7,7 @@
       {
         "path": "agent skill install",
         "use": "kongkow agent skill install",
-        "short": "Write the kongkow skill for Claude Code, Codex, Cursor and Gemini CLI",
+        "short": "Write the Kongkow skill for Claude Code, Codex, Cursor and Gemini CLI",
         "agent": "depends",
         "flags": [
           {
@@ -258,7 +258,12 @@
             "name": "protected",
             "type": "bool",
             "default": "false",
-            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check"
           },
           {
             "name": "slots",
@@ -297,7 +302,12 @@
             "name": "protected",
             "type": "bool",
             "default": "false",
-            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check; empty clears it"
           },
           {
             "name": "slots",
@@ -317,6 +327,44 @@
         ]
       },
       {
+        "path": "channel bluesky feed",
+        "use": "kongkow channel bluesky feed NAME",
+        "short": "Read the newest posts of the account's home timeline on bluesky; changes nothing",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "cursor",
+            "type": "string",
+            "usage": "the next_cursor of the page before, for older posts"
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "default": "20",
+            "usage": "how many posts, 1 to 40"
+          }
+        ],
+        "data": [
+          "action",
+          "channel",
+          "next_cursor",
+          "posts",
+          "posts[].author",
+          "posts[].author_name",
+          "posts[].by_page",
+          "posts[].content_warning",
+          "posts[].created_at",
+          "posts[].id",
+          "posts[].media_type",
+          "posts[].shared_by",
+          "posts[].text",
+          "posts[].url",
+          "provider",
+          "untrusted",
+          "warning"
+        ]
+      },
+      {
         "path": "channel bluesky info",
         "use": "kongkow channel bluesky info NAME",
         "short": "Read the account and its limits from the bluesky network; changes nothing",
@@ -325,14 +373,36 @@
         "data": [
           "account",
           "action",
+          "api_version",
+          "aspect_ratio",
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
           "channel",
+          "hashtags",
           "image_bytes",
+          "image_pixels",
+          "image_types",
           "images",
+          "mentions",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
           "provider",
           "publish_image_bytes",
           "publish_images",
           "publish_text_limit",
-          "text_limit"
+          "scopes",
+          "text_limit",
+          "token_expires_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "visibility",
+          "warning"
         ]
       },
       {
@@ -343,18 +413,101 @@
         "flags": [],
         "data": [
           "channels",
+          "channels[].account",
+          "channels[].account.id",
+          "channels[].account.username",
           "channels[].chat",
           "channels[].created_at",
           "channels[].credential",
           "channels[].dir",
+          "channels[].media_base",
+          "channels[].member",
           "channels[].name",
           "channels[].notes",
+          "channels[].page",
+          "channels[].page.id",
+          "channels[].page.name",
           "channels[].protected",
           "channels[].provider",
+          "channels[].reply_sends",
+          "channels[].reply_sends[].digest",
+          "channels[].reply_sends[].part",
+          "channels[].reply_sends[].part.check",
+          "channels[].reply_sends[].part.checked_at",
+          "channels[].reply_sends[].part.cid",
+          "channels[].reply_sends[].part.error",
+          "channels[].reply_sends[].part.first_tried_at",
+          "channels[].reply_sends[].part.handle_at",
+          "channels[].reply_sends[].part.key",
+          "channels[].reply_sends[].part.n",
+          "channels[].reply_sends[].part.path",
+          "channels[].reply_sends[].part.ref",
+          "channels[].reply_sends[].part.remote_id",
+          "channels[].reply_sends[].part.rkey",
+          "channels[].reply_sends[].part.sent_digest",
+          "channels[].reply_sends[].part.status",
+          "channels[].reply_sends[].part.tried_at",
+          "channels[].reply_sends[].part.url",
+          "channels[].reply_sends[].part.wait_until",
+          "channels[].reply_sends[].part.waits",
+          "channels[].reply_sends[].target",
           "channels[].server",
+          "channels[].signature",
           "channels[].slots",
           "channels[].tags",
-          "channels[].updated_at"
+          "channels[].updated_at",
+          "channels[].visibility"
+        ]
+      },
+      {
+        "path": "channel bluesky messages",
+        "use": "kongkow channel bluesky messages NAME",
+        "short": "Read the account's direct conversations on bluesky, or the messages of one; changes nothing",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "conversation",
+            "type": "string",
+            "usage": "the id of a conversation from the list, to read its messages"
+          },
+          {
+            "name": "cursor",
+            "type": "string",
+            "usage": "the next_cursor of the page before, for older ones"
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "default": "20",
+            "usage": "how many conversations or messages, 1 to 40"
+          }
+        ],
+        "data": [
+          "action",
+          "channel",
+          "conversation",
+          "conversations",
+          "conversations[].id",
+          "conversations[].last",
+          "conversations[].last.from",
+          "conversations[].last.from_name",
+          "conversations[].last.id",
+          "conversations[].last.sent_at",
+          "conversations[].last.text",
+          "conversations[].last.url",
+          "conversations[].unread",
+          "conversations[].with",
+          "messages",
+          "messages[].from",
+          "messages[].from_name",
+          "messages[].id",
+          "messages[].sent_at",
+          "messages[].text",
+          "messages[].url",
+          "next_cursor",
+          "provider",
+          "untrusted",
+          "warning"
         ]
       },
       {
@@ -384,41 +537,555 @@
         ]
       },
       {
+        "path": "channel bluesky reply",
+        "use": "kongkow channel bluesky reply NAME",
+        "short": "Answer a direct message or a comment on bluesky",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "comment",
+            "type": "string",
+            "usage": "the id of a comment under an own post, from `kongkow comments`"
+          },
+          {
+            "name": "conversation",
+            "type": "string",
+            "usage": "the id of the conversation, from `messages`"
+          },
+          {
+            "name": "resume",
+            "type": "bool",
+            "default": "false",
+            "usage": "with --comment: after a reply whose answer was lost, check again and send (a person only)"
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "usage": "the reply"
+          }
+        ],
+        "data": [
+          "action",
+          "channel",
+          "comment",
+          "conversation",
+          "id",
+          "provider",
+          "status",
+          "to",
+          "url"
+        ]
+      },
+      {
         "path": "channel bluesky show",
         "use": "kongkow channel bluesky show NAME",
         "short": "Show one bluesky channel; its credential by name, never a value",
         "agent": "allowed",
         "flags": [],
         "data": [
+          "account",
+          "account.id",
+          "account.username",
           "chat",
           "created_at",
           "credential",
           "dir",
           "groups",
+          "media_base",
+          "member",
           "name",
           "notes",
+          "page",
+          "page.id",
+          "page.name",
           "protected",
           "provider",
+          "reply_sends",
+          "reply_sends[].digest",
+          "reply_sends[].part",
+          "reply_sends[].part.check",
+          "reply_sends[].part.checked_at",
+          "reply_sends[].part.cid",
+          "reply_sends[].part.error",
+          "reply_sends[].part.first_tried_at",
+          "reply_sends[].part.handle_at",
+          "reply_sends[].part.key",
+          "reply_sends[].part.n",
+          "reply_sends[].part.path",
+          "reply_sends[].part.ref",
+          "reply_sends[].part.remote_id",
+          "reply_sends[].part.rkey",
+          "reply_sends[].part.sent_digest",
+          "reply_sends[].part.status",
+          "reply_sends[].part.tried_at",
+          "reply_sends[].part.url",
+          "reply_sends[].part.wait_until",
+          "reply_sends[].part.waits",
+          "reply_sends[].target",
           "server",
+          "signature",
           "slots",
           "tags",
-          "updated_at"
+          "updated_at",
+          "visibility"
         ]
       },
       {
         "path": "channel bluesky test",
         "use": "kongkow channel bluesky test NAME",
-        "short": "Check that the network answers and lets kongkow in; publishes nothing",
+        "short": "Check that the network answers and lets Kongkow in; publishes nothing",
         "agent": "allowed",
         "flags": [],
         "data": [
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
           "channel",
           "code",
           "detail",
           "error",
+          "member",
           "ok",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
           "provider",
-          "to"
+          "scopes",
+          "to",
+          "token_expires_at",
+          "token_refreshed_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "warning"
+        ]
+      },
+      {
+        "path": "channel facebook add",
+        "use": "kongkow channel facebook add NAME",
+        "short": "Add a facebook channel",
+        "agent": "refused",
+        "flags": [
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the token credential the channel logs in with"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel facebook edit",
+        "use": "kongkow channel facebook edit NAME",
+        "short": "Change some fields of a facebook channel",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the token credential the channel logs in with"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check; empty clears it"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00; empty clears them"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel facebook feed",
+        "use": "kongkow channel facebook feed NAME",
+        "short": "Read the newest posts of the Page's feed on facebook: its own, visitors' and those that tag it; changes nothing",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "cursor",
+            "type": "string",
+            "usage": "the next_cursor of the page before, for older posts"
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "default": "20",
+            "usage": "how many posts, 1 to 40"
+          }
+        ],
+        "data": [
+          "action",
+          "channel",
+          "next_cursor",
+          "posts",
+          "posts[].author",
+          "posts[].author_name",
+          "posts[].by_page",
+          "posts[].content_warning",
+          "posts[].created_at",
+          "posts[].id",
+          "posts[].media_type",
+          "posts[].shared_by",
+          "posts[].text",
+          "posts[].url",
+          "provider",
+          "untrusted",
+          "warning"
+        ]
+      },
+      {
+        "path": "channel facebook info",
+        "use": "kongkow channel facebook info NAME",
+        "short": "Read the account and its limits from the facebook network; changes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "account",
+          "action",
+          "api_version",
+          "aspect_ratio",
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
+          "channel",
+          "hashtags",
+          "image_bytes",
+          "image_pixels",
+          "image_types",
+          "images",
+          "mentions",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
+          "provider",
+          "publish_image_bytes",
+          "publish_images",
+          "publish_text_limit",
+          "scopes",
+          "text_limit",
+          "token_expires_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "visibility",
+          "warning"
+        ]
+      },
+      {
+        "path": "channel facebook list",
+        "use": "kongkow channel facebook list",
+        "short": "List the facebook channels",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "channels",
+          "channels[].account",
+          "channels[].account.id",
+          "channels[].account.username",
+          "channels[].chat",
+          "channels[].created_at",
+          "channels[].credential",
+          "channels[].dir",
+          "channels[].media_base",
+          "channels[].member",
+          "channels[].name",
+          "channels[].notes",
+          "channels[].page",
+          "channels[].page.id",
+          "channels[].page.name",
+          "channels[].protected",
+          "channels[].provider",
+          "channels[].reply_sends",
+          "channels[].reply_sends[].digest",
+          "channels[].reply_sends[].part",
+          "channels[].reply_sends[].part.check",
+          "channels[].reply_sends[].part.checked_at",
+          "channels[].reply_sends[].part.cid",
+          "channels[].reply_sends[].part.error",
+          "channels[].reply_sends[].part.first_tried_at",
+          "channels[].reply_sends[].part.handle_at",
+          "channels[].reply_sends[].part.key",
+          "channels[].reply_sends[].part.n",
+          "channels[].reply_sends[].part.path",
+          "channels[].reply_sends[].part.ref",
+          "channels[].reply_sends[].part.remote_id",
+          "channels[].reply_sends[].part.rkey",
+          "channels[].reply_sends[].part.sent_digest",
+          "channels[].reply_sends[].part.status",
+          "channels[].reply_sends[].part.tried_at",
+          "channels[].reply_sends[].part.url",
+          "channels[].reply_sends[].part.wait_until",
+          "channels[].reply_sends[].part.waits",
+          "channels[].reply_sends[].target",
+          "channels[].server",
+          "channels[].signature",
+          "channels[].slots",
+          "channels[].tags",
+          "channels[].updated_at",
+          "channels[].visibility"
+        ]
+      },
+      {
+        "path": "channel facebook messages",
+        "use": "kongkow channel facebook messages NAME",
+        "short": "Read the account's direct conversations on facebook, or the messages of one; changes nothing",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "conversation",
+            "type": "string",
+            "usage": "the id of a conversation from the list, to read its messages"
+          },
+          {
+            "name": "cursor",
+            "type": "string",
+            "usage": "the next_cursor of the page before, for older ones"
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "default": "20",
+            "usage": "how many conversations or messages, 1 to 40"
+          }
+        ],
+        "data": [
+          "action",
+          "channel",
+          "conversation",
+          "conversations",
+          "conversations[].id",
+          "conversations[].last",
+          "conversations[].last.from",
+          "conversations[].last.from_name",
+          "conversations[].last.id",
+          "conversations[].last.sent_at",
+          "conversations[].last.text",
+          "conversations[].last.url",
+          "conversations[].unread",
+          "conversations[].with",
+          "messages",
+          "messages[].from",
+          "messages[].from_name",
+          "messages[].id",
+          "messages[].sent_at",
+          "messages[].text",
+          "messages[].url",
+          "next_cursor",
+          "provider",
+          "untrusted",
+          "warning"
+        ]
+      },
+      {
+        "path": "channel facebook remove",
+        "use": "kongkow channel facebook remove NAME",
+        "short": "Forget a facebook channel and cancel its pending scheduled items; the account is not touched",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "cancelled",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel facebook rename",
+        "use": "kongkow channel facebook rename NAME NEW",
+        "short": "Rename a facebook channel in every scheduled item and group",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "name",
+          "new",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel facebook reply",
+        "use": "kongkow channel facebook reply NAME",
+        "short": "Answer a direct message or a comment on facebook",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "comment",
+            "type": "string",
+            "usage": "the id of a comment under an own post, from `kongkow comments`"
+          },
+          {
+            "name": "conversation",
+            "type": "string",
+            "usage": "the id of the conversation, from `messages`"
+          },
+          {
+            "name": "resume",
+            "type": "bool",
+            "default": "false",
+            "usage": "with --comment: after a reply whose answer was lost, check again and send (a person only)"
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "usage": "the reply"
+          }
+        ],
+        "data": [
+          "action",
+          "channel",
+          "comment",
+          "conversation",
+          "id",
+          "provider",
+          "status",
+          "to",
+          "url"
+        ]
+      },
+      {
+        "path": "channel facebook show",
+        "use": "kongkow channel facebook show NAME",
+        "short": "Show one facebook channel; its credential by name, never a value",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "account",
+          "account.id",
+          "account.username",
+          "chat",
+          "created_at",
+          "credential",
+          "dir",
+          "groups",
+          "media_base",
+          "member",
+          "name",
+          "notes",
+          "page",
+          "page.id",
+          "page.name",
+          "protected",
+          "provider",
+          "reply_sends",
+          "reply_sends[].digest",
+          "reply_sends[].part",
+          "reply_sends[].part.check",
+          "reply_sends[].part.checked_at",
+          "reply_sends[].part.cid",
+          "reply_sends[].part.error",
+          "reply_sends[].part.first_tried_at",
+          "reply_sends[].part.handle_at",
+          "reply_sends[].part.key",
+          "reply_sends[].part.n",
+          "reply_sends[].part.path",
+          "reply_sends[].part.ref",
+          "reply_sends[].part.remote_id",
+          "reply_sends[].part.rkey",
+          "reply_sends[].part.sent_digest",
+          "reply_sends[].part.status",
+          "reply_sends[].part.tried_at",
+          "reply_sends[].part.url",
+          "reply_sends[].part.wait_until",
+          "reply_sends[].part.waits",
+          "reply_sends[].target",
+          "server",
+          "signature",
+          "slots",
+          "tags",
+          "updated_at",
+          "visibility"
+        ]
+      },
+      {
+        "path": "channel facebook test",
+        "use": "kongkow channel facebook test NAME",
+        "short": "Check that the network answers and lets Kongkow in; publishes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
+          "channel",
+          "code",
+          "detail",
+          "error",
+          "member",
+          "ok",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
+          "provider",
+          "scopes",
+          "to",
+          "token_expires_at",
+          "token_refreshed_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "warning"
         ]
       },
       {
@@ -441,7 +1108,12 @@
             "name": "protected",
             "type": "bool",
             "default": "false",
-            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check"
           },
           {
             "name": "slots",
@@ -480,7 +1152,12 @@
             "name": "protected",
             "type": "bool",
             "default": "false",
-            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check; empty clears it"
           },
           {
             "name": "slots",
@@ -507,18 +1184,50 @@
         "flags": [],
         "data": [
           "channels",
+          "channels[].account",
+          "channels[].account.id",
+          "channels[].account.username",
           "channels[].chat",
           "channels[].created_at",
           "channels[].credential",
           "channels[].dir",
+          "channels[].media_base",
+          "channels[].member",
           "channels[].name",
           "channels[].notes",
+          "channels[].page",
+          "channels[].page.id",
+          "channels[].page.name",
           "channels[].protected",
           "channels[].provider",
+          "channels[].reply_sends",
+          "channels[].reply_sends[].digest",
+          "channels[].reply_sends[].part",
+          "channels[].reply_sends[].part.check",
+          "channels[].reply_sends[].part.checked_at",
+          "channels[].reply_sends[].part.cid",
+          "channels[].reply_sends[].part.error",
+          "channels[].reply_sends[].part.first_tried_at",
+          "channels[].reply_sends[].part.handle_at",
+          "channels[].reply_sends[].part.key",
+          "channels[].reply_sends[].part.n",
+          "channels[].reply_sends[].part.path",
+          "channels[].reply_sends[].part.ref",
+          "channels[].reply_sends[].part.remote_id",
+          "channels[].reply_sends[].part.rkey",
+          "channels[].reply_sends[].part.sent_digest",
+          "channels[].reply_sends[].part.status",
+          "channels[].reply_sends[].part.tried_at",
+          "channels[].reply_sends[].part.url",
+          "channels[].reply_sends[].part.wait_until",
+          "channels[].reply_sends[].part.waits",
+          "channels[].reply_sends[].target",
           "channels[].server",
+          "channels[].signature",
           "channels[].slots",
           "channels[].tags",
-          "channels[].updated_at"
+          "channels[].updated_at",
+          "channels[].visibility"
         ]
       },
       {
@@ -554,35 +1263,825 @@
         "agent": "allowed",
         "flags": [],
         "data": [
+          "account",
+          "account.id",
+          "account.username",
           "chat",
           "created_at",
           "credential",
           "dir",
           "groups",
+          "media_base",
+          "member",
           "name",
           "notes",
+          "page",
+          "page.id",
+          "page.name",
           "protected",
           "provider",
+          "reply_sends",
+          "reply_sends[].digest",
+          "reply_sends[].part",
+          "reply_sends[].part.check",
+          "reply_sends[].part.checked_at",
+          "reply_sends[].part.cid",
+          "reply_sends[].part.error",
+          "reply_sends[].part.first_tried_at",
+          "reply_sends[].part.handle_at",
+          "reply_sends[].part.key",
+          "reply_sends[].part.n",
+          "reply_sends[].part.path",
+          "reply_sends[].part.ref",
+          "reply_sends[].part.remote_id",
+          "reply_sends[].part.rkey",
+          "reply_sends[].part.sent_digest",
+          "reply_sends[].part.status",
+          "reply_sends[].part.tried_at",
+          "reply_sends[].part.url",
+          "reply_sends[].part.wait_until",
+          "reply_sends[].part.waits",
+          "reply_sends[].target",
           "server",
+          "signature",
           "slots",
           "tags",
-          "updated_at"
+          "updated_at",
+          "visibility"
         ]
       },
       {
         "path": "channel file test",
         "use": "kongkow channel file test NAME",
-        "short": "Check that the folder is there and kongkow may write in it",
+        "short": "Check that the folder is there and Kongkow may write in it",
         "agent": "allowed",
         "flags": [],
         "data": [
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
           "channel",
           "code",
           "detail",
           "error",
+          "member",
           "ok",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
           "provider",
-          "to"
+          "scopes",
+          "to",
+          "token_expires_at",
+          "token_refreshed_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "warning"
+        ]
+      },
+      {
+        "path": "channel instagram add",
+        "use": "kongkow channel instagram add NAME",
+        "short": "Add a instagram channel",
+        "agent": "refused",
+        "flags": [
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the token credential the channel logs in with"
+          },
+          {
+            "name": "media-base",
+            "type": "string",
+            "usage": "the public https folder your images are already in, like https://media.example.com/k/; Instagram fetches each image from there"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel instagram edit",
+        "use": "kongkow channel instagram edit NAME",
+        "short": "Change some fields of a instagram channel",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the token credential the channel logs in with"
+          },
+          {
+            "name": "media-base",
+            "type": "string",
+            "usage": "the public https folder your images are already in, like https://media.example.com/k/; Instagram fetches each image from there"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check; empty clears it"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00; empty clears them"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel instagram feed",
+        "use": "kongkow channel instagram feed NAME",
+        "short": "Read the newest posts of the account's own media on instagram; changes nothing",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "cursor",
+            "type": "string",
+            "usage": "the next_cursor of the page before, for older posts"
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "default": "20",
+            "usage": "how many posts, 1 to 40"
+          }
+        ],
+        "data": [
+          "action",
+          "channel",
+          "next_cursor",
+          "posts",
+          "posts[].author",
+          "posts[].author_name",
+          "posts[].by_page",
+          "posts[].content_warning",
+          "posts[].created_at",
+          "posts[].id",
+          "posts[].media_type",
+          "posts[].shared_by",
+          "posts[].text",
+          "posts[].url",
+          "provider",
+          "untrusted",
+          "warning"
+        ]
+      },
+      {
+        "path": "channel instagram info",
+        "use": "kongkow channel instagram info NAME",
+        "short": "Read the account and its limits from the instagram network; changes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "account",
+          "action",
+          "api_version",
+          "aspect_ratio",
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
+          "channel",
+          "hashtags",
+          "image_bytes",
+          "image_pixels",
+          "image_types",
+          "images",
+          "mentions",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
+          "provider",
+          "publish_image_bytes",
+          "publish_images",
+          "publish_text_limit",
+          "scopes",
+          "text_limit",
+          "token_expires_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "visibility",
+          "warning"
+        ]
+      },
+      {
+        "path": "channel instagram list",
+        "use": "kongkow channel instagram list",
+        "short": "List the instagram channels",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "channels",
+          "channels[].account",
+          "channels[].account.id",
+          "channels[].account.username",
+          "channels[].chat",
+          "channels[].created_at",
+          "channels[].credential",
+          "channels[].dir",
+          "channels[].media_base",
+          "channels[].member",
+          "channels[].name",
+          "channels[].notes",
+          "channels[].page",
+          "channels[].page.id",
+          "channels[].page.name",
+          "channels[].protected",
+          "channels[].provider",
+          "channels[].reply_sends",
+          "channels[].reply_sends[].digest",
+          "channels[].reply_sends[].part",
+          "channels[].reply_sends[].part.check",
+          "channels[].reply_sends[].part.checked_at",
+          "channels[].reply_sends[].part.cid",
+          "channels[].reply_sends[].part.error",
+          "channels[].reply_sends[].part.first_tried_at",
+          "channels[].reply_sends[].part.handle_at",
+          "channels[].reply_sends[].part.key",
+          "channels[].reply_sends[].part.n",
+          "channels[].reply_sends[].part.path",
+          "channels[].reply_sends[].part.ref",
+          "channels[].reply_sends[].part.remote_id",
+          "channels[].reply_sends[].part.rkey",
+          "channels[].reply_sends[].part.sent_digest",
+          "channels[].reply_sends[].part.status",
+          "channels[].reply_sends[].part.tried_at",
+          "channels[].reply_sends[].part.url",
+          "channels[].reply_sends[].part.wait_until",
+          "channels[].reply_sends[].part.waits",
+          "channels[].reply_sends[].target",
+          "channels[].server",
+          "channels[].signature",
+          "channels[].slots",
+          "channels[].tags",
+          "channels[].updated_at",
+          "channels[].visibility"
+        ]
+      },
+      {
+        "path": "channel instagram messages",
+        "use": "kongkow channel instagram messages NAME",
+        "short": "Read the account's direct conversations on instagram, or the messages of one; changes nothing",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "conversation",
+            "type": "string",
+            "usage": "the id of a conversation from the list, to read its messages"
+          },
+          {
+            "name": "cursor",
+            "type": "string",
+            "usage": "the next_cursor of the page before, for older ones"
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "default": "20",
+            "usage": "how many conversations or messages, 1 to 40"
+          }
+        ],
+        "data": [
+          "action",
+          "channel",
+          "conversation",
+          "conversations",
+          "conversations[].id",
+          "conversations[].last",
+          "conversations[].last.from",
+          "conversations[].last.from_name",
+          "conversations[].last.id",
+          "conversations[].last.sent_at",
+          "conversations[].last.text",
+          "conversations[].last.url",
+          "conversations[].unread",
+          "conversations[].with",
+          "messages",
+          "messages[].from",
+          "messages[].from_name",
+          "messages[].id",
+          "messages[].sent_at",
+          "messages[].text",
+          "messages[].url",
+          "next_cursor",
+          "provider",
+          "untrusted",
+          "warning"
+        ]
+      },
+      {
+        "path": "channel instagram remove",
+        "use": "kongkow channel instagram remove NAME",
+        "short": "Forget a instagram channel and cancel its pending scheduled items; the account is not touched",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "cancelled",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel instagram rename",
+        "use": "kongkow channel instagram rename NAME NEW",
+        "short": "Rename a instagram channel in every scheduled item and group",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "name",
+          "new",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel instagram reply",
+        "use": "kongkow channel instagram reply NAME",
+        "short": "Answer a direct message or a comment on instagram",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "comment",
+            "type": "string",
+            "usage": "the id of a comment under an own post, from `kongkow comments`"
+          },
+          {
+            "name": "conversation",
+            "type": "string",
+            "usage": "the id of the conversation, from `messages`"
+          },
+          {
+            "name": "resume",
+            "type": "bool",
+            "default": "false",
+            "usage": "with --comment: after a reply whose answer was lost, check again and send (a person only)"
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "usage": "the reply"
+          }
+        ],
+        "data": [
+          "action",
+          "channel",
+          "comment",
+          "conversation",
+          "id",
+          "provider",
+          "status",
+          "to",
+          "url"
+        ]
+      },
+      {
+        "path": "channel instagram show",
+        "use": "kongkow channel instagram show NAME",
+        "short": "Show one instagram channel; its credential by name, never a value",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "account",
+          "account.id",
+          "account.username",
+          "chat",
+          "created_at",
+          "credential",
+          "dir",
+          "groups",
+          "media_base",
+          "member",
+          "name",
+          "notes",
+          "page",
+          "page.id",
+          "page.name",
+          "protected",
+          "provider",
+          "reply_sends",
+          "reply_sends[].digest",
+          "reply_sends[].part",
+          "reply_sends[].part.check",
+          "reply_sends[].part.checked_at",
+          "reply_sends[].part.cid",
+          "reply_sends[].part.error",
+          "reply_sends[].part.first_tried_at",
+          "reply_sends[].part.handle_at",
+          "reply_sends[].part.key",
+          "reply_sends[].part.n",
+          "reply_sends[].part.path",
+          "reply_sends[].part.ref",
+          "reply_sends[].part.remote_id",
+          "reply_sends[].part.rkey",
+          "reply_sends[].part.sent_digest",
+          "reply_sends[].part.status",
+          "reply_sends[].part.tried_at",
+          "reply_sends[].part.url",
+          "reply_sends[].part.wait_until",
+          "reply_sends[].part.waits",
+          "reply_sends[].target",
+          "server",
+          "signature",
+          "slots",
+          "tags",
+          "updated_at",
+          "visibility"
+        ]
+      },
+      {
+        "path": "channel instagram test",
+        "use": "kongkow channel instagram test NAME",
+        "short": "Check that the network answers and lets Kongkow in; publishes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
+          "channel",
+          "code",
+          "detail",
+          "error",
+          "member",
+          "ok",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
+          "provider",
+          "scopes",
+          "to",
+          "token_expires_at",
+          "token_refreshed_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "warning"
+        ]
+      },
+      {
+        "path": "channel linkedin add",
+        "use": "kongkow channel linkedin add NAME",
+        "short": "Add a linkedin channel",
+        "agent": "refused",
+        "flags": [
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the token credential the channel logs in with"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          },
+          {
+            "name": "visibility",
+            "type": "string",
+            "usage": "who sees each post: public or connections (public when absent)"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel linkedin edit",
+        "use": "kongkow channel linkedin edit NAME",
+        "short": "Change some fields of a linkedin channel",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the token credential the channel logs in with"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check; empty clears it"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00; empty clears them"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          },
+          {
+            "name": "visibility",
+            "type": "string",
+            "usage": "who sees each post: public or connections (public when absent)"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel linkedin info",
+        "use": "kongkow channel linkedin info NAME",
+        "short": "Read the account and its limits from the linkedin network; changes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "account",
+          "action",
+          "api_version",
+          "aspect_ratio",
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
+          "channel",
+          "hashtags",
+          "image_bytes",
+          "image_pixels",
+          "image_types",
+          "images",
+          "mentions",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
+          "provider",
+          "publish_image_bytes",
+          "publish_images",
+          "publish_text_limit",
+          "scopes",
+          "text_limit",
+          "token_expires_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "visibility",
+          "warning"
+        ]
+      },
+      {
+        "path": "channel linkedin list",
+        "use": "kongkow channel linkedin list",
+        "short": "List the linkedin channels",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "channels",
+          "channels[].account",
+          "channels[].account.id",
+          "channels[].account.username",
+          "channels[].chat",
+          "channels[].created_at",
+          "channels[].credential",
+          "channels[].dir",
+          "channels[].media_base",
+          "channels[].member",
+          "channels[].name",
+          "channels[].notes",
+          "channels[].page",
+          "channels[].page.id",
+          "channels[].page.name",
+          "channels[].protected",
+          "channels[].provider",
+          "channels[].reply_sends",
+          "channels[].reply_sends[].digest",
+          "channels[].reply_sends[].part",
+          "channels[].reply_sends[].part.check",
+          "channels[].reply_sends[].part.checked_at",
+          "channels[].reply_sends[].part.cid",
+          "channels[].reply_sends[].part.error",
+          "channels[].reply_sends[].part.first_tried_at",
+          "channels[].reply_sends[].part.handle_at",
+          "channels[].reply_sends[].part.key",
+          "channels[].reply_sends[].part.n",
+          "channels[].reply_sends[].part.path",
+          "channels[].reply_sends[].part.ref",
+          "channels[].reply_sends[].part.remote_id",
+          "channels[].reply_sends[].part.rkey",
+          "channels[].reply_sends[].part.sent_digest",
+          "channels[].reply_sends[].part.status",
+          "channels[].reply_sends[].part.tried_at",
+          "channels[].reply_sends[].part.url",
+          "channels[].reply_sends[].part.wait_until",
+          "channels[].reply_sends[].part.waits",
+          "channels[].reply_sends[].target",
+          "channels[].server",
+          "channels[].signature",
+          "channels[].slots",
+          "channels[].tags",
+          "channels[].updated_at",
+          "channels[].visibility"
+        ]
+      },
+      {
+        "path": "channel linkedin remove",
+        "use": "kongkow channel linkedin remove NAME",
+        "short": "Forget a linkedin channel and cancel its pending scheduled items; the account is not touched",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "cancelled",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel linkedin rename",
+        "use": "kongkow channel linkedin rename NAME NEW",
+        "short": "Rename a linkedin channel in every scheduled item and group",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "name",
+          "new",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel linkedin show",
+        "use": "kongkow channel linkedin show NAME",
+        "short": "Show one linkedin channel; its credential by name, never a value",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "account",
+          "account.id",
+          "account.username",
+          "chat",
+          "created_at",
+          "credential",
+          "dir",
+          "groups",
+          "media_base",
+          "member",
+          "name",
+          "notes",
+          "page",
+          "page.id",
+          "page.name",
+          "protected",
+          "provider",
+          "reply_sends",
+          "reply_sends[].digest",
+          "reply_sends[].part",
+          "reply_sends[].part.check",
+          "reply_sends[].part.checked_at",
+          "reply_sends[].part.cid",
+          "reply_sends[].part.error",
+          "reply_sends[].part.first_tried_at",
+          "reply_sends[].part.handle_at",
+          "reply_sends[].part.key",
+          "reply_sends[].part.n",
+          "reply_sends[].part.path",
+          "reply_sends[].part.ref",
+          "reply_sends[].part.remote_id",
+          "reply_sends[].part.rkey",
+          "reply_sends[].part.sent_digest",
+          "reply_sends[].part.status",
+          "reply_sends[].part.tried_at",
+          "reply_sends[].part.url",
+          "reply_sends[].part.wait_until",
+          "reply_sends[].part.waits",
+          "reply_sends[].target",
+          "server",
+          "signature",
+          "slots",
+          "tags",
+          "updated_at",
+          "visibility"
+        ]
+      },
+      {
+        "path": "channel linkedin test",
+        "use": "kongkow channel linkedin test NAME",
+        "short": "Check that the network answers and lets Kongkow in; publishes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
+          "channel",
+          "code",
+          "detail",
+          "error",
+          "member",
+          "ok",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
+          "provider",
+          "scopes",
+          "to",
+          "token_expires_at",
+          "token_refreshed_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "warning"
         ]
       },
       {
@@ -605,12 +2104,17 @@
             "name": "protected",
             "type": "bool",
             "default": "false",
-            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
           },
           {
             "name": "server",
             "type": "string",
             "usage": "the instance, like https://mastodon.social (https only)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check"
           },
           {
             "name": "slots",
@@ -649,12 +2153,17 @@
             "name": "protected",
             "type": "bool",
             "default": "false",
-            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
           },
           {
             "name": "server",
             "type": "string",
             "usage": "the instance, like https://mastodon.social (https only)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check; empty clears it"
           },
           {
             "name": "slots",
@@ -674,6 +2183,44 @@
         ]
       },
       {
+        "path": "channel mastodon feed",
+        "use": "kongkow channel mastodon feed NAME",
+        "short": "Read the newest posts of the account's home timeline on mastodon; changes nothing",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "cursor",
+            "type": "string",
+            "usage": "the next_cursor of the page before, for older posts"
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "default": "20",
+            "usage": "how many posts, 1 to 40"
+          }
+        ],
+        "data": [
+          "action",
+          "channel",
+          "next_cursor",
+          "posts",
+          "posts[].author",
+          "posts[].author_name",
+          "posts[].by_page",
+          "posts[].content_warning",
+          "posts[].created_at",
+          "posts[].id",
+          "posts[].media_type",
+          "posts[].shared_by",
+          "posts[].text",
+          "posts[].url",
+          "provider",
+          "untrusted",
+          "warning"
+        ]
+      },
+      {
         "path": "channel mastodon info",
         "use": "kongkow channel mastodon info NAME",
         "short": "Read the account and its limits from the mastodon network; changes nothing",
@@ -682,14 +2229,36 @@
         "data": [
           "account",
           "action",
+          "api_version",
+          "aspect_ratio",
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
           "channel",
+          "hashtags",
           "image_bytes",
+          "image_pixels",
+          "image_types",
           "images",
+          "mentions",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
           "provider",
           "publish_image_bytes",
           "publish_images",
           "publish_text_limit",
-          "text_limit"
+          "scopes",
+          "text_limit",
+          "token_expires_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "visibility",
+          "warning"
         ]
       },
       {
@@ -700,18 +2269,101 @@
         "flags": [],
         "data": [
           "channels",
+          "channels[].account",
+          "channels[].account.id",
+          "channels[].account.username",
           "channels[].chat",
           "channels[].created_at",
           "channels[].credential",
           "channels[].dir",
+          "channels[].media_base",
+          "channels[].member",
           "channels[].name",
           "channels[].notes",
+          "channels[].page",
+          "channels[].page.id",
+          "channels[].page.name",
           "channels[].protected",
           "channels[].provider",
+          "channels[].reply_sends",
+          "channels[].reply_sends[].digest",
+          "channels[].reply_sends[].part",
+          "channels[].reply_sends[].part.check",
+          "channels[].reply_sends[].part.checked_at",
+          "channels[].reply_sends[].part.cid",
+          "channels[].reply_sends[].part.error",
+          "channels[].reply_sends[].part.first_tried_at",
+          "channels[].reply_sends[].part.handle_at",
+          "channels[].reply_sends[].part.key",
+          "channels[].reply_sends[].part.n",
+          "channels[].reply_sends[].part.path",
+          "channels[].reply_sends[].part.ref",
+          "channels[].reply_sends[].part.remote_id",
+          "channels[].reply_sends[].part.rkey",
+          "channels[].reply_sends[].part.sent_digest",
+          "channels[].reply_sends[].part.status",
+          "channels[].reply_sends[].part.tried_at",
+          "channels[].reply_sends[].part.url",
+          "channels[].reply_sends[].part.wait_until",
+          "channels[].reply_sends[].part.waits",
+          "channels[].reply_sends[].target",
           "channels[].server",
+          "channels[].signature",
           "channels[].slots",
           "channels[].tags",
-          "channels[].updated_at"
+          "channels[].updated_at",
+          "channels[].visibility"
+        ]
+      },
+      {
+        "path": "channel mastodon messages",
+        "use": "kongkow channel mastodon messages NAME",
+        "short": "Read the account's direct conversations on mastodon, or the messages of one; changes nothing",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "conversation",
+            "type": "string",
+            "usage": "the id of a conversation from the list, to read its messages"
+          },
+          {
+            "name": "cursor",
+            "type": "string",
+            "usage": "the next_cursor of the page before, for older ones"
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "default": "20",
+            "usage": "how many conversations or messages, 1 to 40"
+          }
+        ],
+        "data": [
+          "action",
+          "channel",
+          "conversation",
+          "conversations",
+          "conversations[].id",
+          "conversations[].last",
+          "conversations[].last.from",
+          "conversations[].last.from_name",
+          "conversations[].last.id",
+          "conversations[].last.sent_at",
+          "conversations[].last.text",
+          "conversations[].last.url",
+          "conversations[].unread",
+          "conversations[].with",
+          "messages",
+          "messages[].from",
+          "messages[].from_name",
+          "messages[].id",
+          "messages[].sent_at",
+          "messages[].text",
+          "messages[].url",
+          "next_cursor",
+          "provider",
+          "untrusted",
+          "warning"
         ]
       },
       {
@@ -741,41 +2393,130 @@
         ]
       },
       {
+        "path": "channel mastodon reply",
+        "use": "kongkow channel mastodon reply NAME",
+        "short": "Answer a direct message or a comment on mastodon",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "comment",
+            "type": "string",
+            "usage": "the id of a comment under an own post, from `kongkow comments`"
+          },
+          {
+            "name": "conversation",
+            "type": "string",
+            "usage": "the id of the conversation, from `messages`"
+          },
+          {
+            "name": "resume",
+            "type": "bool",
+            "default": "false",
+            "usage": "with --comment: after a reply whose answer was lost, check again and send (a person only)"
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "usage": "the reply"
+          }
+        ],
+        "data": [
+          "action",
+          "channel",
+          "comment",
+          "conversation",
+          "id",
+          "provider",
+          "status",
+          "to",
+          "url"
+        ]
+      },
+      {
         "path": "channel mastodon show",
         "use": "kongkow channel mastodon show NAME",
         "short": "Show one mastodon channel; its credential by name, never a value",
         "agent": "allowed",
         "flags": [],
         "data": [
+          "account",
+          "account.id",
+          "account.username",
           "chat",
           "created_at",
           "credential",
           "dir",
           "groups",
+          "media_base",
+          "member",
           "name",
           "notes",
+          "page",
+          "page.id",
+          "page.name",
           "protected",
           "provider",
+          "reply_sends",
+          "reply_sends[].digest",
+          "reply_sends[].part",
+          "reply_sends[].part.check",
+          "reply_sends[].part.checked_at",
+          "reply_sends[].part.cid",
+          "reply_sends[].part.error",
+          "reply_sends[].part.first_tried_at",
+          "reply_sends[].part.handle_at",
+          "reply_sends[].part.key",
+          "reply_sends[].part.n",
+          "reply_sends[].part.path",
+          "reply_sends[].part.ref",
+          "reply_sends[].part.remote_id",
+          "reply_sends[].part.rkey",
+          "reply_sends[].part.sent_digest",
+          "reply_sends[].part.status",
+          "reply_sends[].part.tried_at",
+          "reply_sends[].part.url",
+          "reply_sends[].part.wait_until",
+          "reply_sends[].part.waits",
+          "reply_sends[].target",
           "server",
+          "signature",
           "slots",
           "tags",
-          "updated_at"
+          "updated_at",
+          "visibility"
         ]
       },
       {
         "path": "channel mastodon test",
         "use": "kongkow channel mastodon test NAME",
-        "short": "Check that the network answers and lets kongkow in; publishes nothing",
+        "short": "Check that the network answers and lets Kongkow in; publishes nothing",
         "agent": "allowed",
         "flags": [],
         "data": [
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
           "channel",
           "code",
           "detail",
           "error",
+          "member",
           "ok",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
           "provider",
-          "to"
+          "scopes",
+          "to",
+          "token_expires_at",
+          "token_refreshed_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "warning"
         ]
       },
       {
@@ -803,7 +2544,12 @@
             "name": "protected",
             "type": "bool",
             "default": "false",
-            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check"
           },
           {
             "name": "slots",
@@ -847,7 +2593,12 @@
             "name": "protected",
             "type": "bool",
             "default": "false",
-            "usage": "edits, removal and publishing need a person (experimental: see SECURITY.md)"
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check; empty clears it"
           },
           {
             "name": "slots",
@@ -875,14 +2626,36 @@
         "data": [
           "account",
           "action",
+          "api_version",
+          "aspect_ratio",
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
           "channel",
+          "hashtags",
           "image_bytes",
+          "image_pixels",
+          "image_types",
           "images",
+          "mentions",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
           "provider",
           "publish_image_bytes",
           "publish_images",
           "publish_text_limit",
-          "text_limit"
+          "scopes",
+          "text_limit",
+          "token_expires_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "visibility",
+          "warning"
         ]
       },
       {
@@ -893,18 +2666,50 @@
         "flags": [],
         "data": [
           "channels",
+          "channels[].account",
+          "channels[].account.id",
+          "channels[].account.username",
           "channels[].chat",
           "channels[].created_at",
           "channels[].credential",
           "channels[].dir",
+          "channels[].media_base",
+          "channels[].member",
           "channels[].name",
           "channels[].notes",
+          "channels[].page",
+          "channels[].page.id",
+          "channels[].page.name",
           "channels[].protected",
           "channels[].provider",
+          "channels[].reply_sends",
+          "channels[].reply_sends[].digest",
+          "channels[].reply_sends[].part",
+          "channels[].reply_sends[].part.check",
+          "channels[].reply_sends[].part.checked_at",
+          "channels[].reply_sends[].part.cid",
+          "channels[].reply_sends[].part.error",
+          "channels[].reply_sends[].part.first_tried_at",
+          "channels[].reply_sends[].part.handle_at",
+          "channels[].reply_sends[].part.key",
+          "channels[].reply_sends[].part.n",
+          "channels[].reply_sends[].part.path",
+          "channels[].reply_sends[].part.ref",
+          "channels[].reply_sends[].part.remote_id",
+          "channels[].reply_sends[].part.rkey",
+          "channels[].reply_sends[].part.sent_digest",
+          "channels[].reply_sends[].part.status",
+          "channels[].reply_sends[].part.tried_at",
+          "channels[].reply_sends[].part.url",
+          "channels[].reply_sends[].part.wait_until",
+          "channels[].reply_sends[].part.waits",
+          "channels[].reply_sends[].target",
           "channels[].server",
+          "channels[].signature",
           "channels[].slots",
           "channels[].tags",
-          "channels[].updated_at"
+          "channels[].updated_at",
+          "channels[].visibility"
         ]
       },
       {
@@ -940,35 +2745,456 @@
         "agent": "allowed",
         "flags": [],
         "data": [
+          "account",
+          "account.id",
+          "account.username",
           "chat",
           "created_at",
           "credential",
           "dir",
           "groups",
+          "media_base",
+          "member",
           "name",
           "notes",
+          "page",
+          "page.id",
+          "page.name",
           "protected",
           "provider",
+          "reply_sends",
+          "reply_sends[].digest",
+          "reply_sends[].part",
+          "reply_sends[].part.check",
+          "reply_sends[].part.checked_at",
+          "reply_sends[].part.cid",
+          "reply_sends[].part.error",
+          "reply_sends[].part.first_tried_at",
+          "reply_sends[].part.handle_at",
+          "reply_sends[].part.key",
+          "reply_sends[].part.n",
+          "reply_sends[].part.path",
+          "reply_sends[].part.ref",
+          "reply_sends[].part.remote_id",
+          "reply_sends[].part.rkey",
+          "reply_sends[].part.sent_digest",
+          "reply_sends[].part.status",
+          "reply_sends[].part.tried_at",
+          "reply_sends[].part.url",
+          "reply_sends[].part.wait_until",
+          "reply_sends[].part.waits",
+          "reply_sends[].target",
           "server",
+          "signature",
           "slots",
           "tags",
-          "updated_at"
+          "updated_at",
+          "visibility"
         ]
       },
       {
         "path": "channel telegram test",
         "use": "kongkow channel telegram test NAME",
-        "short": "Check that the network answers and lets kongkow in; publishes nothing",
+        "short": "Check that the network answers and lets Kongkow in; publishes nothing",
         "agent": "allowed",
         "flags": [],
         "data": [
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
           "channel",
           "code",
           "detail",
           "error",
+          "member",
           "ok",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
           "provider",
-          "to"
+          "scopes",
+          "to",
+          "token_expires_at",
+          "token_refreshed_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "warning"
+        ]
+      },
+      {
+        "path": "channel threads add",
+        "use": "kongkow channel threads add NAME",
+        "short": "Add a threads channel",
+        "agent": "refused",
+        "flags": [
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the token credential the channel logs in with"
+          },
+          {
+            "name": "media-base",
+            "type": "string",
+            "usage": "the public https folder your images are already in, like https://media.example.com/k/; Threads fetches each image from there"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel threads edit",
+        "use": "kongkow channel threads edit NAME",
+        "short": "Change some fields of a threads channel",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "credential",
+            "type": "string",
+            "usage": "the name of the token credential the channel logs in with"
+          },
+          {
+            "name": "media-base",
+            "type": "string",
+            "usage": "the public https folder your images are already in, like https://media.example.com/k/; Threads fetches each image from there"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "protected",
+            "type": "bool",
+            "default": "false",
+            "usage": "edits, removal, publishing and replies need a person (experimental: see SECURITY.md)"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "usage": "text added to the end of every post published on the channel, counted in its length check; empty clears it"
+          },
+          {
+            "name": "slots",
+            "type": "string",
+            "usage": "daily post times for --next-slot, local, like 09:00,13:00; empty clears them"
+          },
+          {
+            "name": "tags",
+            "type": "string",
+            "usage": "comma-separated tags"
+          }
+        ],
+        "data": [
+          "action",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel threads info",
+        "use": "kongkow channel threads info NAME",
+        "short": "Read the account and its limits from the threads network; changes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "account",
+          "action",
+          "api_version",
+          "aspect_ratio",
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
+          "channel",
+          "hashtags",
+          "image_bytes",
+          "image_pixels",
+          "image_types",
+          "images",
+          "mentions",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
+          "provider",
+          "publish_image_bytes",
+          "publish_images",
+          "publish_text_limit",
+          "scopes",
+          "text_limit",
+          "token_expires_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "visibility",
+          "warning"
+        ]
+      },
+      {
+        "path": "channel threads list",
+        "use": "kongkow channel threads list",
+        "short": "List the threads channels",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "channels",
+          "channels[].account",
+          "channels[].account.id",
+          "channels[].account.username",
+          "channels[].chat",
+          "channels[].created_at",
+          "channels[].credential",
+          "channels[].dir",
+          "channels[].media_base",
+          "channels[].member",
+          "channels[].name",
+          "channels[].notes",
+          "channels[].page",
+          "channels[].page.id",
+          "channels[].page.name",
+          "channels[].protected",
+          "channels[].provider",
+          "channels[].reply_sends",
+          "channels[].reply_sends[].digest",
+          "channels[].reply_sends[].part",
+          "channels[].reply_sends[].part.check",
+          "channels[].reply_sends[].part.checked_at",
+          "channels[].reply_sends[].part.cid",
+          "channels[].reply_sends[].part.error",
+          "channels[].reply_sends[].part.first_tried_at",
+          "channels[].reply_sends[].part.handle_at",
+          "channels[].reply_sends[].part.key",
+          "channels[].reply_sends[].part.n",
+          "channels[].reply_sends[].part.path",
+          "channels[].reply_sends[].part.ref",
+          "channels[].reply_sends[].part.remote_id",
+          "channels[].reply_sends[].part.rkey",
+          "channels[].reply_sends[].part.sent_digest",
+          "channels[].reply_sends[].part.status",
+          "channels[].reply_sends[].part.tried_at",
+          "channels[].reply_sends[].part.url",
+          "channels[].reply_sends[].part.wait_until",
+          "channels[].reply_sends[].part.waits",
+          "channels[].reply_sends[].target",
+          "channels[].server",
+          "channels[].signature",
+          "channels[].slots",
+          "channels[].tags",
+          "channels[].updated_at",
+          "channels[].visibility"
+        ]
+      },
+      {
+        "path": "channel threads remove",
+        "use": "kongkow channel threads remove NAME",
+        "short": "Forget a threads channel and cancel its pending scheduled items; the account is not touched",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "cancelled",
+          "name",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel threads rename",
+        "use": "kongkow channel threads rename NAME NEW",
+        "short": "Rename a threads channel in every scheduled item and group",
+        "agent": "refused",
+        "flags": [],
+        "data": [
+          "action",
+          "name",
+          "new",
+          "provider"
+        ]
+      },
+      {
+        "path": "channel threads show",
+        "use": "kongkow channel threads show NAME",
+        "short": "Show one threads channel; its credential by name, never a value",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "account",
+          "account.id",
+          "account.username",
+          "chat",
+          "created_at",
+          "credential",
+          "dir",
+          "groups",
+          "media_base",
+          "member",
+          "name",
+          "notes",
+          "page",
+          "page.id",
+          "page.name",
+          "protected",
+          "provider",
+          "reply_sends",
+          "reply_sends[].digest",
+          "reply_sends[].part",
+          "reply_sends[].part.check",
+          "reply_sends[].part.checked_at",
+          "reply_sends[].part.cid",
+          "reply_sends[].part.error",
+          "reply_sends[].part.first_tried_at",
+          "reply_sends[].part.handle_at",
+          "reply_sends[].part.key",
+          "reply_sends[].part.n",
+          "reply_sends[].part.path",
+          "reply_sends[].part.ref",
+          "reply_sends[].part.remote_id",
+          "reply_sends[].part.rkey",
+          "reply_sends[].part.sent_digest",
+          "reply_sends[].part.status",
+          "reply_sends[].part.tried_at",
+          "reply_sends[].part.url",
+          "reply_sends[].part.wait_until",
+          "reply_sends[].part.waits",
+          "reply_sends[].target",
+          "server",
+          "signature",
+          "slots",
+          "tags",
+          "updated_at",
+          "visibility"
+        ]
+      },
+      {
+        "path": "channel threads test",
+        "use": "kongkow channel threads test NAME",
+        "short": "Check that the network answers and lets Kongkow in; publishes nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "calls_today",
+          "calls_today.total",
+          "calls_today.used",
+          "calls_today.window",
+          "channel",
+          "code",
+          "detail",
+          "error",
+          "member",
+          "ok",
+          "posts_today",
+          "posts_today.total",
+          "posts_today.used",
+          "posts_today.window",
+          "provider",
+          "scopes",
+          "to",
+          "token_expires_at",
+          "token_refreshed_at",
+          "usage",
+          "usage.call_count",
+          "usage.total_cputime",
+          "usage.total_time",
+          "warning"
+        ]
+      },
+      {
+        "path": "comments",
+        "use": "kongkow comments",
+        "short": "Read the comments and replies on the account's own recent posts, from every channel that has them; changes nothing",
+        "agent": "allowed",
+        "flags": [
+          {
+            "name": "cursor",
+            "type": "string",
+            "usage": "with --post: the next_cursor of the page before"
+          },
+          {
+            "name": "from",
+            "type": "string",
+            "usage": "channel names, A,B, or @GROUP; default every channel with comments"
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "default": "50",
+            "usage": "comments shown in total, 1 to 200"
+          },
+          {
+            "name": "post",
+            "type": "string",
+            "usage": "the id of one own post, as `post show` prints it; one channel in --from"
+          },
+          {
+            "name": "posts",
+            "type": "int",
+            "default": "10",
+            "usage": "own posts read per channel, 1 to 20"
+          },
+          {
+            "name": "since",
+            "type": "string",
+            "default": "7d",
+            "usage": "how far back own posts are read, 1h to 30d"
+          }
+        ],
+        "data": [
+          "action",
+          "channels",
+          "comments",
+          "comments[].at",
+          "comments[].channel",
+          "comments[].from",
+          "comments[].from_name",
+          "comments[].id",
+          "comments[].mine",
+          "comments[].parent",
+          "comments[].post",
+          "comments[].post.id",
+          "comments[].post.name",
+          "comments[].post.url",
+          "comments[].provider",
+          "comments[].text",
+          "comments[].url",
+          "next_cursor",
+          "skipped",
+          "skipped[].channel",
+          "skipped[].reason",
+          "skipped[].wait_until",
+          "untrusted"
         ]
       },
       {
@@ -1002,7 +3228,7 @@
       {
         "path": "config show",
         "use": "kongkow config show",
-        "short": "Every setting, its default, and where kongkow keeps its files",
+        "short": "Every setting, its default, and where Kongkow keeps its files",
         "agent": "allowed",
         "flags": [],
         "data": [
@@ -1024,6 +3250,7 @@
         "flags": [],
         "data": [
           "credentials",
+          "credentials[].expires_at",
           "credentials[].host",
           "credentials[].kind",
           "credentials[].name",
@@ -1081,6 +3308,7 @@
         "flags": [],
         "data": [
           "credentials",
+          "credentials[].expires_at",
           "credentials[].host",
           "credentials[].kind",
           "credentials[].name",
@@ -1120,6 +3348,7 @@
         "agent": "allowed",
         "flags": [],
         "data": [
+          "expires_at",
           "host",
           "kind",
           "name",
@@ -1136,9 +3365,20 @@
         "agent": "refused",
         "flags": [
           {
+            "name": "exchange",
+            "type": "bool",
+            "default": "false",
+            "usage": "threads, facebook: the value is a short-lived token; Kongkow also asks for the app secret (facebook: the app ID first), exchanges the token for a long-lived one and stores only that, for facebook the Page's token (the secret is never stored)"
+          },
+          {
+            "name": "page",
+            "type": "string",
+            "usage": "facebook, with --exchange: the ID of the Page the credential posts as; one credential is one Page"
+          },
+          {
             "name": "provider",
             "type": "string",
-            "usage": "the provider it is for: telegram or mastodon"
+            "usage": "the provider it is for: telegram, mastodon, threads, linkedin, facebook or instagram"
           },
           {
             "name": "server",
@@ -1161,9 +3401,20 @@
         "agent": "refused",
         "flags": [
           {
+            "name": "exchange",
+            "type": "bool",
+            "default": "false",
+            "usage": "threads, facebook: the value is a short-lived token; Kongkow also asks for the app secret (facebook: the app ID first), exchanges the token for a long-lived one and stores only that, for facebook the Page's token (the secret is never stored)"
+          },
+          {
+            "name": "page",
+            "type": "string",
+            "usage": "facebook, with --exchange: the ID of the Page the credential posts as; one credential is one Page"
+          },
+          {
             "name": "provider",
             "type": "string",
-            "usage": "the provider it is for: telegram or mastodon"
+            "usage": "the provider it is for: telegram, mastodon, threads, linkedin, facebook or instagram"
           },
           {
             "name": "server",
@@ -1187,6 +3438,7 @@
         "flags": [],
         "data": [
           "credentials",
+          "credentials[].expires_at",
           "credentials[].host",
           "credentials[].kind",
           "credentials[].name",
@@ -1226,6 +3478,7 @@
         "agent": "allowed",
         "flags": [],
         "data": [
+          "expires_at",
           "host",
           "kind",
           "name",
@@ -1376,7 +3629,7 @@
       {
         "path": "list",
         "use": "kongkow list",
-        "short": "List every channel, post, group, bookmark and credential, one line each",
+        "short": "List every channel, post, group, bookmark, source and credential, one line each",
         "agent": "allowed",
         "flags": [
           {
@@ -1412,7 +3665,7 @@
           {
             "name": "body-file",
             "type": "string",
-            "usage": "read the text from a file; - reads stdin"
+            "usage": "read the text from a file; - reads stdin; not with --body"
           },
           {
             "name": "group",
@@ -1460,7 +3713,12 @@
           {
             "name": "body-file",
             "type": "string",
-            "usage": "read the text from a file; - reads stdin"
+            "usage": "read the text from a file; - reads stdin; not with --body"
+          },
+          {
+            "name": "for",
+            "type": "string",
+            "usage": "with --body or --body-file, --media, --alt or --no-media: the text or images sent to this channel instead of the post's; an empty text or --media '' clears them"
           },
           {
             "name": "group",
@@ -1471,6 +3729,12 @@
             "name": "media",
             "type": "string",
             "usage": "comma-separated image files, up to 4; each must be there, and is kept as a full path"
+          },
+          {
+            "name": "no-media",
+            "type": "bool",
+            "default": "false",
+            "usage": "with --for: this channel gets no images while the post has some"
           },
           {
             "name": "tags",
@@ -1527,10 +3791,45 @@
             "usage": "send at this time (RFC 3339 or 2006-01-02 15:04, local)"
           },
           {
+            "name": "break",
+            "type": "string",
+            "usage": "cut the chain only at the lines that equal TEXT (1 to 32 characters)"
+          },
+          {
             "name": "next-slot",
             "type": "bool",
             "default": "false",
             "usage": "send at the next free slot of each channel"
+          },
+          {
+            "name": "no-card",
+            "type": "bool",
+            "default": "false",
+            "usage": "send a Bluesky post without a link card, and a Facebook post without its link preview"
+          },
+          {
+            "name": "no-counter",
+            "type": "bool",
+            "default": "false",
+            "usage": "leave the counter (1/4) out of the parts of a chain"
+          },
+          {
+            "name": "no-signature",
+            "type": "bool",
+            "default": "false",
+            "usage": "send without the channels' signatures"
+          },
+          {
+            "name": "resume",
+            "type": "bool",
+            "default": "false",
+            "usage": "go on with a stopped chain, or a send whose answer was lost, after a check (a person only)"
+          },
+          {
+            "name": "thread",
+            "type": "bool",
+            "default": "false",
+            "usage": "send a post longer than one part as a reply chain (Bluesky, Mastodon, Threads)"
           },
           {
             "name": "to",
@@ -1543,13 +3842,20 @@
           "results",
           "results[].at",
           "results[].channel",
+          "results[].check",
+          "results[].code",
           "results[].detail",
           "results[].error",
           "results[].id",
+          "results[].media",
+          "results[].media_from",
+          "results[].parts",
           "results[].path",
           "results[].provider",
           "results[].status",
-          "results[].url"
+          "results[].text",
+          "results[].url",
+          "results[].warning"
         ]
       },
       {
@@ -1584,9 +3890,60 @@
         "data": [
           "alt",
           "body",
+          "chains",
+          "chains[].at",
+          "chains[].channel",
+          "chains[].id",
+          "chains[].parts",
+          "chains[].parts[].check",
+          "chains[].parts[].checked_at",
+          "chains[].parts[].cid",
+          "chains[].parts[].error",
+          "chains[].parts[].first_tried_at",
+          "chains[].parts[].handle_at",
+          "chains[].parts[].key",
+          "chains[].parts[].n",
+          "chains[].parts[].path",
+          "chains[].parts[].ref",
+          "chains[].parts[].remote_id",
+          "chains[].parts[].rkey",
+          "chains[].parts[].sent_digest",
+          "chains[].parts[].status",
+          "chains[].parts[].tried_at",
+          "chains[].parts[].url",
+          "chains[].parts[].wait_until",
+          "chains[].parts[].waits",
+          "chains[].provider",
+          "chains[].status",
           "created_at",
           "groups",
+          "lost_sends",
+          "lost_sends[].at",
+          "lost_sends[].channel",
+          "lost_sends[].id",
+          "lost_sends[].parts",
+          "lost_sends[].parts[].check",
+          "lost_sends[].parts[].checked_at",
+          "lost_sends[].parts[].cid",
+          "lost_sends[].parts[].error",
+          "lost_sends[].parts[].first_tried_at",
+          "lost_sends[].parts[].handle_at",
+          "lost_sends[].parts[].key",
+          "lost_sends[].parts[].n",
+          "lost_sends[].parts[].path",
+          "lost_sends[].parts[].ref",
+          "lost_sends[].parts[].remote_id",
+          "lost_sends[].parts[].rkey",
+          "lost_sends[].parts[].sent_digest",
+          "lost_sends[].parts[].status",
+          "lost_sends[].parts[].tried_at",
+          "lost_sends[].parts[].url",
+          "lost_sends[].parts[].wait_until",
+          "lost_sends[].parts[].waits",
+          "lost_sends[].provider",
+          "lost_sends[].status",
           "media",
+          "media_variants",
           "name",
           "notes",
           "published",
@@ -1596,7 +3953,33 @@
           "scheduled",
           "tags",
           "title",
-          "updated_at"
+          "updated_at",
+          "variants",
+          "waiting_sends",
+          "waiting_sends[].at",
+          "waiting_sends[].channel",
+          "waiting_sends[].id",
+          "waiting_sends[].parts",
+          "waiting_sends[].parts[].check",
+          "waiting_sends[].parts[].checked_at",
+          "waiting_sends[].parts[].cid",
+          "waiting_sends[].parts[].error",
+          "waiting_sends[].parts[].first_tried_at",
+          "waiting_sends[].parts[].handle_at",
+          "waiting_sends[].parts[].key",
+          "waiting_sends[].parts[].n",
+          "waiting_sends[].parts[].path",
+          "waiting_sends[].parts[].ref",
+          "waiting_sends[].parts[].remote_id",
+          "waiting_sends[].parts[].rkey",
+          "waiting_sends[].parts[].sent_digest",
+          "waiting_sends[].parts[].status",
+          "waiting_sends[].parts[].tried_at",
+          "waiting_sends[].parts[].url",
+          "waiting_sends[].parts[].wait_until",
+          "waiting_sends[].parts[].waits",
+          "waiting_sends[].provider",
+          "waiting_sends[].status"
         ]
       },
       {
@@ -1642,20 +4025,45 @@
           {
             "name": "status",
             "type": "string",
-            "usage": "only items in this state: pending, running, done, failed or cancelled"
+            "usage": "only items in this state: pending, running, waiting, done, failed or cancelled"
           }
         ],
         "data": [
           "items",
           "items[].approved",
           "items[].at",
+          "items[].break",
           "items[].channel",
           "items[].created_at",
           "items[].held_by",
           "items[].id",
+          "items[].no_card",
+          "items[].no_counter",
+          "items[].no_signature",
+          "items[].parts",
+          "items[].parts[].check",
+          "items[].parts[].checked_at",
+          "items[].parts[].cid",
+          "items[].parts[].error",
+          "items[].parts[].first_tried_at",
+          "items[].parts[].handle_at",
+          "items[].parts[].key",
+          "items[].parts[].n",
+          "items[].parts[].path",
+          "items[].parts[].ref",
+          "items[].parts[].remote_id",
+          "items[].parts[].rkey",
+          "items[].parts[].sent_digest",
+          "items[].parts[].status",
+          "items[].parts[].tried_at",
+          "items[].parts[].url",
+          "items[].parts[].wait_until",
+          "items[].parts[].waits",
+          "items[].parts_digest",
           "items[].post",
           "items[].result",
           "items[].status",
+          "items[].thread",
           "items[].updated_at",
           "items[].url"
         ]
@@ -1663,12 +4071,39 @@
       {
         "path": "schedule remove",
         "use": "kongkow schedule remove ID",
-        "short": "Cancel a pending or stuck item; a done item stays as history",
+        "short": "Cancel a pending, waiting or stuck item; a done item stays as history",
         "agent": "depends",
         "flags": [],
         "data": [
           "action",
           "id"
+        ]
+      },
+      {
+        "path": "schedule retry",
+        "use": "kongkow schedule retry ID",
+        "short": "Send a waiting item again, once the network's wait has passed",
+        "agent": "depends",
+        "flags": [],
+        "data": [
+          "post",
+          "results",
+          "results[].at",
+          "results[].channel",
+          "results[].check",
+          "results[].code",
+          "results[].detail",
+          "results[].error",
+          "results[].id",
+          "results[].media",
+          "results[].media_from",
+          "results[].parts",
+          "results[].path",
+          "results[].provider",
+          "results[].status",
+          "results[].text",
+          "results[].url",
+          "results[].warning"
         ]
       },
       {
@@ -1680,13 +4115,38 @@
         "data": [
           "approved",
           "at",
+          "break",
           "channel",
           "created_at",
           "held_by",
           "id",
+          "no_card",
+          "no_counter",
+          "no_signature",
+          "parts",
+          "parts[].check",
+          "parts[].checked_at",
+          "parts[].cid",
+          "parts[].error",
+          "parts[].first_tried_at",
+          "parts[].handle_at",
+          "parts[].key",
+          "parts[].n",
+          "parts[].path",
+          "parts[].ref",
+          "parts[].remote_id",
+          "parts[].rkey",
+          "parts[].sent_digest",
+          "parts[].status",
+          "parts[].tried_at",
+          "parts[].url",
+          "parts[].wait_until",
+          "parts[].waits",
+          "parts_digest",
           "post",
           "result",
           "status",
+          "thread",
           "updated_at",
           "url"
         ]
@@ -1715,15 +4175,58 @@
           "ran",
           "ran[].approved",
           "ran[].at",
+          "ran[].break",
           "ran[].channel",
           "ran[].created_at",
           "ran[].held_by",
           "ran[].id",
+          "ran[].no_card",
+          "ran[].no_counter",
+          "ran[].no_signature",
+          "ran[].parts",
+          "ran[].parts[].check",
+          "ran[].parts[].checked_at",
+          "ran[].parts[].cid",
+          "ran[].parts[].error",
+          "ran[].parts[].first_tried_at",
+          "ran[].parts[].handle_at",
+          "ran[].parts[].key",
+          "ran[].parts[].n",
+          "ran[].parts[].path",
+          "ran[].parts[].ref",
+          "ran[].parts[].remote_id",
+          "ran[].parts[].rkey",
+          "ran[].parts[].sent_digest",
+          "ran[].parts[].status",
+          "ran[].parts[].tried_at",
+          "ran[].parts[].url",
+          "ran[].parts[].wait_until",
+          "ran[].parts[].waits",
+          "ran[].parts_digest",
           "ran[].post",
           "ran[].result",
           "ran[].status",
+          "ran[].thread",
           "ran[].updated_at",
-          "ran[].url"
+          "ran[].url",
+          "sources",
+          "sources[].error",
+          "sources[].more",
+          "sources[].new",
+          "sources[].posts",
+          "sources[].posts[].link",
+          "sources[].posts[].not_sent",
+          "sources[].posts[].not_sent[].channel",
+          "sources[].posts[].not_sent[].reason",
+          "sources[].posts[].post",
+          "sources[].posts[].scheduled",
+          "sources[].posts[].text",
+          "sources[].posts[].title",
+          "sources[].skipped",
+          "sources[].skipped[].reason",
+          "sources[].skipped[].title",
+          "sources[].source",
+          "sources[].status"
         ]
       },
       {
@@ -1771,6 +4274,121 @@
         ]
       },
       {
+        "path": "source add",
+        "use": "kongkow source add NAME",
+        "short": "Add a feed whose new items become posts published to --to channels",
+        "agent": "depends",
+        "flags": [
+          {
+            "name": "every",
+            "type": "duration",
+            "default": "1h0m0s",
+            "usage": "how often the scheduler reads the feed, at least 15m"
+          },
+          {
+            "name": "no-publish",
+            "type": "bool",
+            "default": "false",
+            "usage": "keep the posts the feed makes; send nothing"
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "usage": "free text"
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "usage": "channel names separated by commas"
+          },
+          {
+            "name": "url",
+            "type": "string",
+            "usage": "the https address of the RSS or Atom feed"
+          }
+        ],
+        "data": [
+          "action",
+          "name"
+        ]
+      },
+      {
+        "path": "source list",
+        "use": "kongkow source list",
+        "short": "List sources",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "sources",
+          "sources[].last_check",
+          "sources[].last_error",
+          "sources[].name",
+          "sources[].no_publish",
+          "sources[].to",
+          "sources[].url"
+        ]
+      },
+      {
+        "path": "source pull",
+        "use": "kongkow source pull NAME",
+        "short": "Read a source now and turn its new items into posts; --dry-run shows them and posts nothing",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "error",
+          "more",
+          "new",
+          "posts",
+          "posts[].link",
+          "posts[].not_sent",
+          "posts[].not_sent[].channel",
+          "posts[].not_sent[].reason",
+          "posts[].post",
+          "posts[].scheduled",
+          "posts[].text",
+          "posts[].title",
+          "skipped",
+          "skipped[].reason",
+          "skipped[].title",
+          "source",
+          "status"
+        ]
+      },
+      {
+        "path": "source remove",
+        "use": "kongkow source remove NAME",
+        "short": "Forget a source; the posts it made stay",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "action",
+          "name"
+        ]
+      },
+      {
+        "path": "source show",
+        "use": "kongkow source show NAME",
+        "short": "Show one source: its feed, channels, last read, last error and the items seen",
+        "agent": "allowed",
+        "flags": [],
+        "data": [
+          "created_at",
+          "every_minutes",
+          "last_check",
+          "last_error",
+          "more",
+          "name",
+          "no_publish",
+          "notes",
+          "posted",
+          "seeded",
+          "seen",
+          "to",
+          "updated_at",
+          "url"
+        ]
+      },
+      {
         "path": "status",
         "use": "kongkow status",
         "short": "Whether the scheduler runs, the next items and those that failed in the last 7 days; it only shows",
@@ -1780,25 +4398,75 @@
           "failed",
           "failed[].approved",
           "failed[].at",
+          "failed[].break",
           "failed[].channel",
           "failed[].created_at",
           "failed[].held_by",
           "failed[].id",
+          "failed[].no_card",
+          "failed[].no_counter",
+          "failed[].no_signature",
+          "failed[].parts",
+          "failed[].parts[].check",
+          "failed[].parts[].checked_at",
+          "failed[].parts[].cid",
+          "failed[].parts[].error",
+          "failed[].parts[].first_tried_at",
+          "failed[].parts[].handle_at",
+          "failed[].parts[].key",
+          "failed[].parts[].n",
+          "failed[].parts[].path",
+          "failed[].parts[].ref",
+          "failed[].parts[].remote_id",
+          "failed[].parts[].rkey",
+          "failed[].parts[].sent_digest",
+          "failed[].parts[].status",
+          "failed[].parts[].tried_at",
+          "failed[].parts[].url",
+          "failed[].parts[].wait_until",
+          "failed[].parts[].waits",
+          "failed[].parts_digest",
           "failed[].post",
           "failed[].result",
           "failed[].status",
+          "failed[].thread",
           "failed[].updated_at",
           "failed[].url",
           "next",
           "next[].approved",
           "next[].at",
+          "next[].break",
           "next[].channel",
           "next[].created_at",
           "next[].held_by",
           "next[].id",
+          "next[].no_card",
+          "next[].no_counter",
+          "next[].no_signature",
+          "next[].parts",
+          "next[].parts[].check",
+          "next[].parts[].checked_at",
+          "next[].parts[].cid",
+          "next[].parts[].error",
+          "next[].parts[].first_tried_at",
+          "next[].parts[].handle_at",
+          "next[].parts[].key",
+          "next[].parts[].n",
+          "next[].parts[].path",
+          "next[].parts[].ref",
+          "next[].parts[].remote_id",
+          "next[].parts[].rkey",
+          "next[].parts[].sent_digest",
+          "next[].parts[].status",
+          "next[].parts[].tried_at",
+          "next[].parts[].url",
+          "next[].parts[].wait_until",
+          "next[].parts[].waits",
+          "next[].parts_digest",
           "next[].post",
           "next[].result",
           "next[].status",
+          "next[].thread",
           "next[].updated_at",
           "next[].url",
           "scheduler",
@@ -1814,19 +4482,36 @@
         "flags": [],
         "data": [
           "results",
+          "results[].calls_today",
+          "results[].calls_today.total",
+          "results[].calls_today.used",
+          "results[].calls_today.window",
           "results[].channel",
           "results[].code",
           "results[].detail",
           "results[].error",
+          "results[].member",
           "results[].ok",
+          "results[].posts_today",
+          "results[].posts_today.total",
+          "results[].posts_today.used",
+          "results[].posts_today.window",
           "results[].provider",
-          "results[].to"
+          "results[].scopes",
+          "results[].to",
+          "results[].token_expires_at",
+          "results[].token_refreshed_at",
+          "results[].usage",
+          "results[].usage.call_count",
+          "results[].usage.total_cputime",
+          "results[].usage.total_time",
+          "results[].warning"
         ]
       },
       {
         "path": "version",
         "use": "kongkow version",
-        "short": "Print kongkow's version, its output contract and its home folder",
+        "short": "Print Kongkow's version, its output contract and its home folder",
         "agent": "allowed",
         "flags": [],
         "data": [
@@ -1907,6 +4592,10 @@
         "exit": 8
       },
       {
+        "code": "FOLDER_UNUSABLE",
+        "exit": 1
+      },
+      {
         "code": "GROUP_NOT_FOUND",
         "exit": 3
       },
@@ -1955,8 +4644,16 @@
         "exit": 8
       },
       {
+        "code": "QUOTA_REACHED",
+        "exit": 5
+      },
+      {
         "code": "REMOTE_REFUSED",
         "exit": 5
+      },
+      {
+        "code": "REPLY_WINDOW_CLOSED",
+        "exit": 6
       },
       {
         "code": "SAFETY_SETTING",
@@ -1975,6 +4672,14 @@
         "exit": 8
       },
       {
+        "code": "SOURCE_NOT_FOUND",
+        "exit": 3
+      },
+      {
+        "code": "SOURCE_TOO_SOON",
+        "exit": 8
+      },
+      {
         "code": "STATE_CORRUPT",
         "exit": 1
       },
@@ -1989,6 +4694,10 @@
       {
         "code": "TIMEOUT",
         "exit": 7
+      },
+      {
+        "code": "TOO_MANY_LINKS",
+        "exit": 2
       },
       {
         "code": "USAGE",
@@ -2044,7 +4753,7 @@
   },
   "meta": {
     "contract": 2,
-    "version": "v1.1.0",
+    "version": "v1.2.0",
     "duration_ms": 0
   }
 }
