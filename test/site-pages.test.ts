@@ -237,13 +237,63 @@ describe("Coming soon, said once in the home page's channel grid", () => {
       expect(m[2]).toContain("<svg")
       expect(m[2]).toContain(`<span class="visually-hidden">${SOON[lang]}</span>`)
     }
-    expect(r.hint).toBe(lang === "en" ? "Scroll sideways for what is coming." : "Geser ke samping untuk yang segera hadir.")
+    // the table scrolls past available channels too, so the hint names every channel
+    expect(r.hint).toBe(lang === "en" ? "Scroll sideways to see every channel." : "Geser ke samping untuk melihat semua kanal.")
   })
 
   it.each(LANGS)("the home page draws the folded matrix (%s)", (lang) => {
     const mx = section(html("index", lang), "r2-matrix")
     expect(mx).toContain('class="matrix folded"')
     expect(mx).toContain(matrixParts(R2[lang].matrix).body)
+  })
+})
+
+// The direct-message terminal shows what v1.2.0 prints in text mode, line for line: internal/cli/messages.go
+// (conversationsResult.Text: "%s  %s" with countOf, a blank line, "conversation %s  with %s  unread %d", "%s  %s" with
+// the sender and its time, the text on "  | " rows (internal/out/lines.go, Content), a blank line and "older
+// conversations: --cursor %s"; replyResult.Text: "replied in conversation %s on %s", "to: %s", "link: %s"). Names
+// carry an at sign (internal/dest/feed.go, handle); a Mastodon time is the server's created_at.
+describe.each(LANGS)("the direct-message terminal (%s)", (lang) => {
+  const lines = (R2[lang].dm.term.lines as string[][]).map(([, text]) => text)
+  const FORMS = [
+    /^\$ kongkow channel mastodon messages (\S+)$/,
+    /^(\S+)  1 conversation$/,
+    /^$/,
+    /^conversation (\d+)  with (@[A-Za-z0-9_]+)  unread \d+$/,
+    /^(@[A-Za-z0-9_]+)  \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/,
+    /^ {2}\| \S.*$/,
+    /^$/,
+    /^older conversations: --cursor (\d+)$/,
+    /^\$ kongkow channel mastodon reply (\S+) \\$/,
+    /^ {4}--conversation (\d+) \\$/,
+    /^ {4}--text '[^']+'$/,
+    /^replied in conversation (\d+) on (\S+)$/,
+    /^to: (@[A-Za-z0-9_]+)$/,
+    /^link: https:\/\/mastodon\.social\/@[^/\s]+\/\d+$/,
+  ]
+
+  it("prints each line in the v1.2.0 text form", () => {
+    expect(lines).toHaveLength(FORMS.length)
+    lines.forEach((line, i) => expect(line, `line ${i + 1}`).toMatch(FORMS[i] as RegExp))
+  })
+
+  it("holds together: one channel, one conversation, one person", () => {
+    const at = (i: number, g = 1) => (FORMS[i] as RegExp).exec(lines[i] as string)?.[g]
+    const channel = at(0)
+    for (const [i, g] of [[1, 1], [8, 1], [11, 2]]) expect(at(i as number, g as number)).toBe(channel)
+    const id = at(3)
+    // on Mastodon a conversation is the ID of its newest status; with one conversation the cursor is that ID
+    for (const i of [7, 9, 11]) expect(at(i)).toBe(id)
+    const who = at(3, 2)
+    for (const i of [4, 12]) expect(at(i)).toBe(who)
+  })
+
+  it("runs commands the release has, with flags it has, and fits a phone", () => {
+    const schema = JSON.parse(readFileSync("test/fixtures/kongkow-schema.json", "utf8")) as { data: { commands: Array<{ path: string; flags: Array<{ name: string }> }> } }
+    const flags = (path: string) => schema.data.commands.find((c) => c.path === path)?.flags.map((f) => f.name)
+    expect(flags("channel mastodon messages")).toBeDefined()
+    expect(flags("channel mastodon reply")).toEqual(expect.arrayContaining(["conversation", "text"]))
+    for (const line of lines) expect(line.length, line).toBeLessThanOrEqual(41)
   })
 })
 

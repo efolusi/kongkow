@@ -188,17 +188,35 @@ describe("the agent stops' limit", () => {
 })
 
 // The four networks new in v1.2.0 are offered with the release notes' words on their proof (CHANGELOG, "Not proven
-// live yet"): every page that names one of them as a channel says it, in both languages, and so does llms.txt.
-describe("the proof of the four new networks", () => {
-  const NEW = /\b(Threads|LinkedIn|Instagram)\b/
-  it.each(LISTED.filter(([page]) => !["terms", "privacy", "data-deletion"].includes(page)))("is said where %s (%s) offers them", (page, lang) => {
-    const text = readText(html(page, lang)).replace(/\s+/g, " ")
-    if (!NEW.test(text)) return
+// live yet"), in each place that offers them, in both languages: a page description, the hero or a card is read
+// alone, so the phrase elsewhere on the page is not enough. llms.txt is held in test/site-pages.test.ts.
+describe.each(LANGS)("the proof of the four new networks (%s)", (lang) => {
+  const t = T[lang], r = R2[lang]
+  const PLACES: Array<[string, string]> = [
+    ["home page description", t.meta.index[1]],
+    ["hero", r.hero.sub],
+    ["channel grid", r.grid.lede],
+    ["number band", r.number.line],
+    ["channel table", r.matrix.lede],
+    ["pricing list", r.pricing.cliPoints[0]],
+    ["compare table", t.compare.rows.find((row: string[]) => row[0] === (lang === "en" ? "Networks" : "Jaringan"))?.[3] ?? ""],
+    ["compare fits-when card", t.compare.fit[0].items[0]],
+    ["docs channels card", t.docs.cards.find((c: { icon: string }) => c.icon === "send")?.body ?? ""],
+  ]
+
+  it.each(PLACES)("is said in the %s", (_where, text) => {
     expect(text).toContain(UNPROVEN[lang])
   })
 
-  it.each(LANGS)("is said on the home, pricing, compare and docs pages (%s)", (lang) => {
-    for (const page of ["index", "pricing", "compare", "docs"] as const) expect(readText(html(page, lang)).replace(/\s+/g, " ")).toContain(UNPROVEN[lang])
+  it("is said in every text that lists them, wherever it stands", () => {
+    const lists = [...strings(T[lang]), ...strings(R2[lang])].filter((s) => /Threads, LinkedIn/.test(s))
+    expect(lists.length).toBeGreaterThan(5)
+    for (const s of lists) expect(s, s).toContain(UNPROVEN[lang])
+  })
+
+  it.each(LISTED.filter(([page, l]) => l === lang && !["terms", "privacy", "data-deletion"].includes(page)))("is on the %s page wherever it names them", (page) => {
+    const text = readText(html(page, lang)).replace(/\s+/g, " ")
+    if (/\b(Threads|LinkedIn|Facebook|Instagram)\b/.test(text)) expect(text).toContain(UNPROVEN[lang])
     expect(CAVEAT[lang]).toContain(UNPROVEN[lang])
   })
 })

@@ -21,9 +21,12 @@ describe("the site's styles", () => {
     expect(site2).toMatch(/\.price-fig \.big\{padding-inline-end:\.06em\}/)
   })
 
-  it("show the matrix's sideways hint on a phone only", () => {
+  it("show the channel table's sideways hint where the table scrolls: below 1280 px without the script, measured with it", () => {
     expect(site2).toMatch(/\.matrix-hint\{display:none/)
-    expect(site2).toMatch(/@media \(max-width:799px\)\{\.matrix-hint\{display:flex\}\}/)
+    expect(site2).toMatch(/@media \(max-width:1279px\)\{\.matrix-hint\{display:flex\}\}/)
+    expect(site2).toContain('.r2-matrix[data-scrolls="yes"] .matrix-hint{display:flex}')
+    expect(site2).toContain('.r2-matrix[data-scrolls="no"] .matrix-hint{display:none}')
+    expect(readFileSync("components/features/site/site-behaviour.tsx", "utf8")).toContain("wrap.scrollWidth > wrap.clientWidth")
   })
 })
 

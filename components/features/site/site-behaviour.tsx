@@ -148,6 +148,16 @@ export function SiteBehaviour() {
       })
     })
 
+    // the channel table's sideways hint shows exactly where the table scrolls; without this script, CSS shows it
+    // below 1280 px, where the table may not fit
+    const fits = () =>
+      document.querySelectorAll<HTMLElement>(".r2-matrix").forEach((sec) => {
+        const wrap = sec.querySelector<HTMLElement>(".table-wrap")
+        if (wrap) sec.dataset.scrolls = wrap.scrollWidth > wrap.clientWidth + 1 ? "yes" : "no"
+      })
+    fits()
+    on(window, "resize", fits)
+
     // the section moments (motion.md): each plays once when its section is 30% in view
     document.querySelectorAll("[data-reveal]").forEach((g, gi) =>
       g.querySelectorAll<HTMLElement>(".tile").forEach((t, i) => t.style.setProperty("--n", String(gi * 3 + i))),
