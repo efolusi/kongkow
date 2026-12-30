@@ -6,8 +6,8 @@ import { HOMES, open } from "./helpers"
 // tool edges at least 3:1 against the page, and the phone bar and menu. The config runs it in light and in dark.
 
 const WORDS = {
-  en: { nav: ["Product", "Pricing", "Compare", "Docs"], code: "ID", lang: "Bahasa Indonesia (ID)", langTip: "Bahasa Indonesia", theme: "Switch to dark theme", themeDark: "Switch to light theme", dl: "Download", skip: "Skip to content" },
-  id: { nav: ["Produk", "Harga", "Perbandingan", "Dokumentasi"], code: "EN", lang: "English (EN)", langTip: "English", theme: "Ganti ke tema gelap", themeDark: "Ganti ke tema terang", dl: "Unduh", skip: "Lewati ke konten" },
+  en: { nav: ["Product", "Pricing", "Compare", "Docs"], code: "ID", lang: "ID, Bahasa Indonesia", langTip: "Bahasa Indonesia", theme: "Switch to dark theme", themeDark: "Switch to light theme", dl: "Download", skip: "Skip to content" },
+  id: { nav: ["Produk", "Harga", "Perbandingan", "Dokumentasi"], code: "EN", lang: "EN, English", langTip: "English", theme: "Ganti ke tema gelap", themeDark: "Ganti ke tema terang", dl: "Unduh", skip: "Lewati ke konten" },
 } as const
 
 type Box = { w: number; h: number; radius: string; border: string; icon: number }
