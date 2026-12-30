@@ -336,4 +336,4 @@ main:has(> section.tone-dark:last-child) + .site-footer{margin-top:0}
 @media (max-width:799px){.matrix-hint{display:flex}}
 /* compare at a phone's width: the table scrolls under a Kongkow column that stays at the end edge */
 @media (min-width:768px){.cmp-hint{display:none}}
-@media (max-width:767px){.cmp .us{position:sticky;inset-inline-end:0;z-index:1;background-color:var(--surface-card);background-image:linear-gradient(var(--accent-subtle),var(--accent-subtle));box-shadow:-10px 0 12px -10px rgb(0 0 0/.3)}}
+@media (max-width:767px){.cmp .us{position:sticky;inset-inline-end:0;z-index:1;background-color:var(--surface-card);background-image:linear-gradient(var(--accent-subtle),var(--accent-subtle));box-shadow:-10px 0 12px -10px rgb(0 0 0/.3)}.cmp .us:dir(rtl){box-shadow:10px 0 12px -10px rgb(0 0 0/.3)}}
