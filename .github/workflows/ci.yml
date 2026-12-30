@@ -52,6 +52,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: dummy
       - run: pnpm lint
       - run: pnpm run build
+      # Kind 8, budgets: the gzip weight of every page (HTML, first-load JS and CSS) against budgets.json.
+      - run: node tools/check-budgets.mjs
+        timeout-minutes: 5
       # The measured layout rules in the runner's Chrome (playwright.config.ts starts the built site; channel
       # "chrome", so no browser download). A miss turns CI red, so no release can tag.
       - run: pnpm exec playwright test
