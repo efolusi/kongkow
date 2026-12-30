@@ -69,6 +69,14 @@ jobs:
           retention-days: 14
       # The Worker build the deploy runs. It needs no Cloudflare secret.
       - run: pnpm exec opennextjs-cloudflare build || { find .open-next -maxdepth 3; exit 1; }
+      # The built Worker, run on this machine and read by the check the deploy ends with: the Markdown answer, the
+      # Link header, the cache rules and no Set-Cookie come from the Worker, which the browser tests do not run.
+      - run: |
+          pnpm exec opennextjs-cloudflare preview --ip 127.0.0.1 --port 8799 > worker.log 2>&1 &
+          node tools/check-deploy.mjs http://127.0.0.1:8799 "$GITHUB_SHA" || { cat worker.log; exit 1; }
+        timeout-minutes: 5
+        env:
+          WRANGLER_SEND_METRICS: "false"
       # The words test again, now on the pages the build wrote (test/site-words.test.ts).
       - run: pnpm exec vitest run test/site-words.test.ts
         env:

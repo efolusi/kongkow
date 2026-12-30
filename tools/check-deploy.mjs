@@ -2,7 +2,8 @@
 // The check after a deploy (.github/workflows/deploy.yml): the site serves the release that was just
 // deployed, every page is the page of that release, every page leaves with the page cache rule of
 // lib/seo/page-cache.ts and without Set-Cookie (the page's own script remembers the language), and no Cloudflare cache answered it, so no cache between the visitor and the Worker keeps
-// the old page. Then the unhashed files (the text files for agents and a share picture) carry the same rule, and one hashed file of the first page (under
+// the old page. Every page also names its Markdown copy in a Link header, varies by Accept, and is answered as
+// Markdown to a request that prefers it (lib/seo/agent-answer.ts). Then the unhashed files (the text files for agents and a share picture) carry the same rule, and one hashed file of the first page (under
 // /_next/static) carries the rule for hashed files of public/_headers.
 //
 //   node tools/check-deploy.mjs <site> <commit>
@@ -23,6 +24,8 @@ export const PAGES = ["/en", "/id", "/en/pricing", "/en/docs"]
 export const PAGE_CACHE_RULE = /^public, max-age=0, must-revalidate/i
 /** Unhashed files the Worker answers besides the pages (text for search and AI tools, a share picture); each must carry the page cache rule. */
 export const UNHASHED_FILES = ["/llms.txt", "/llms-full.txt", "/og/en.png"]
+/** `Accept` as one whole entry of Vary; Accept-Encoding and Accept-Language are other headers. */
+const VARIES_BY_ACCEPT = /(^|,)\s*accept\s*(,|$)/i
 export const HASHED_CACHE_RULE = /^public, max-age=31536000, immutable/i
 /** Cf-Cache-Status values that mean a Cloudflare cache answered instead of the Worker. */
 export const CACHED = ["HIT", "STALE", "UPDATING", "REVALIDATED"]
@@ -43,11 +46,11 @@ function reasonOf(error) {
  * Reads `path` until `judge` finds nothing wrong with the answer, and returns that answer. `judge` returns
  * what is wrong as a phrase that follows the path, or throws when one more try cannot help.
  */
-async function readUntil({ site, path, tries, intervalMs, sleep, log, failure, judge }) {
+async function readUntil({ site, path, headers = {}, tries, intervalMs, sleep, log, failure, judge }) {
   for (let i = 1; ; i++) {
     let problem
     try {
-      const response = await fetch(`${site}${path}`, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+      const response = await fetch(`${site}${path}`, { headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
       const body = await response.text()
       problem = judge(response, body)
       if (!problem) return response
@@ -95,7 +98,31 @@ export async function checkDeploy({ site, sha, tries = TRIES, intervalMs = INTER
     const rule = response.headers.get("cache-control") ?? ""
     if (!PAGE_CACHE_RULE.test(rule)) throw new Error(`${path} lacks the page cache rule: cache-control: ${rule}`)
     if (response.headers.has("set-cookie")) throw new Error(`${path} sets a cookie: a page answer must carry no Set-Cookie`)
+    const link = response.headers.get("link") ?? ""
+    if (!link.includes(`<${path}.md>; rel="alternate"; type="text/markdown"`)) throw new Error(`${path} does not name its Markdown copy: link: ${link}`)
+    const vary = response.headers.get("vary") ?? ""
+    if (!VARIES_BY_ACCEPT.test(vary)) throw new Error(`${path} does not vary by Accept: vary: ${vary}`)
     log(`${path} is the page of ${sha}`)
+  }
+  for (const path of PAGES) {
+    const response = await readUntil({
+      ...common,
+      path,
+      headers: { accept: "text/markdown" },
+      failure: `${path} is not answered as Markdown`,
+      judge: (response, text) => {
+        if (!response.ok) return `answered ${response.status}`
+        const type = response.headers.get("content-type") ?? ""
+        if (!/^text\/markdown/i.test(type)) return `answered content-type: ${type}`
+        if (!text.startsWith("---\ntitle: ")) return "answered Markdown without its title"
+      },
+    })
+    const rule = response.headers.get("cache-control") ?? ""
+    if (!PAGE_CACHE_RULE.test(rule)) throw new Error(`${path} as Markdown lacks the page cache rule: cache-control: ${rule}`)
+    if (response.headers.has("set-cookie")) throw new Error(`${path} as Markdown sets a cookie`)
+    const vary = response.headers.get("vary") ?? ""
+    if (!VARIES_BY_ACCEPT.test(vary)) throw new Error(`${path} as Markdown does not vary by Accept: vary: ${vary}`)
+    log(`${path} is answered as Markdown`)
   }
   // A file of the version before may still answer for a few seconds, with the old year-long rule: wait it out.
   for (const path of UNHASHED_FILES) {

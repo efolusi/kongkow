@@ -7,6 +7,12 @@ export function releaseOf(githubSha) {
   return githubSha !== undefined && /^[0-9a-f]{40}$/.test(githubSha) ? githubSha : "dev";
 }
 
+/**
+ * The pages that have a Markdown copy beside them (/en.md, /en/pricing.md). test/agent-answer.test.ts keeps the list
+ * equal to the site's pages; this file is plain JavaScript that Next loads by itself, so it cannot import theirs.
+ */
+const MARKDOWN_PAGES = ["home", "pricing", "compare", "docs", "download", "terms", "privacy", "data-deletion", "states"];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   env: { RELEASE_SHA: releaseOf(process.env.GITHUB_SHA) },
@@ -24,6 +30,16 @@ const nextConfig = {
   // Next ships it as stable.
   experimental: {
     globalNotFound: true,
+  },
+  // Before the routes, so the catch-all of /id does not take /id/pricing.md. One literal rule a page.
+  async rewrites() {
+    const beforeFiles = ["en", "id"].flatMap((lang) =>
+      MARKDOWN_PAGES.map((page) => ({
+        source: page === "home" ? `/${lang}.md` : `/${lang}/${page}.md`,
+        destination: `/markdown/${lang}/${page}`,
+      })),
+    );
+    return { beforeFiles, afterFiles: [], fallback: [] };
   },
   // Pages that are gone. The status page of a Meta data-deletion callback and
   // the security challenge pages belonged to the retired hosted service; their

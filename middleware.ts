@@ -1,5 +1,6 @@
 import { chooseLanguage, guessRedirectHeaders } from "@efolusi/meridian/lang"
 import { NextResponse, type NextRequest } from "next/server"
+import { LANGUAGE_PAGES } from "./lib/seo/language-pages"
 
 /**
  * The site holds only the landing and legal pages. The app (publishing,
@@ -41,12 +42,6 @@ export function isAppPath(pathname: string): boolean {
 export function isRetiredPath(pathname: string): boolean {
   return RETIRED_PREFIXES.some((prefix) => under(pathname, prefix))
 }
-
-/**
- * The site pages under each language: English under /en, Indonesian under /id. A test keeps this list equal to
- * SITE_PAGES of lib/site/render.js (not imported here, so the renderer stays out of the middleware bundle).
- */
-export const LANGUAGE_PAGES = ["pricing", "compare", "docs", "download", "terms", "privacy", "data-deletion", "states"] as const
 
 /** The picker's answer depends on the reader, so no shared cache keeps it. */
 const PRIVATE = "private, no-store"

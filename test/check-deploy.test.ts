@@ -16,7 +16,7 @@ const HASHED = "public, max-age=31536000, immutable"
 const STATIC = "/_next/static/chunks/app-0a1b2c.js"
 
 /** One answer of the stand-in: a version's page, an error status, or a dropped connection. */
-type Answer = { sha: string; cacheControl?: string; status?: number; cfCacheStatus?: string; setCookie?: string } | "drop"
+type Answer = { sha: string; cacheControl?: string; status?: number; cfCacheStatus?: string; setCookie?: string; link?: string; vary?: string; markdown?: boolean } | "drop"
 /** Which answer the n-th request (counted from 1) for `path` gets. */
 type Route = (path: string, n: number) => Answer
 
@@ -45,9 +45,19 @@ async function site(route: Route): Promise<string> {
       response.end("x")
       return
     }
-    const headers: Record<string, string> = { "content-type": "text/html; charset=utf-8", "cache-control": answer.cacheControl ?? RULE }
+    const headers: Record<string, string> = {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": answer.cacheControl ?? RULE,
+      link: answer.link ?? `</llms.txt>; rel="describedby"; type="text/plain", <${path}.md>; rel="alternate"; type="text/markdown"`,
+      vary: answer.vary ?? "rsc, Accept-Encoding, Accept",
+    }
     if (answer.cfCacheStatus) headers["cf-cache-status"] = answer.cfCacheStatus
     if (answer.setCookie) headers["set-cookie"] = answer.setCookie
+    if (request.headers.accept === "text/markdown" && answer.markdown !== false) {
+      response.writeHead(status, { ...headers, "content-type": "text/markdown; charset=utf-8" })
+      response.end('---\ntitle: "x"\n---\n')
+      return
+    }
     response.writeHead(status, headers)
     response.end(`<!DOCTYPE html><html><head><meta name="release" content="${answer.sha}"/><script src="${STATIC}"></script></head><body>${path}</body></html>`)
   })
@@ -63,7 +73,7 @@ const run = async (route: Route) => {
 }
 const newPage = { sha: NEW }
 /** What a clean run logs after the pages. */
-const AFTER_PAGES = [...UNHASHED_FILES.map((path) => `${path} carries the page cache rule`), `${STATIC} carries the hashed file rule`]
+const AFTER_PAGES = [...PAGES.map((path) => `${path} is answered as Markdown`), ...UNHASHED_FILES.map((path) => `${path} carries the page cache rule`), `${STATIC} carries the hashed file rule`]
 
 describe("the check after a deploy", () => {
   it("passes when the first request of a page still reaches the version before, and the next one the new", async () => {
@@ -146,6 +156,23 @@ describe("the check after a deploy", () => {
   it("fails when a new page sets a cookie", async () => {
     await expect(run((path) => (path === "/en/pricing" ? { sha: NEW, setCookie: "lang=en; Path=/" } : newPage))).rejects.toThrow(
       "/en/pricing sets a cookie: a page answer must carry no Set-Cookie",
+    )
+  })
+
+  it("fails when a page does not name its Markdown copy, or does not vary by Accept", async () => {
+    const other = '</llms.txt>; rel="describedby"; type="text/plain"'
+    await expect(run((path) => (path === "/id" ? { sha: NEW, link: other } : newPage))).rejects.toThrow(`/id does not name its Markdown copy: link: ${other}`)
+    server?.close()
+    await expect(run((path) => (path === "/id" ? { sha: NEW, vary: "Accept-Encoding" } : newPage))).rejects.toThrow("/id does not vary by Accept: vary: Accept-Encoding")
+  })
+
+  it("waits for the Markdown answer, and fails a page that keeps answering HTML to an agent", async () => {
+    // the first request of /en reads the page, the second asks for Markdown and still reaches the version before
+    const lines = await run((path, n) => (path === "/en" && n === 2 ? { sha: OLD, markdown: false } : newPage))
+    expect(lines).toContain("/en answered content-type: text/html; charset=utf-8 (try 1 of 5)")
+    server?.close()
+    await expect(run((path) => (path === "/en/docs" ? { sha: NEW, markdown: false } : newPage))).rejects.toThrow(
+      "/en/docs is not answered as Markdown after 5 tries; last try: /en/docs answered content-type: text/html; charset=utf-8",
     )
   })
 
