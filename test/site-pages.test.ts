@@ -5,7 +5,7 @@ import { T } from "../lib/site/design/copy.js"
 import { R2, cell, foldCell } from "../lib/site/design/home2.js"
 import { llmsFullTxt, llmsTxt } from "../lib/site/llms"
 import { pageMetadata } from "../lib/site/metadata"
-import { SITE_PAGES, matrixParts, pageMeta, pathOf, type SitePage } from "../lib/site/render"
+import { SITE_PAGES, matrixParts, pageMeta, pathOf, switchOf, type SitePage } from "../lib/site/render"
 import { CLI_HOLDER, ORGANIZATION_ID, jsonLd } from "../lib/site/structured-data"
 import { LANGS, type Lang } from "../lib/site/words"
 import { LISTED, html, mainText, readText } from "./site-helpers"
@@ -31,6 +31,8 @@ describe.each(LISTED)("the %s page (%s)", (page, lang) => {
     const here = ids(markup)
     const bad = [...markup.matchAll(/<a\s[^>]*href="([^"]*)"/g)]
       .map((m) => (m[1] as string).replace(/&amp;/g, "&"))
+      // the middleware answers /en and /en/... with a 308 to the same path without /en
+      .map((href) => (href === "/en" ? "/" : href.startsWith("/en/") ? href.slice(3) : href))
       .filter((href) => {
         if (href.startsWith("#")) return !here.has(href.slice(1))
         if (href.startsWith("/")) {
@@ -47,7 +49,9 @@ describe.each(LISTED)("the %s page (%s)", (page, lang) => {
 
   it("links to its own page in the other language", () => {
     const other: Lang = lang === "en" ? "id" : "en"
-    expect(markup).toContain(`class="icon-btn lang-btn has-tip" href="${pathOf(page, other)}"`)
+    expect(markup).toContain(`class="icon-btn lang-btn has-tip" href="${switchOf(page, other)}"`)
+    const english = pathOf(page, "en")
+    expect(switchOf(page, other)).toBe(other === "id" ? pathOf(page, "id") : english === "/" ? "/en" : `/en${english}`)
   })
 
   it("has no long dash in what it shows", () => {

@@ -122,7 +122,10 @@ export function SiteBehaviour() {
           const panel = document.getElementById(x.getAttribute("aria-controls") ?? "")
           if (panel) panel.hidden = !sel
         })
-        if (focus) t.focus()
+        if (!focus) return
+        t.focus()
+        // the row scrolls sideways on a phone, and focus alone does not bring a tab past its edge into view
+        t.scrollIntoView({ block: "nearest", inline: "nearest" })
       }
       tabs.forEach((t, i) => {
         on(t, "click", () => pick(t))
