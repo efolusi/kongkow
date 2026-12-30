@@ -5,7 +5,9 @@ import { open } from "./helpers"
 // into its row, and its focus ring (drawn inside the tab) is never cut by the row's edge. The config runs it in
 // light and in dark.
 
-for (const path of ["/en/download", "/id/download"]) {
+// The download page lists the ways to install once, without tabs; the closing band of pricing, compare and docs
+// still holds the tab box.
+for (const path of ["/en/pricing", "/id/pricing"]) {
   test(`every install tab of ${path} reached by arrow keys is whole inside its row at 390`, async ({ page }) => {
     await open(page, path, 390)
     const tabs = page.locator('.install-tabs [role="tab"]')

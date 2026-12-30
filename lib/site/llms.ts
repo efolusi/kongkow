@@ -1,5 +1,5 @@
 import { CONTACT_EMAIL, SITE_HOST } from "../addresses"
-import { INSTALL, REPO, T, TAG, VERSION } from "./design/copy.js"
+import { COMPANY, INSTALL, REPO, T, TAG, VERSION } from "./design/copy.js"
 import { R2 } from "./design/home2.js"
 import { pageMeta, pathOf, renderPage, type SitePage } from "./render"
 import { MADE_BY } from "./structured-data"
@@ -23,13 +23,14 @@ export function llmsTxt(): string {
     "",
     `- Version: ${VERSION} (${REPO}/releases/tag/${TAG})`,
     "- Licence: AGPL-3.0, free and open source",
-    "- Price: free; the web app, the phone app and Kongkow Cloud are coming soon",
+    "- Price: the command line is free; the web app and the iPhone and iPad app will be free, and Kongkow Cloud is the paid plan; all three are coming soon",
     "- Systems: macOS, Linux and Windows, on amd64 and arm64",
     "- Channels today: Telegram, Mastodon, Bluesky and a folder",
     `- Install: \`${INSTALL}\``,
     `- Source: ${REPO}`,
     `- Contact: ${CONTACT_EMAIL}`,
     `- ${MADE_BY}`,
+    `- This site: © 2026 ${COMPANY}`,
     "",
     "## Pages",
     "",

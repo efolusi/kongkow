@@ -437,6 +437,8 @@ html{interpolate-size:allow-keywords}
 .doc-card h3 svg{width:16px;height:16px;color:var(--text-muted);transition:translate var(--dur-fast) ease-out}
 .doc-card:hover h3 svg{translate:2px -2px;color:var(--accent-ink)}
 .doc-card p{color:var(--text-secondary);font-size:var(--text-md)}
+.doc-card .doc-where{grid-column:2;display:inline-flex;align-items:center;gap:var(--space-1-5);margin-top:var(--space-1);color:var(--text-muted);font-size:var(--text-sm)}
+.doc-card .doc-where svg{width:14px;height:14px}
 .grammar{display:grid;gap:var(--space-3)}
 .gram{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-1);align-items:center;padding:var(--space-4) var(--space-5);border-radius:var(--radius-md-minus);background:var(--surface-card);border:1px solid var(--hairline)}
 .gram code{font-size:var(--text-lg);font-weight:var(--weight-semibold);color:var(--text-primary);background:none;padding:0}
@@ -567,6 +569,9 @@ html{interpolate-size:allow-keywords}
 .legal-head .wrap{grid-template-columns:minmax(0,1fr)}
 .toc .toc-more{margin-top:var(--space-6)}
 .verify{margin-top:var(--space-6);max-width:760px}
+.qs-win{margin-top:var(--space-3);color:var(--text-secondary);font-size:var(--text-sm);line-height:1.5}
+.verify-note{margin-top:var(--space-3);color:var(--text-secondary);font-size:var(--text-sm);line-height:1.5}
+.verify-note code{white-space:normal;overflow-wrap:anywhere}
 .docs-start{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .docs-start .sec-head{margin-bottom:var(--space-6)}
 @media (max-width:1023px){.docs-start{grid-template-columns:minmax(0,1fr)}}
