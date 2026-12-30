@@ -71,6 +71,7 @@ for (const [lang, path] of HOMES) {
     await open(page, path, 1440)
     const color = await resolve(page, "color", "var(--focus-ring-color)")
     const shadow = await resolve(page, "box-shadow", "var(--focus-ring)")
+    let checked = 0
     for (let i = 0; i < 10; i++) {
       await page.keyboard.press("Tab")
       const r = await page.evaluate(() => {
@@ -92,6 +93,9 @@ for (const [lang, path] of HOMES) {
       expect(r.oc, r.name ?? "").toBe(color)
       expect(r.shadow, r.name ?? "").toBe(shadow)
       expect(r.cut, r.name ?? "").toBe("")
+      checked++
     }
+    // skip link, logo, four nav links, language, theme, GitHub, Download
+    expect(checked).toBe(10)
   })
 }
