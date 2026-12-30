@@ -58,9 +58,11 @@ describe("the home page demo", () => {
 
 describe.each(LANGS)("Bluesky where the site offers it (%s)", (lang) => {
   it("says Kongkow posts only to accounts on bsky.social", () => {
-    const tile = R2[lang].grid.groups[0].items.find(([name]: [string]) => name === "Bluesky")
-    expect(tile[2]).toContain("bsky.social")
-    expect(mainText(html("index", lang))).toContain(tile[2])
+    const tile = R2[lang].grid.groups[0].items.find((item) => item[0] === "Bluesky")
+    expect(tile, "the Bluesky tile").toBeDefined()
+    const note = String(tile?.[2])
+    expect(note).toContain("bsky.social")
+    expect(mainText(html("index", lang))).toContain(note)
   })
 })
 
