@@ -24,7 +24,8 @@ describe.each(LANGS)("the home page headline (%s)", (lang) => {
     const jobs = /<section class="r2-jobs[\s\S]*?<\/section>/.exec(html("index", lang))?.[0] ?? ""
     expect(jobs.indexOf(T[lang].soon)).toBeGreaterThan(-1)
     expect(jobs.indexOf(T[lang].soon)).toBeLessThan(jobs.indexOf('<h2 id="jobs-h">'))
-    expect(mainText(jobs)).toContain(T[lang].soon)
+    // mainText reads only inside <main>, so the section is wrapped in one
+    expect(mainText(`<main>${jobs}</main>`)).toContain(T[lang].soon)
   })
 })
 
