@@ -75,6 +75,8 @@
 .r2-num{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-12);align-items:center}
 .mr-stat{margin:0;font:var(--weight-bold) 200px/0.8 var(--font-display);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
 .r2-num h2{margin:0;font-size:var(--text-4xl);line-height:1.15;letter-spacing:-.02em;max-width:22ch;text-wrap:balance;color:var(--on-green)}
+/* the proof note of the four new networks: plain text under the heading, not part of it */
+.r2-num-note{margin:var(--space-4) 0 0;max-width:60ch;font-size:var(--text-base);line-height:1.5;color:var(--on-green)}
 
 /* 5. the matrix: wide, scrolls inside its card on a phone */
 .matrix-card{padding:var(--space-6);background:var(--surface-page)}

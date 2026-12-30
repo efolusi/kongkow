@@ -26,7 +26,10 @@ describe("the site's styles", () => {
     expect(site2).toMatch(/@media \(max-width:1279px\)\{\.matrix-hint\{display:flex\}\}/)
     expect(site2).toContain('.r2-matrix[data-scrolls="yes"] .matrix-hint{display:flex}')
     expect(site2).toContain('.r2-matrix[data-scrolls="no"] .matrix-hint{display:none}')
-    expect(readFileSync("components/features/site/site-behaviour.tsx", "utf8")).toContain("wrap.scrollWidth > wrap.clientWidth")
+    const script = readFileSync("components/features/site/site-behaviour.tsx", "utf8")
+    expect(script).toContain("wrap.scrollWidth > wrap.clientWidth")
+    expect(script).toContain("new ResizeObserver(fits)")
+    expect(script).toContain("document.fonts?.ready.then(fits)")
   })
 })
 

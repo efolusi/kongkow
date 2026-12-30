@@ -196,7 +196,7 @@ describe.each(LANGS)("the proof of the four new networks (%s)", (lang) => {
     ["home page description", t.meta.index[1]],
     ["hero", r.hero.sub],
     ["channel grid", r.grid.lede],
-    ["number band", r.number.line],
+    ["number band, under its heading", r.number.note],
     ["channel table", r.matrix.lede],
     ["pricing list", r.pricing.cliPoints[0]],
     ["compare table", t.compare.rows.find((row: string[]) => row[0] === (lang === "en" ? "Networks" : "Jaringan"))?.[3] ?? ""],
@@ -209,7 +209,8 @@ describe.each(LANGS)("the proof of the four new networks (%s)", (lang) => {
   })
 
   it("is said in every text that lists them, wherever it stands", () => {
-    const lists = [...strings(T[lang]), ...strings(R2[lang])].filter((s) => /Threads, LinkedIn/.test(s))
+    // the number band's heading lists them, and its note right under it says the phrase (held above)
+    const lists = [...strings(T[lang]), ...strings(R2[lang])].filter((s) => /Threads, LinkedIn/.test(s) && s !== r.number.line)
     expect(lists.length).toBeGreaterThan(5)
     for (const s of lists) expect(s, s).toContain(UNPROVEN[lang])
   })

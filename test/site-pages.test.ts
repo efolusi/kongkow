@@ -251,8 +251,9 @@ describe("Coming soon, said once in the home page's channel grid", () => {
 // The direct-message terminal shows what v1.2.0 prints in text mode, line for line: internal/cli/messages.go
 // (conversationsResult.Text: "%s  %s" with countOf, a blank line, "conversation %s  with %s  unread %d", "%s  %s" with
 // the sender and its time, the text on "  | " rows (internal/out/lines.go, Content), a blank line and "older
-// conversations: --cursor %s"; replyResult.Text: "replied in conversation %s on %s", "to: %s", "link: %s"). Names
-// carry an at sign (internal/dest/feed.go, handle); a Mastodon time is the server's created_at.
+// conversations: --cursor %s"; replyResult.Text: "replied in conversation %s on %s", "to: %s"). Names carry an at
+// sign (internal/dest/feed.go, handle); a Mastodon time is the server's created_at. The reply's "link: %s" line is left
+// out on purpose: the site shows no made-up post link ("proof on the site" in test/site-walk.test.ts).
 describe.each(LANGS)("the direct-message terminal (%s)", (lang) => {
   const lines = (R2[lang].dm.term.lines as string[][]).map(([, text]) => text)
   const FORMS = [
@@ -269,7 +270,6 @@ describe.each(LANGS)("the direct-message terminal (%s)", (lang) => {
     /^ {4}--text '[^']+'$/,
     /^replied in conversation (\d+) on (\S+)$/,
     /^to: (@[A-Za-z0-9_]+)$/,
-    /^link: https:\/\/mastodon\.social\/@[^/\s]+\/\d+$/,
   ]
 
   it("prints each line in the v1.2.0 text form", () => {
@@ -294,6 +294,7 @@ describe.each(LANGS)("the direct-message terminal (%s)", (lang) => {
     expect(flags("channel mastodon messages")).toBeDefined()
     expect(flags("channel mastodon reply")).toEqual(expect.arrayContaining(["conversation", "text"]))
     for (const line of lines) expect(line.length, line).toBeLessThanOrEqual(41)
+    expect(lines.some((line) => /^link: /.test(line))).toBe(false)
   })
 })
 

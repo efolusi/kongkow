@@ -9,7 +9,8 @@ const PAGES = ["", "/pricing", "/compare", "/docs", "/download"]
 
 for (const lang of ["en", "id"]) {
   for (const page_ of PAGES) {
-    for (const width of [390, 1440]) {
+    // the home page also at 1024 and 1200, where its channel table may scroll
+    for (const width of page_ === "" ? [390, 1024, 1200, 1440] : [390, 1440]) {
       const name = page_.slice(1) || "home"
       test(`picture of ${name} (${lang}) at ${width}`, async ({ page }, info) => {
         await open(page, `/${lang}${page_}`, width)
