@@ -73,9 +73,14 @@ describe("the language rule", () => {
       expect(res.headers.get("cache-control")).toBe("private, no-store")
     })
 
-    it("never leaves the site, even for /en//host", () => {
-      expect(new URL(run("/en//evil.example/x").headers.get("location") ?? "").host).toBe("kongkow.efolusi.com")
-    })
+    it.each(["/en//evil.example/x", "/en/\\evil.example/x", "/en/%2F%2Fevil.example/x", "/en/%5Cevil.example/x"])(
+      "never leaves the site, even for %s",
+      (path) => {
+        const res = run(path)
+        expect(res.status).toBe(308)
+        expect(new URL(res.headers.get("location") ?? "").host).toBe("kongkow.efolusi.com")
+      },
+    )
 
     it("leaves a look-alike alone", () => {
       expect(run("/english").status).not.toBe(308)

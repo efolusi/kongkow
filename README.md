@@ -13,7 +13,7 @@ right on both and every page is prerendered at build time (no page reads the req
 choice being the stored `lang` cookie, then the browser language, then the country, then English. `/en` and `/en/...`
 answer `308` to the same path without `/en` and store English, and the language button to English points there, so
 a reader who chose Indonesian is not sent back to `/id`. Reading a page stores its language when it changes. Every
-answer that depends on the reader or sets the cookie is `Cache-Control: private, no-store`.
+answer that depends on the reader or sets the cookie is `Cache-Control: private, no-store`, and the Worker keeps it (`worker.ts` leaves a `no-store` answer as it is; seen on a `wrangler dev` preview on 2026-12-30).
 The legal pages, in English and in Indonesian under `/id`, are the base text that every Efolusi product shares with
 the Kongkow part joined into it. The base is copied, unchanged, into `lib/legal/base/` from efolusi/efolusi at one
 commit (named at the top of each copy; how to copy it again: `docs/legal-base.md` of that repository). The Kongkow

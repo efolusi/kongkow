@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import nextConfig from "../next.config.mjs"
 import { SECURITY_EMAIL } from "../lib/addresses"
 import { pageMetadata } from "../lib/site/metadata"
-import { SITE_PAGES, pathOf, renderPage } from "../lib/site/render"
+import { SITE_PAGES, pathOf, renderPage, switchOf } from "../lib/site/render"
 import { LANGS } from "../lib/site/words"
 import { LEGAL_UPDATED, LEGAL_VERSION, SECURITY_EMAIL as BASE_SECURITY_EMAIL, webAnalytics as webAnalyticsEn } from "../lib/legal/base/legal-base-en.js"
 import { webAnalytics as webAnalyticsId } from "../lib/legal/base/legal-base-id.js"
@@ -62,6 +62,8 @@ describe.each(LEGAL_PAGES)("the %s page", (page) => {
     const paths = new Set([...PATHS, ...LEGAL_PAGES.flatMap((p) => Object.values(LEGAL_PATHS[p]))])
     const bad = [...html.matchAll(/<a\s[^>]*href="([^"]*)"/g)]
       .map((m) => m[1].replace(/&amp;/g, "&"))
+      // the middleware answers /en/... with a 308 to the same path without /en
+      .map((href) => (href.startsWith("/en/") ? href.slice(3) : href))
       .filter((href) => {
         if (href.startsWith("#")) return !ids.has(href.slice(1))
         if (href.startsWith("/")) {
@@ -80,7 +82,9 @@ describe.each(LEGAL_PAGES)("the %s page", (page) => {
     expect(html).toContain(`>${doc.title}</h1>`)
     expect(html).toContain(LEGAL_VERSION)
     const other = lang === "en" ? "id" : "en"
-    expect(html).toContain(`href="${LEGAL_PATHS[page][other]}"`)
+    // the language button: to /id/... for Indonesian, to /en/... (a 308 to the English page) for English
+    expect(html).toContain(`href="${switchOf(page, other)}"`)
+    expect(switchOf(page, other)).toBe(other === "id" ? LEGAL_PATHS[page].id : `/en${LEGAL_PATHS[page].en}`)
     expect(html).toContain('<main id="main">')
   })
 
