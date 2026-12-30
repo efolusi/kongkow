@@ -368,7 +368,7 @@ describe.each(LANGS)("the header standard (%s)", (lang) => {
     const code = lang === "en" ? "ID" : "EN"
     const full = lang === "en" ? "Bahasa Indonesia" : "English"
     expect(readText(a[1].replace(/<svg[\s\S]*?<\/svg>/g, "")).trim()).toBe(code)
-    expect(a[0]).toContain(`aria-label="${full} (${code})"`)
+    expect(a[0]).toContain(`aria-label="${code}, ${full}"`)
     expect(a[0]).toContain(`data-tip="${full}"`)
     expect(a[1]).not.toContain(full)
   })
