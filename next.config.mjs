@@ -35,7 +35,7 @@ const nextConfig = {
       { source: "/security-challenge/:path*", destination: "/en/terms#reports", permanent: true },
     ];
   },
-  // Security headers (ZAP 10021, 10035, 10038, 10063, 90004). See docs/README.md.
+  // Security headers (ZAP 10021, 10038, 10063, 90004). See docs/README.md.
   // On Vercel, vercel.json adds same headers for /robots.txt and /_next/static/*. With nginx, set headers only in nginx to avoid duplicates (10020, 10035).
   async headers() {
     const securityHeaders = [
@@ -72,13 +72,8 @@ const nextConfig = {
       // Site isolation (ZAP 90004). COEP omitted to avoid breaking third-party embeds.
       { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
     ];
-    // HSTS (ZAP 10035) — production only; nginx may also set it to avoid duplicate.
-    if (process.env.NODE_ENV === "production") {
-      securityHeaders.push({
-        key: "Strict-Transport-Security",
-        value: "max-age=31536000; includeSubDomains; preload",
-      });
-    }
+    // No Strict-Transport-Security here: it is set in one place, the Cloudflare zone, whose value replaces what a
+    // Worker sends (test/security-headers.test.ts).
     return [{ source: "/:path*", headers: securityHeaders }];
   },
 };
