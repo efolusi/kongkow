@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { T } from "../lib/site/design/copy.js"
+import { CAVEAT, T, UNPROVEN } from "../lib/site/design/copy.js"
 import { R2 } from "../lib/site/design/home2.js"
 import { WORDS } from "../lib/site/design/scenes.js"
 import { parseInline } from "../lib/legal/base/legal-inline.js"
@@ -26,6 +26,10 @@ import { LISTED, html, readText } from "./site-helpers"
  * not edit, and it uses "for example" and "belum" in their plain sense (not
  * about the product). A word counts as the base's only where the words around
  * it are base text too; the same word in the Kongkow part still fails.
+ *
+ * One more: the words of the v1.2.0 release notes on its four new networks, which "have not yet posted to a real
+ * account" (copy.js UNPROVEN). That is the state of their proof, said where they are offered; "not yet" and "belum"
+ * pass only inside that phrase, and the test below holds the phrase to every page that offers them.
  */
 
 // "belum" (not yet) and "sketch" / "sketsa" hedge the product's state; no page uses them honestly today, so none is allowed.
@@ -47,12 +51,19 @@ const BASE_TEXT = squash(
     .join("\n"),
 )
 
+/** Whether the word at `at` stands inside the release notes' phrase on the four new networks. */
+const inUnproven = (text: string, at: number, length: number) =>
+  Object.values(UNPROVEN).some((phrase) => {
+    const from = text.lastIndexOf(phrase, at)
+    return from !== -1 && at + length <= from + phrase.length
+  })
+
 /** Each banned word in a text that is not part of the base legal text, with the words around it. */
 function hits(where: string, text: string, words: RegExp = BANNED): string[] {
   return [...text.matchAll(words)]
     .filter((m) => {
       const at = m.index ?? 0
-      return !BASE_TEXT.includes(squash(text.slice(Math.max(0, at - 16), at + m[0].length + 16)))
+      return !BASE_TEXT.includes(squash(text.slice(Math.max(0, at - 16), at + m[0].length + 16))) && !inUnproven(text, at, m[0].length)
     })
     .map((m) => `${where}: "${text.slice(Math.max(0, (m.index ?? 0) - 40), (m.index ?? 0) + m[0].length + 20).replace(/\s+/g, " ")}"`)
 }
@@ -84,6 +95,13 @@ describe("the words the site shows", () => {
     expect(hits("t", "Bila menurut Anda kami belum menangani data Anda")).toEqual([])
     expect(hits("t", "Kongkow, for example, is early")).toHaveLength(2)
     expect(hits("t", "Fitur ini belum ada")).toHaveLength(1)
+  })
+
+  it("lets 'not yet' and 'belum' through only inside the release notes' phrase on the four new networks", () => {
+    expect(hits("t", "they have not yet posted to a real account.", SWEEP)).toEqual([])
+    expect(hits("t", "keempatnya belum pernah mengirim ke akun asli.")).toEqual([])
+    expect(hits("t", "Threads is not yet live; they have not yet posted to a real account.", SWEEP)).toHaveLength(1)
+    expect(hits("t", "Fitur ini belum ada; keempatnya belum pernah mengirim ke akun asli.")).toHaveLength(1)
   })
 
   it("are free of hedging words in the copy, in English and Indonesian", () => {
@@ -166,5 +184,21 @@ describe("the agent stops' limit", () => {
     const answer = T[lang].home.faq.find((qa) => String(qa[1]).includes("NEEDS_PERSON"))?.[1] ?? ""
     expect(answer.endsWith(AGENT_LIMIT[lang])).toBe(true)
     expect(readText(html("index", lang))).toContain(AGENT_HOME[lang])
+  })
+})
+
+// The four networks new in v1.2.0 are offered with the release notes' words on their proof (CHANGELOG, "Not proven
+// live yet"): every page that names one of them as a channel says it, in both languages, and so does llms.txt.
+describe("the proof of the four new networks", () => {
+  const NEW = /\b(Threads|LinkedIn|Instagram)\b/
+  it.each(LISTED.filter(([page]) => !["terms", "privacy", "data-deletion"].includes(page)))("is said where %s (%s) offers them", (page, lang) => {
+    const text = readText(html(page, lang)).replace(/\s+/g, " ")
+    if (!NEW.test(text)) return
+    expect(text).toContain(UNPROVEN[lang])
+  })
+
+  it.each(LANGS)("is said on the home, pricing, compare and docs pages (%s)", (lang) => {
+    for (const page of ["index", "pricing", "compare", "docs"] as const) expect(readText(html(page, lang)).replace(/\s+/g, " ")).toContain(UNPROVEN[lang])
+    expect(CAVEAT[lang]).toContain(UNPROVEN[lang])
   })
 })
