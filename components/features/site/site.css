@@ -113,6 +113,7 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
   .ef-site-header{--ef-site-header-max:var(--container-max);--ef-site-header-gutter:var(--space-8);box-shadow:none;border-bottom:1px solid transparent;transition:border-color var(--dur-base) ease-out}
   .ef-site-header[data-scrolled]{border-bottom-color:var(--hairline)}
   @media (max-width:767px){.ef-site-header{--ef-site-header-gutter:var(--space-4)}}
+  .ef-site-header__brand:hover{color:var(--text-link-hover)}
   :is(.ef-site-header__nav,.nav-demo) .ef-site-header__link{padding-inline:14px}
   :is(.ef-site-header__nav,.nav-demo) .ef-site-header__link[aria-current="page"]{font-weight:var(--weight-semibold)}
 

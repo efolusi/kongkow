@@ -59,6 +59,18 @@ for (const [lang, path] of HOMES) {
     await expect(bar).toHaveCSS("border-bottom-color", "rgba(0, 0, 0, 0)")
   })
 
+  test(`the name takes the link colour on hover ${lang}`, async ({ page }) => {
+    await open(page, path, 1280)
+    await headerReady(page)
+    const brand = page.locator(".ef-site-header__brand")
+    const rest = await resolve(page, "color", "var(--text-primary)")
+    const over = await resolve(page, "color", "var(--text-link-hover)")
+    expect(over).not.toBe(rest)
+    await expect(brand).toHaveCSS("color", rest)
+    await brand.hover()
+    await expect(brand).toHaveCSS("color", over)
+  })
+
   test(`a tool darkens its edge on hover, and its tooltip ends at its right edge ${lang}`, async ({ page }) => {
     await open(page, path, 1280)
     await headerReady(page)
