@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
-import { SiteBehaviour } from "@/components/features/site/site-behaviour"
+import { SitePageView } from "@/components/features/site/site-page"
 import { RootDocument } from "@/components/shared/root-document"
-import { renderPage } from "@/lib/site/render"
 import { siteMetadata, siteViewport } from "@/lib/site/metadata"
 import { NOT_FOUND_TITLE } from "@/lib/seo/not-found"
 
@@ -15,8 +14,7 @@ export const viewport = siteViewport
 export default function GlobalNotFound() {
   return (
     <RootDocument lang="en">
-      <div className="site" dangerouslySetInnerHTML={{ __html: renderPage("not-found", "en") }} />
-      <SiteBehaviour />
+      <SitePageView page="not-found" lang="en" />
     </RootDocument>
   )
 }

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 import { open } from "./helpers"
 
-// The accent stays green on Meridian 2.21.0: the focus ring and the accent edge resolve to the site's green, not
+// The accent stays green on Meridian: the focus ring and the accent edge resolve to the site's green, not
 // Meridian's copper fallback; a linked card keeps its ink on a real hover. The config runs it in light and in dark.
 // Each test saves a picture of its part to test-results/shots/ (CI uploads it as an artifact).
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { open } from "./helpers"
+import { headerReady, open } from "./helpers"
 
 // A keyboard walk of whole pages: Tab from the top to the last link of the footer. Every control that can take
 // focus is reached once, in the order of the page, on screen, with a ring that shows, and nothing traps the focus.
@@ -56,9 +56,12 @@ for (const path of ["/en", "/id"]) {
   test(`the first stop of ${path} skips to the content, and the next stop is in it`, async ({ page }) => {
     await open(page, path, 1280)
     await page.keyboard.press("Tab")
-    await expect(page.locator(".skip-link")).toBeFocused()
+    await expect(page.locator(".ef-skip")).toBeFocused()
+    await headerReady(page)
     await page.keyboard.press("Enter")
-    await expect(page).toHaveURL(new RegExp(`${path}#main$`))
+    // the link moves the focus itself; the content is no control, so it draws no ring
+    await expect(page.locator("main")).toBeFocused()
+    expect(await page.locator("main").evaluate((el) => [getComputedStyle(el).outlineStyle, getComputedStyle(el).boxShadow])).toEqual(["none", "none"])
     await page.keyboard.press("Tab")
     expect(await page.evaluate(() => !!document.activeElement?.closest("main"))).toBe(true)
   })

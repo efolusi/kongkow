@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import nextConfig from "../next.config.mjs"
 import { CAVEAT, T, VERSION } from "../lib/site/design/copy.js"
+import { NOT_FOUND_TITLE, NOT_FOUND_TITLE_ID } from "../lib/seo/not-found"
 import { R2, cell, foldCell } from "../lib/site/design/home2.js"
 import { llmsFullTxt, llmsTxt } from "../lib/site/llms"
 import { pageMetadata } from "../lib/site/metadata"
@@ -24,7 +25,7 @@ describe.each(LISTED)("the %s page (%s)", (page, lang) => {
   it("has one h1, a main landmark and the skip link to it", () => {
     expect(markup.match(/<h1[\s>]/g)).toHaveLength(1)
     expect(markup).toContain('<main id="main">')
-    expect(markup).toMatch(/<a class="skip-link" href="#main">/)
+    expect(markup).toMatch(/<a href="#main" class="ef-skip[ "]/)
   })
 
   it("links only to pages that exist, to anchors on the page and to https or mailto addresses", () => {
@@ -47,7 +48,9 @@ describe.each(LISTED)("the %s page (%s)", (page, lang) => {
 
   it("links to its own page in the other language", () => {
     const other: Lang = lang === "en" ? "id" : "en"
-    expect(markup).toContain(`class="icon-btn lang-btn has-tip" href="${switchOf(page, other)}"`)
+    const buttons = [...markup.matchAll(/<a class="[^"]*ef-header-tools__language"[^>]*>/g)].map((m) => m[0])
+    expect(buttons).toHaveLength(2)
+    for (const button of buttons) expect(button).toContain(` href="${switchOf(page, other)}"`)
     const english = pathOf(page, "en")
     expect(switchOf(page, other)).toBe(pathOf(page, other))
     expect(english).toMatch(/^\/en(\/|$)/)
@@ -67,6 +70,9 @@ describe.each(LISTED)("the %s page (%s)", (page, lang) => {
     const { title, description } = pageMeta(page, lang)
     expect(meta.title).toEqual({ absolute: title })
     expect(title.length).toBeLessThanOrEqual(70)
+    // one pattern for every page: "<Page> · Kongkow"
+    expect(title).toMatch(/^[^·|]*[^·|\s] · Kongkow$/)
+    expect(title.match(/Kongkow/g)).toHaveLength(1)
     // the search plan of 2026-12-24: a title of about 60 characters, a description of 110 to 160
     expect(description.length).toBeGreaterThanOrEqual(100)
     expect(description.length).toBeLessThanOrEqual(160)
@@ -393,73 +399,74 @@ describe("the measured layout rules", () => {
 
 describe.each(LANGS)("the header standard (%s)", (lang) => {
   const markup = html("pricing", lang)
-  const bar = /<header[\s\S]*?<\/header>/.exec(markup)![0]
-  const menu = /<div class="phone-menu"[\s\S]*?<\/div>/.exec(markup)![0]
-  const ends = /<div class="bar-end">([\s\S]*?)<\/div>/.exec(bar)![1]
-  const classes = (part: string) => [...part.matchAll(/<(?:a|button) class="([^"]+)"/g)].map((m) => m[1])
+  const header = /<header[\s\S]*?<\/header>/.exec(markup)![0]
+  const at = header.indexOf('class="ef-site-header__panel"')
+  const bar = header.slice(0, at)
+  const menu = header.slice(at)
   const word = lang === "en" ? "Download" : "Unduh"
+  const tagsOf = (part: string) => [...part.matchAll(/<(?:a|button)\b[^>]*>/g)].map((m) => m[0])
+  const kind = (tag: string) => /ef-header-tools__(language|github)|ef-(theme-toggle|site-header__menu|site-header__brand|site-header__link|btn)/.exec(tag)?.slice(1).find(Boolean)
 
-  it("has four nav links and no download link in them", () => {
-    const navs = [...markup.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)].map((m) => m[1])
+  it("has four nav links and no download link in them, the page read is marked", () => {
+    const navs = [...header.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)].map((m) => m[1])
     expect(navs).toHaveLength(2)
     for (const nav of navs) {
       expect([...nav.matchAll(/<a /g)]).toHaveLength(4)
       expect(nav).not.toContain(pathOf("download", lang))
+      const current = [...nav.matchAll(/<a [^>]*aria-current="page"[^>]*>/g)].map((m) => m[0])
+      expect(current).toHaveLength(1)
+      expect(current[0]).toContain(`href="${pathOf("pricing", lang)}"`)
+      expect(readText(nav.replace(/<\/a>/g, " ")).replace(/\s+/g, " ").trim()).toBe(lang === "en" ? "Product Pricing Compare Docs" : "Produk Harga Perbandingan Dokumentasi")
     }
-    expect(readText(navs[0]).replace(/\s+/g, " ").trim()).toBe(lang === "en" ? "Product Pricing Compare Docs" : "Produk Harga Perbandingan Dokumentasi")
   })
 
-  it("has one filled Download button in the bar and one in the menu, with the download icon", () => {
+  it("has one filled Download button in the bar and one in the menu, with an icon", () => {
     for (const part of [bar, menu]) {
-      const filled = [...part.matchAll(/<a class="btn btn-primary[^"]*" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+      const filled = [...part.matchAll(/<a [^>]*ef-btn--primary[^>]*>([\s\S]*?)<\/a>/g)]
       expect(filled).toHaveLength(1)
-      expect(filled[0][1]).toBe(pathOf("download", lang))
-      expect(filled[0][2]).toContain("i-download")
-      expect(readText(filled[0][2]).trim()).toBe(word)
+      expect(filled[0][0]).toContain(`href="${pathOf("download", lang)}"`)
+      expect(filled[0][1]).toContain("<svg")
+      expect(readText(filled[0][1]).trim()).toBe(word)
     }
   })
 
-  it("puts the tools in order: language, theme, GitHub, Download, menu", () => {
-    expect(classes(ends).map((c) => c.split(" ").find((x) => /-btn$|^btn-install$/.test(x) && x !== "icon-btn"))).toEqual(["lang-btn", "theme-btn", "gh-btn", "btn-install", "menu-btn"])
-    expect(classes(/<span class="menu-tools">([\s\S]*?)<\/span>\s*<\/div>$/.exec(menu)?.[1] ?? "").map((c) => c.split(" ")[1])).toEqual(["lang-btn", "theme-btn", "gh-btn"])
+  it("puts the tools in order: language, theme, GitHub, Download, menu; in the menu Download comes first", () => {
+    expect(tagsOf(bar).map(kind).slice(5)).toEqual(["language", "theme-toggle", "github", "btn", "site-header__menu"])
+    expect(tagsOf(menu).map(kind)).toEqual([...Array(4).fill("site-header__link"), "btn", "language", "theme-toggle", "github"])
   })
 
-  it("gives GitHub the theme button's box, a name and a tip", () => {
-    const gh = /<a class="([^"]*gh-btn[^"]*)"[^>]*>/.exec(ends)!
-    expect(gh[1].split(" ")).toContain("icon-btn")
-    expect(/<button class="icon-btn theme-btn/.test(ends)).toBe(true)
-    expect(gh[0]).toContain('aria-label="GitHub"')
-    expect(gh[0]).toContain('data-tip="GitHub"')
-    expect(gh[0]).toContain('href="https://github.com/')
+  it("names GitHub and links to the source", () => {
+    const gh = tagsOf(bar).find((tag) => kind(tag) === "github")!
+    expect(gh).toContain('aria-label="GitHub"')
+    expect(gh).toContain('href="https://github.com/sgnd/kongkow"')
   })
 
   it("puts both theme names in the markup, for CSS to pick before any script", () => {
-    const b = /<button class="icon-btn theme-btn[^"]*"[^>]*>/.exec(ends)![0]
-    const name = lang === "en" ? "Switch to dark theme" : "Ganti ke tema gelap"
-    const other = lang === "en" ? "Switch to light theme" : "Ganti ke tema terang"
-    expect(b).not.toContain("aria-label=")
-    expect(b).toContain(`data-to-dark="${name}"`)
-    expect(b).toContain(`data-to-light="${other}"`)
-    const body = /<button class="icon-btn theme-btn[\s\S]*?<\/button>/.exec(ends)![0]
-    expect(body).toContain(`<span class="visually-hidden to-dark">${name}</span>`)
-    expect(body).toContain(`<span class="visually-hidden to-light">${other}</span>`)
+    const button = /<button [^>]*ef-theme-toggle[\s\S]*?<\/button>/.exec(bar)![0]
+    expect(/^<button[^>]*>/.exec(button)![0]).not.toContain("aria-label=")
+    const faces = Object.fromEntries([...button.matchAll(/data-theme-for="(light|dark)"([\s\S]*?)(?=<span data-theme-for|<\/button>)/g)].map((m) => [m[1], readText(`<i>${m[2].replace(/^[^>]*>/, "")}`).trim()]))
+    expect(faces).toEqual(lang === "en" ? { light: "Switch to dark theme", dark: "Switch to light theme" } : { light: "Ganti ke tema gelap", dark: "Ganti ke tema terang" })
   })
 
   it("shows the other language as its code, named in full", () => {
-    const a = /<a class="icon-btn lang-btn[^"]*"[^>]*>([\s\S]*?)<\/a>/.exec(ends)!
+    const tag = tagsOf(bar).find((x) => kind(x) === "language")!
     const code = lang === "en" ? "ID" : "EN"
-    const full = lang === "en" ? "Bahasa Indonesia" : "English"
-    expect(readText(a[1].replace(/<svg[\s\S]*?<\/svg>/g, "")).trim()).toBe(code)
-    expect(a[0]).toContain(`aria-label="${code}, ${full}"`)
-    expect(a[0]).toContain(`data-tip="${full}"`)
-    expect(a[1]).not.toContain(full)
+    expect(tag).toContain(`aria-label="${code}, ${lang === "en" ? "Bahasa Indonesia" : "English"}"`)
+    expect(tag).toContain(`lang="${code.toLowerCase()}"`)
+    expect(bar).toContain(`<span class="ef-header-tools__code" aria-hidden="true">${code}</span>`)
   })
 
   it("starts with the skip link to the main content", () => {
     const first = /<(a|button|input|select|textarea)\b[^>]*>([^<]*)/.exec(markup)!
-    expect(first[0]).toContain('class="skip-link" href="#main"')
+    expect(first[0]).toContain('href="#main" class="ef-skip')
     expect(first[2]).toBe(lang === "en" ? "Skip to content" : "Lewati ke konten")
-    expect(markup.indexOf('class="skip-link"')).toBeLessThan(markup.indexOf("<header"))
+    expect(markup.indexOf('class="ef-skip')).toBeLessThan(markup.indexOf("<header"))
     expect(markup).toContain('<main id="main"')
+  })
+})
+
+describe("the titles of the not-found pages", () => {
+  it.each([NOT_FOUND_TITLE, NOT_FOUND_TITLE_ID])("follow the pattern of every page (%s)", (title) => {
+    expect(title).toMatch(/^[^·|]*[^·|\s] · Kongkow$/)
   })
 })

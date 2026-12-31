@@ -1,4 +1,7 @@
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
 import { LISTED_PAGES } from "../app/sitemap"
+import { KongkowHeader } from "../components/features/site/site-header"
 import { renderPage, type SitePage } from "../lib/site/render"
 import { LANGS, type Lang } from "../lib/site/words"
 
@@ -14,10 +17,10 @@ export function strings(value: unknown): string[] {
 }
 
 const cache = new Map<string, string>()
-/** The markup of a page as the site serves it inside <body>. */
+/** The markup of a page as the site serves it inside <body>: Meridian's header, then the page. */
 export function html(page: SitePage, lang: Lang): string {
   const key = `${page}/${lang}`
-  if (!cache.has(key)) cache.set(key, renderPage(page, lang))
+  if (!cache.has(key)) cache.set(key, renderToStaticMarkup(createElement(KongkowHeader, { page, lang })) + renderPage(page, lang))
   return cache.get(key) as string
 }
 

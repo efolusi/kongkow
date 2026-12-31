@@ -1,4 +1,4 @@
-/* kongkow site, design round 1 (2026-12-23), as built from round 2. Meridian 2.21.0 tokens only (loaded in
+/* kongkow site, design round 1 (2026-12-23), as built from round 2. Meridian tokens only (loaded in
    app/globals.css from the npm package). kongkow's accent is Meridian's --terminal-green: the colour of "it went out",
    apart from komando (copper), zoyya (olive), cops (info blue), toolips (terminal cyan) and trady (terminal yellow).
    Meridian has no green ramp, so the ramp below is mixed from that one token and Meridian surfaces (a Meridian gap,
@@ -85,12 +85,15 @@
 html{-webkit-text-size-adjust:100%;scroll-padding-top:88px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 body{margin:0;background:var(--surface-page);color:var(--text-primary);font:var(--weight-regular) var(--text-lg)/var(--leading-normal) var(--font-sans);text-rendering:optimizeLegibility}
 img,svg{display:block;max-width:100%}
-a{color:var(--text-link);text-decoration-line:underline;text-decoration-thickness:from-font;text-underline-offset:.18em;text-decoration-color:color-mix(in oklab,currentColor 40%,transparent);transition-property:color,text-decoration-color;transition-duration:var(--dur-fast);transition-timing-function:ease-out}
-a:hover{color:var(--text-link-hover);text-decoration-color:currentColor}
-:focus{outline:none}
+/* links and focus: every element of the pages; Meridian's own (class ef-*) keep the look of their part */
+a:where(:not([class^="ef-"])){color:var(--text-link);text-decoration-line:underline;text-decoration-thickness:from-font;text-underline-offset:.18em;text-decoration-color:color-mix(in oklab,currentColor 40%,transparent);transition-property:color,text-decoration-color;transition-duration:var(--dur-fast);transition-timing-function:ease-out}
+a:where(:not([class^="ef-"])):hover{color:var(--text-link-hover);text-decoration-color:currentColor}
+:where(:not([class^="ef-"])):focus{outline:none}
 /* Meridian's ring (its tokens/base.css): a 2 px outline 2 px out in --focus-ring-color over the same band of the shadow
    ring, so forced colours still paint it; e2e/header-standard.spec.ts compares it with Meridian's rule */
-:focus-visible{outline:2px solid var(--focus-ring-color);outline-offset:2px;box-shadow:var(--ring);border-radius:var(--radius-xs)}
+:where(:not([class^="ef-"])):focus-visible{outline:2px solid var(--focus-ring-color);outline-offset:2px;box-shadow:var(--ring);border-radius:var(--radius-xs)}
+/* the skip link moves the focus to the content itself, which is no control and draws no ring */
+main:focus-visible{outline:none;box-shadow:none}
 ::selection{background:var(--accent-subtle-border);color:var(--text-primary)}
 h1,h2,h3,h4{font-family:var(--font-display);font-weight:680;letter-spacing:var(--tracking-display);line-height:var(--leading-tight);margin:0;text-wrap:balance;color:var(--text-primary)}
 p{margin:0;text-wrap:pretty}
@@ -103,70 +106,26 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
 @media (max-width:767px){.wrap{padding-inline:var(--space-4)}}
 
 /* ---------------------------------------------------------------- header */
-.skip-link{position:absolute;inset-inline-start:var(--space-4);top:var(--space-3);z-index:calc(var(--z-sticky) + 1);background:var(--surface-card);color:var(--text-primary);padding:var(--space-2) var(--space-4);border-radius:var(--radius-sm);font-weight:var(--weight-semibold);text-decoration:none;transform:translateY(-200%)}
-.skip-link:focus-visible{transform:none}
-/* an even, opaque ground across the full width, whatever scrolls under it (Meridian's header standard) */
-.site-header{position:sticky;top:0;z-index:var(--z-sticky);background:var(--surface-page);border-bottom:1px solid transparent;transition:border-color var(--dur-base) ease-out}
-.site-header[data-scrolled]{border-bottom-color:var(--hairline)}
-.bar{display:flex;align-items:center;gap:var(--space-6);min-height:76px}
-.logo{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--text-primary);text-decoration:none;font-family:var(--font-display);font-weight:700;font-size:var(--text-2xl);letter-spacing:var(--tracking-tight);border-radius:var(--radius-xs);flex-shrink:0}
-.logo svg{width:26px;height:26px;color:var(--brand-800)}
-/* the header standard's brand (Meridian 2.21.0 SiteHeader): the word 22 px, weight 600, line 22 px, -0.02em, 10 px from the mark */
-.site-header .logo{gap:10px;font-size:22px;font-weight:600;line-height:22px;letter-spacing:-0.02em}
-[data-theme="dark"] .logo svg{color:var(--brand-300)}
-.nav{display:flex;gap:var(--space-1);margin-inline-start:var(--space-4)}
-.nav a{display:inline-flex;align-items:center;min-height:var(--tap-min);padding-inline:var(--space-3);border-radius:var(--radius-sm);color:var(--text-secondary);text-decoration:none;font-weight:var(--weight-medium);font-size:var(--text-md);transition-property:color,background-color;transition-duration:var(--dur-fast);transition-timing-function:ease-out}
-.nav a:hover{color:var(--text-primary);background:var(--surface-sunken)}
-.nav a[aria-current="page"]{color:var(--text-primary);font-weight:var(--weight-semibold);background:var(--surface-sunken)}
-.bar-end{display:flex;align-items:center;gap:var(--space-2);margin-inline-start:auto}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1-5);min-width:var(--tap-min);height:var(--tap-min);padding-inline:var(--space-2-5);border:1px solid var(--border-control);border-radius:var(--radius-sm);background:var(--surface-card);color:var(--text-primary);font:var(--weight-semibold) var(--text-sm)/1 var(--font-sans);text-decoration:none;cursor:pointer;transition-property:background-color,border-color,scale;transition-duration:var(--dur-fast);transition-timing-function:ease-out}
-.icon-btn:hover{background:var(--surface-sunken);border-color:var(--border-control-hover);color:var(--text-primary)}
-.icon-btn:not(:disabled):active{scale:.96}
-.icon-btn svg{width:18px;height:18px;flex-shrink:0}
-/* the header tools (Meridian's header standard, 2026-12-26): 44 px boxes, a 1 px --border-control edge, --radius-md, 20 px icons, 10 px side padding */
-.site-header .icon-btn,.menu-tools .icon-btn{border-radius:var(--radius-md);padding-inline:10px}
-.site-header .icon-btn svg,.menu-tools .icon-btn svg{width:20px;height:20px}
-.site-header .nav a{padding:10px 14px;border-radius:var(--radius-md)}
-.site-header .btn-install{min-height:var(--tap-min);padding-inline:var(--space-4);border-radius:var(--radius-md)}
-.site-header .btn-install svg{width:20px;height:20px}
-.theme-btn .i-sun{display:none}
-[data-theme="dark"] .theme-btn .i-sun{display:block}
-[data-theme="dark"] .theme-btn .i-moon{display:none}
-/* the theme button names the theme it switches to, before any script: one hidden name per theme, and the tip read from the same words */
-.theme-btn .to-light,:root[data-theme="dark"] .theme-btn .to-dark{display:none}
-:root[data-theme="dark"] .theme-btn .to-light{display:inline}
-/* language, theme and GitHub: the name shows as a tip on hover and on keyboard focus (the accessible name says the same) */
-.has-tip{position:relative}
-.has-tip::after{content:attr(data-tip) / "";position:absolute;inset-inline-end:0;top:calc(100% + var(--space-1-5));z-index:1;padding:var(--space-1) var(--space-2);border-radius:var(--radius-xs);background:var(--surface-inverse);color:var(--text-inverse);font:var(--weight-semibold) var(--text-xs)/1.3 var(--font-sans);white-space:nowrap;opacity:0;translate:0 -4px;pointer-events:none;transition-property:opacity,translate;transition-duration:var(--dur-fast);transition-timing-function:ease-out}
-.has-tip:focus-visible::after{opacity:1;translate:0 0}
-@media (hover:hover){.has-tip:hover::after{opacity:1;translate:0 0}}
-.theme-btn.has-tip::after{content:attr(data-to-dark) / ""}
-:root[data-theme="dark"] .theme-btn.has-tip::after{content:attr(data-to-light) / ""}
-.menu-btn{display:none}
-.menu-btn .i-x{display:none}
-.menu-btn[aria-expanded="true"] .i-x{display:block}
-.menu-btn[aria-expanded="true"] .i-menu{display:none}
-.phone-menu{display:none}
-/* phone header below 912 px: this site's own fold, probed in a browser (the Indonesian bar needs 912 px with the standard's gaps; the floor is 860) */
-@media (max-width:911px){
-  .nav{display:none}
-  .menu-btn{display:inline-flex}
-  /* the bar keeps only the logo and the menu button; the menu holds the links, Download and the tools */
-  .bar-end > :not(.menu-btn){display:none}
-  /* the header standard's phone bar: 64 px, under it the 1 px edge */
-  .bar{min-height:64px}
-  .phone-menu{position:fixed;inset:64px 0 auto;max-height:calc(100dvh - 64px);border-bottom:1px solid var(--border-default);z-index:var(--z-overlay);background:var(--surface-page);padding:var(--space-4) var(--space-4) var(--space-8);overflow:auto;opacity:0;translate:0 calc(-1 * var(--space-2));pointer-events:none;transition-property:opacity,translate;transition-duration:var(--dur-fast);transition-timing-function:ease-out;display:block;visibility:hidden}
-  .phone-menu[data-open]{opacity:1;translate:0 0;pointer-events:auto;visibility:visible;transition-duration:var(--dur-slow)}
-  .phone-menu nav{display:grid}
-  /* the header standard's row form: plain text links, no icon, no ground, one divider under each row */
-  .phone-menu nav a{display:flex;align-items:center;min-height:52px;padding:14px 4px;border-bottom:1px solid var(--border-default);color:var(--text-primary);text-decoration:none;font-weight:400;font-size:17px}
-  .phone-menu nav a[aria-current="page"]{font-weight:600}
-  /* opened by a tap or a click: the first link holds focus without a ring, until a key is pressed */
-  .phone-menu[data-pointer] a:focus-visible{outline:none;box-shadow:none}
-  .phone-menu .btn{width:100%;margin-top:var(--space-6)}
-  .menu-tools{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-4)}
-  .menu-tools .has-tip::after{inset-inline:0 auto}
+/* The header is Meridian's SiteHeader. These rules hold what this site's bar had before it and Meridian has no property
+   for: the page's gutter, 14 px beside each link and the current one semibold, tools on the card ground in the primary
+   ink, icons with the stroke of every other icon of the pages (2), Download at 14 px. They sit in the layer above Meridian's. */
+@layer components{
+  .ef-site-header{--ef-site-header-max:var(--container-max);--ef-site-header-gutter:var(--space-8)}
+  @media (max-width:767px){.ef-site-header{--ef-site-header-gutter:var(--space-4)}}
+  :is(.ef-site-header__nav,.nav-demo) .ef-site-header__link{padding-inline:14px}
+  :is(.ef-site-header__nav,.nav-demo) .ef-site-header__link[aria-current="page"]{font-weight:var(--weight-semibold)}
+  .ef-header-tools .ef-header-tools__button,.ef-site-header__menu{background:var(--surface-card);color:var(--text-primary)}
+  @media (hover:hover){.ef-header-tools .ef-header-tools__button:hover,.ef-site-header__menu:hover{background:var(--surface-sunken)}}
+  .ef-header-tools .ef-header-tools__button:active,.ef-site-header__menu:active{background:var(--state-pressed)}
+  .ef-header-tools__code{letter-spacing:normal}
+  .ef-header-tools svg,.ef-site-header__panel-actions svg{stroke-width:2}
+  .ef-header-tools__primary{font-size:var(--text-md)}
+  /* the menu's rows start under the logo */
+  .ef-site-header .ef-site-header__panel{padding-inline:var(--ef-site-header-gutter)}
 }
+/* the product logo: the footer shows the bare mark, the header the mark in its box */
+.logo{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--text-primary);text-decoration:none;font-family:var(--font-display);font-weight:700;font-size:var(--text-2xl);letter-spacing:var(--tracking-tight);border-radius:var(--radius-xs);flex-shrink:0}
+.logo svg{width:26px;height:26px}
 
 /* ---------------------------------------------------------------- buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--control-h-xl);padding-inline:var(--space-5);border-radius:var(--radius-sm);border:1px solid transparent;font:var(--weight-semibold) var(--text-lg)/1 var(--font-sans);text-decoration:none;cursor:pointer;white-space:nowrap;transition-property:background-color,border-color,color,scale;transition-duration:var(--dur-fast);transition-timing-function:ease-out}
@@ -179,8 +138,6 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
 .btn-secondary:hover{background:var(--surface-sunken);color:var(--text-primary);border-color:var(--border-control-hover)}
 .btn-sm{min-height:var(--tap-min);padding-inline:var(--space-4);font-size:var(--text-md)}
 .btn:disabled,.btn[aria-disabled="true"]{background:var(--surface-sunken);color:var(--text-disabled);border-color:var(--border-default);cursor:not-allowed}
-.btn .i-arrow{transition:translate var(--dur-fast) ease-out}
-.btn:hover .i-arrow{translate:2px 0}
 
 /* ---------------------------------------------------------------- chips and badges */
 .soon{display:inline-flex;align-items:center;gap:var(--space-1-5);min-height:26px;padding-inline:var(--space-2-5);border-radius:var(--radius-full);background:var(--soon-bg);color:var(--soon-fg);font:var(--weight-semibold) var(--text-sm)/1 var(--font-sans);white-space:nowrap}
@@ -596,15 +553,16 @@ html{interpolate-size:allow-keywords}
 .states .st .copy[hidden]{display:inline-flex}
 .btn-primary.is-hover{background:var(--accent-hover)}
 .btn-secondary.is-hover{background:var(--surface-sunken)}
-.btn.is-focus,.nav a.is-focus,a.is-focus{box-shadow:var(--ring)}
+.btn.is-focus,a.is-focus{box-shadow:var(--ring)}
 .btn.is-pressed{scale:.96;background:var(--accent-active)}
 .btn-secondary.is-pressed{background:var(--surface-sunken)}
 .step.is-hover{background:var(--surface-card);border-color:var(--hairline)}
 .doc-card.is-hover{translate:0 -2px;border-color:var(--border-strong);box-shadow:var(--shadow-md)}
-.nav-demo{display:flex!important;margin:0}
-.nav a.is-hover{color:var(--text-primary);background:var(--surface-sunken)}
-a.is-hover:not(.btn):not(.doc-card){color:var(--text-link-hover);text-decoration-color:currentColor}
-.menu-demo{display:inline-flex!important}
+.nav-demo{display:flex}
+.ef-site-header__link.is-hover{color:var(--text-primary);background:var(--surface-sunken)}
+a.is-hover:not(.btn,.doc-card,.ef-site-header__link){color:var(--text-link-hover);text-decoration-color:currentColor}
+.menu-demo{display:inline-flex}
+.menu-demo svg{width:20px;height:20px}
 @media (max-width:767px){.states .st-row{grid-template-columns:minmax(0,1fr);gap:var(--space-3)}}
 
 /* the session on a deep green band: the one dark band of the page before the close */
@@ -625,5 +583,5 @@ a.is-hover:not(.btn):not(.doc-card){color:var(--text-link-hover);text-decoration
 .statement{padding-block:var(--space-24)}
 .statement h2{font-size:var(--text-7xl);letter-spacing:-.035em;line-height:1.02;max-width:15ch}
 .statement p{margin-top:var(--space-6);max-width:56ch;color:var(--text-secondary);font-size:var(--text-xl);line-height:var(--leading-relaxed)}
-@media (max-width:767px){.statement{padding-block:var(--space-16)}.statement h2{font-size:44px}.statement p{font-size:var(--text-lg)}}
+@media (max-width:767px){.statement{padding-block:var(--space-16)}.statement h2{font-size:var(--text-5xl)}.statement p{font-size:var(--text-lg)}}
 [data-theme="dark"] .agent img,[data-theme="dark"] .route-head .os img,[data-theme="dark"] .assets img{background:var(--sand-25);border-radius:var(--radius-xs);padding:2px}

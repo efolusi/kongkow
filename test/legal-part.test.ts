@@ -42,7 +42,7 @@ const PAIRS: { doc: Doc; section: string; en: string; id: string }[] = [
   { doc: "privacy", section: "kongkow", en: "The key of that vault stays on your device", id: "Kunci brankas itu tetap berada di perangkat Anda" },
   { doc: "privacy", section: "networks", en: "We take no part in it", id: "Kami tidak terlibat di dalamnya" },
   { doc: "privacy", section: "deletion", en: "Legal basis: legitimate interests", id: "Dasar pemrosesan: kepentingan yang sah" },
-  { doc: "privacy", section: "site", en: "sets no cookie of its own", id: "tidak memasang cookie sendiri" },
+  { doc: "privacy", section: "site", en: "sets at most two cookies of its own", id: "memasang paling banyak dua cookie sendiri" },
   { doc: "privacy", section: "site", en: "Web Analytics sets no cookie", id: "Web Analytics tidak memasang cookie" },
   { doc: "privacy", section: "site", en: "for at most 7 days", id: "paling lama 7 hari" },
   { doc: "privacy", section: "site", en: "Cloudflare can set cookies of its own", id: "Cloudflare dapat memasang cookie miliknya sendiri" },
@@ -51,7 +51,7 @@ const PAIRS: { doc: Doc; section: string; en: string; id: string }[] = [
   { doc: "privacy", section: "networks", en: "Images go to Mastodon and Bluesky", id: "Gambar dikirim ke Mastodon dan Bluesky" },
   { doc: "privacy", section: "kongkow", en: "stored encrypted", id: "disimpan terenkripsi" },
   { doc: "privacy", section: "kongkow", en: "contacts a network only to", id: "menghubungi sebuah jejaring hanya untuk" },
-  { doc: "privacy", section: "site", en: "never leaves your browser", id: "tidak pernah keluar dari browser Anda" },
+  { doc: "privacy", section: "site", en: "sends them to us with each request", id: "mengirimkannya kepada kami pada setiap permintaan" },
   { doc: "terms", section: "reports", en: "privately with the details", id: "secara pribadi beserta rinciannya" },
 ]
 

@@ -3,18 +3,18 @@ import { describe, expect, it } from "vitest"
 import nextConfig from "../next.config.mjs"
 import { SECURITY_EMAIL } from "../lib/addresses"
 import { pageMetadata } from "../lib/site/metadata"
-import { SITE_PAGES, pathOf, renderPage, switchOf } from "../lib/site/render"
+import { SITE_PAGES, pathOf, switchOf } from "../lib/site/render"
 import { LANGS } from "../lib/site/words"
 import { LEGAL_UPDATED, LEGAL_VERSION, SECURITY_EMAIL as BASE_SECURITY_EMAIL, webAnalytics as webAnalyticsEn } from "../lib/legal/base/legal-base-en.js"
 import { webAnalytics as webAnalyticsId } from "../lib/legal/base/legal-base-id.js"
 import { BASE_IDS, LEGAL_PAGES, LEGAL_PATHS } from "../lib/legal/part"
 import { LEGAL_DOCS } from "../lib/legal/pages"
+import { html as render } from "./site-helpers"
 
 const COMMIT = "dbab8599a17146f9ec6ff49d80ab1f8d98e04681"
 // legal-base-en.js and legal-base-id.js are unchanged copies of efolusi/efolusi at 36a5e12, header as upstream
 const COPIES = ["legal-compose.js", "legal-inline.js"]
 
-const render = (page: (typeof LEGAL_PAGES)[number], lang: (typeof LANGS)[number]) => renderPage(page, lang)
 const PATHS = SITE_PAGES.flatMap((page) => LANGS.map((lang) => pathOf(page, lang)))
 
 describe("the copies of the base text", () => {

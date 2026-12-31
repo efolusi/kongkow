@@ -165,7 +165,7 @@ describe("the not-found page", () => {
 
   it("is what any address under /id that names no page renders", () => {
     expect(readFileSync("app/(id)/id/[...missing]/page.tsx", "utf8")).toMatch(/notFound\(\)/)
-    expect(readFileSync("app/(id)/id/not-found.tsx", "utf8")).toContain('renderPage("not-found", "id")')
+    expect(readFileSync("app/(id)/id/not-found.tsx", "utf8")).toContain('<SitePageView page="not-found" lang="id" />')
   })
 })
 

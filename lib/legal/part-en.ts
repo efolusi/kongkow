@@ -64,7 +64,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links,
-  updated: "2026-12-27",
+  updated: "2026-12-31",
   meta: {
     title: "Privacy notice · Kongkow",
     description: "What personal data the Kongkow command line and this website handle, where it stays, who receives it, and the rights you have over it.",
@@ -107,7 +107,7 @@ export const privacyPart: LegalPart = {
       id: "site",
       head: "This website",
       blocks: [
-        "This website sets no cookie of its own. It keeps one value in your browser, your choice of a light or dark theme, which never leaves your browser.",
+        "This website sets at most two cookies of its own, and they only remember a choice. `lang` holds the language of the page you read last, so the start page opens in it. `efolusi_theme` holds a light or dark theme, only after you choose one with the theme button; other websites under `efolusi.com` read it too, and the choice is also kept in your browser storage. Each cookie lasts one year and says nothing else about you. Your browser sends them to us with each request.",
         "Cloudflare serves the website for us. As with any website, it processes the IP address of your device and the request it makes, to deliver the page and to keep the website secure. To protect the website, Cloudflare can set cookies of its own. Legal basis: legitimate interests. Request logs stay in our Cloudflare account for at most 7 days, and we keep no other copy. See [How long we keep data](#retention).",
         webAnalytics,
       ],

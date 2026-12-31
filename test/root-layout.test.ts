@@ -31,8 +31,24 @@ describe("the root layouts", () => {
     const html = render(EnglishLayout)
     expect(html).toContain(HEAD_SCRIPT)
     expect(html.indexOf("<script>")).toBeLessThan(html.indexOf("<body"))
-    expect(HEAD_SCRIPT).toContain('localStorage.getItem("kongkow_theme")')
-    expect(HEAD_SCRIPT).toContain('classList.add("m-enter")')
+    const first = (stored: string | null, dark: boolean, cookie = "") => {
+      let theme = ""
+      const classes: string[] = []
+      const root = { setAttribute: (name: string, value: string) => void (name === "data-theme" && (theme = value)), classList: { add: (c: string) => void classes.push(c) } }
+      const matchMedia = () => ({ matches: dark })
+      new Function("window", "document", "localStorage", "matchMedia", HEAD_SCRIPT)({ matchMedia }, { documentElement: root, cookie }, { getItem: (k: string) => (k === "efolusi-theme" ? stored : null) }, matchMedia)
+      return [theme, ...classes]
+    }
+    // the reader's choice first, then the choice made on another efolusi.com site, then the device
+    expect(first("light", true)).toEqual(["light", "m-enter"])
+    expect(first("dark", false)).toEqual(["dark", "m-enter"])
+    expect(first(null, false, "a=b; efolusi_theme=dark")).toEqual(["dark", "m-enter"])
+    expect(first(null, true)).toEqual(["dark", "m-enter"])
+    expect(first(null, false)).toEqual(["light", "m-enter"])
+  })
+
+  it("switch Meridian's fade between pages off, which the design does not have", () => {
+    for (const Layout of [EnglishLayout, IndonesianLayout]) expect(render(Layout)).toMatch(/^<html [^>]*data-page-transition="off"/)
   })
 
   it("remember the language of the page on the reader's side, only under their own prefix", () => {

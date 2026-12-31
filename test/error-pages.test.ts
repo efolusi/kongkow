@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import EnglishError from "../app/(en)/error"
 import IndonesianError from "../app/(id)/error"
+import GlobalError from "../app/global-error"
 import GlobalNotFound from "../app/global-not-found"
 import nextConfig from "../next.config.mjs"
 
@@ -29,6 +30,12 @@ describe("the error page of each language", () => {
 
   it("never shows the text of the error", () => {
     expect(english + indonesian).not.toContain("secret detail")
+  })
+
+  it("is the same page, in a document of its own, when the layout itself fails", () => {
+    const whole = renderToStaticMarkup(createElement(GlobalError, props))
+    expect(whole).toMatch(/^<html lang="en" data-theme="light"[ >]/)
+    expect(whole).toContain(`<body>${english}</body>`)
   })
 })
 
