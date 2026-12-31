@@ -64,7 +64,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links,
-  updated: "2026-12-31",
+  updated: "2027-01-01",
   meta: {
     title: "Privacy notice · Kongkow",
     description: "What personal data the Kongkow command line and this website handle, where it stays, who receives it, and the rights you have over it.",

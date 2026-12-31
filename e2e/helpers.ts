@@ -9,6 +9,10 @@ export async function open(page: Page, path: string, width: number) {
   await page.setViewportSize({ width, height: 900 })
   await page.goto(path, { waitUntil: "load" })
   await page.evaluate(() => document.fonts.ready)
+  // Meridian keeps the scrollbar's place (scrollbar-gutter: stable) while the menu stops the scroll, so a page with a
+  // scrollbar does not jump. The config hides scrollbars, yet Chrome on Linux still keeps 15 px for one; a phone, whose
+  // scrollbar lies over the page, keeps none.
+  await page.addStyleTag({ content: "html{scrollbar-gutter:auto!important}" })
 }
 
 // a value rounded to tenths of a pixel, so subpixel noise does not count as a miss
