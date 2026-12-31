@@ -16,14 +16,15 @@ describe("Meridian's Badge", () => {
 
   it("is the only badge on the pages: no stand-in badge is left", () => {
     for (const [page, lang] of LISTED) expect(html(page, lang)).not.toContain("mr-badge")
-    expect(html("index", "en")).toContain('class="ef-badge ef-badge--soon" data-size="page"')
+    expect(html("index", "en")).toContain('class="ef-badge ef-badge--success" data-size="page"')
   })
 
-  it("takes the look of the approved render: an outline above a section, no second pill in the terminal bar", () => {
+  it("marks the direct messages Available and the job boards Coming soon above their sections, no second pill in the terminal bar", () => {
     const page = html("index", "en")
-    expect(page).toMatch(/<div class="r2-dm-copy"><span class="ef-badge ef-badge--soon" data-size="page">/)
+    // direct messages work in v1.2.0 (Mastodon, Bluesky, a Facebook Page, Instagram): the badge the grid's Available tiles carry
+    expect(page).toMatch(/<div class="r2-dm-copy"><span class="ef-badge ef-badge--success" data-size="page">/)
     expect(page).toMatch(/<div class="r2-jobs-copy"><span class="ef-badge ef-badge--secondary" data-size="page">/)
-    // one "Coming soon" above the heading and one on the art are enough: the terminal bar carries only its title
+    // one badge above the heading is enough: the terminal bar carries only its title
     expect(page).toMatch(/<div class="code moment-term"><div class="code-head"><span>[^<]*<\/span><\/div>/)
     expect(page).not.toContain('class="code-head" data-theme="dark"')
   })
