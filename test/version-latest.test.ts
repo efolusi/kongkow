@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { VERSION } from "../lib/site/design/copy.js"
+import { RELEASED, T, VERSION } from "../lib/site/design/copy.js"
 
 // VERSION (lib/site/design/copy.js) is the one release the pages name and link. The first check fails when it
 // falls behind the newest sgnd/kongkow release, so the pages never offer an old build. It runs in CI, where the
@@ -16,13 +16,21 @@ online("the release the site names", () => {
     if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
     const res = await fetch("https://api.github.com/repos/sgnd/kongkow/releases/latest", { headers })
     expect(res.ok, `GitHub releases API returned ${res.status}`).toBe(true)
-    const latest = (await res.json()) as { tag_name: string }
+    const latest = (await res.json()) as { tag_name: string; published_at: string }
     expect(latest.tag_name, "VERSION is behind the newest sgnd/kongkow release; bump lib/site/design/copy.js").toBe(VERSION)
+    expect(latest.published_at.slice(0, 10), "RELEASED is not the day of the release; correct lib/site/design/copy.js").toBe(RELEASED)
   })
 })
 
 // A version written out by hand in page text drifts when VERSION moves. Comments may cite the tag a fact came from.
 describe("page text", () => {
+  it("says the day of the release in both languages", () => {
+    const [year, month, day] = RELEASED.split("-").map(Number)
+    const months = { en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], id: ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"] }
+    expect(T.en.download.lede).toContain(`Released on ${day} ${months.en[month - 1]} ${year},`)
+    expect(T.id.download.lede).toContain(`Dirilis pada ${day} ${months.id[month - 1]} ${year},`)
+  })
+
   it("names no release but VERSION", () => {
     const dir = "lib/site"
     const files = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => /\.(js|ts|tsx)$/.test(f))

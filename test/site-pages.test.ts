@@ -330,7 +330,7 @@ describe("llms.txt", () => {
     expect(text).toContain("AGPL-3.0")
     expect(text).toContain("Telegram, Mastodon, Bluesky, Threads, LinkedIn, a Facebook Page, Instagram and a folder")
     expect(text).toContain(CAVEAT.en)
-    for (const [page, lang] of LISTED.filter(([, l]) => l === "en")) expect(text).toContain(`https://kongkow.efolusi.com${pathOf(page, lang)})`)
+    for (const [page, lang] of LISTED.filter(([, l]) => l === "en")) expect(text).toContain(`](https://kongkow.efolusi.com${pathOf(page, lang)}.md): `)
     expect(text).not.toMatch(/[\u2013\u2014]/)
   })
 

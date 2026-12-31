@@ -16,6 +16,13 @@ and the pages remember the reader's choice with its `languageCookie` (`@efolusi/
 | `/` | The picker: `307` to `/en` or `/id`, by the stored `lang` cookie, then the browser language, then the country, then English; `Cache-Control: private, no-store` and `Vary: Cookie, Accept-Language` |
 | `/en/...`, `/id/...` | The page itself, never a redirect by reader and never a `Set-Cookie`, with the page cache rule; the page's own script writes the `lang` cookie (`components/shared/root-document.tsx`), so the next visit to `/` lands on it |
 | `/pricing`, `/docs`, ... (old, no prefix) | A permanent `308` to `/en/...` with the query kept, the same for every reader, so it may be cached |
+| `/en.md`, `/en/pricing.md`, ... | The same page as Markdown: its title, description and text, built at deploy time (`lib/site/markdown.ts`) |
+
+For AI agents the site follows Meridian's agent readiness standard (`@efolusi/meridian/agent`). `robots.txt` names the
+AI crawlers and carries one `Content-Signal` line a group. The Worker answers a page as Markdown when `Accept` ranks
+`text/markdown` above `text/html`, sends `Vary: Accept`, and names the Markdown copy, `llms.txt` and the skills index
+in a `Link` header (`lib/seo/agent-answer.ts`). `next start` and `next dev` do not run the Worker, so they serve only
+the `.md` addresses; `pnpm preview` shows the whole answer.
 
 Each page's canonical is the page itself; hreflang `en` names `/en/...`, `id` names `/id/...` and `x-default` names `/`.
 The language button is a plain link to the same page under the other prefix. The Worker keeps a `no-store` answer as
@@ -75,7 +82,8 @@ pnpm preview    # builds with OpenNext and serves it with wrangler, the way Clou
 `GET /healthz` answers `{"ok":true,"release":"<commit>"}` with `Cache-Control: no-store`, and every page carries the
 same commit in `<meta name="release">`. The commit is `GITHUB_SHA` of the build, or `dev` for a build outside CI.
 After a deploy, `tools/check-deploy.mjs` (the workflow's last step) waits until `/healthz` names the tag's commit,
-then until `/en`, `/id`, `/en/pricing` and `/en/docs` each carry it, with the page cache rule and no Cloudflare cache in front.
+then until `/en`, `/id`, `/en/pricing` and `/en/docs` each carry it, with the page cache rule and no Cloudflare cache in front,
+and is answered as Markdown to `Accept: text/markdown`. CI runs the same check on the built Worker (`wrangler dev`) before a merge.
 
 ## License
 

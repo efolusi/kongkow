@@ -1,7 +1,8 @@
 import { NextRequest } from "next/server"
 import { afterEach, describe, expect, it } from "vitest"
+import { LANGUAGE_PAGES } from "../lib/seo/language-pages"
 import { SITE_PAGES } from "../lib/site/render"
-import { APP_PREFIXES, LANGUAGE_PAGES, RETIRED_PREFIXES, config, middleware, oldAddressTarget } from "../middleware"
+import { APP_PREFIXES, RETIRED_PREFIXES, config, middleware, oldAddressTarget } from "../middleware"
 
 afterEach(() => {
   delete process.env.NEXT_PUBLIC_APP_URL

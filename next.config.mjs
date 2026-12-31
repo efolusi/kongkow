@@ -7,6 +7,12 @@ export function releaseOf(githubSha) {
   return githubSha !== undefined && /^[0-9a-f]{40}$/.test(githubSha) ? githubSha : "dev";
 }
 
+/**
+ * The pages that have a Markdown copy beside them (/en.md, /en/pricing.md). test/agent-answer.test.ts keeps the list
+ * equal to the site's pages; this file is plain JavaScript that Next loads by itself, so it cannot import theirs.
+ */
+const MARKDOWN_PAGES = ["home", "pricing", "compare", "docs", "download", "terms", "privacy", "data-deletion", "states"];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   env: { RELEASE_SHA: releaseOf(process.env.GITHUB_SHA) },
@@ -25,6 +31,16 @@ const nextConfig = {
   experimental: {
     globalNotFound: true,
   },
+  // Before the routes, so the catch-all of /id does not take /id/pricing.md. One literal rule a page.
+  async rewrites() {
+    const beforeFiles = ["en", "id"].flatMap((lang) =>
+      MARKDOWN_PAGES.map((page) => ({
+        source: page === "home" ? `/${lang}.md` : `/${lang}/${page}.md`,
+        destination: `/markdown/${lang}/${page}`,
+      })),
+    );
+    return { beforeFiles, afterFiles: [], fallback: [] };
+  },
   // Pages that are gone. The status page of a Meta data-deletion callback and
   // the security challenge pages belonged to the retired hosted service; their
   // readers now find the data deletion page and the security contact.
@@ -35,7 +51,7 @@ const nextConfig = {
       { source: "/security-challenge/:path*", destination: "/en/terms#reports", permanent: true },
     ];
   },
-  // Security headers (ZAP 10021, 10035, 10038, 10063, 90004). See docs/README.md.
+  // Security headers (ZAP 10021, 10038, 10063, 90004). See docs/README.md.
   // On Vercel, vercel.json adds same headers for /robots.txt and /_next/static/*. With nginx, set headers only in nginx to avoid duplicates (10020, 10035).
   async headers() {
     const securityHeaders = [
@@ -72,13 +88,8 @@ const nextConfig = {
       // Site isolation (ZAP 90004). COEP omitted to avoid breaking third-party embeds.
       { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
     ];
-    // HSTS (ZAP 10035) — production only; nginx may also set it to avoid duplicate.
-    if (process.env.NODE_ENV === "production") {
-      securityHeaders.push({
-        key: "Strict-Transport-Security",
-        value: "max-age=31536000; includeSubDomains; preload",
-      });
-    }
+    // No Strict-Transport-Security here: it is set in one place, the Cloudflare zone, whose value replaces what a
+    // Worker sends (test/security-headers.test.ts).
     return [{ source: "/:path*", headers: securityHeaders }];
   },
 };

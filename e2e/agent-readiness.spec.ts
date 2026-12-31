@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto"
 import { expect, test } from "@playwright/test"
+import { SITE_PAGES } from "../lib/site/render.js"
 
 // The agent readiness checks the built site passes, as HTTP requests (the curl lines of the shared standard).
 // The build runs without NEXT_PUBLIC_SITE_URL, so robots.txt and the sitemap answer as on the production host.
@@ -15,6 +16,29 @@ test("robots.txt is plain text that allows all and names the sitemap", async ({ 
   expect(body).toMatch(/^User-Agent: \*$/im)
   expect(body).toMatch(/^Allow: \/$/m)
   expect(body).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`)
+  // `*` and the 16 AI crawlers of the shared standard, each with the one Content-Signal
+  expect(body.match(/^User-agent: /gim)).toHaveLength(17)
+  expect(body.match(/^Content-Signal: search=yes, ai-input=yes, ai-train=yes$/gm)).toHaveLength(17)
+})
+
+// The Markdown answer to `Accept: text/markdown` and the Link header are the Worker's (worker.ts), which this server
+// does not run: test/agent-answer.test.ts and the Worker step of CI (tools/check-deploy.mjs) check them.
+test("every page has a Markdown copy at its own address with .md", async ({ request }) => {
+  for (const lang of ["en", "id"]) {
+    for (const page of SITE_PAGES) {
+      const path = page === "index" ? `/${lang}.md` : `/${lang}/${page}.md`
+      const res = await request.get(path, { maxRedirects: 0 })
+      expect(res.status(), path).toBe(200)
+      expect(res.headers()["content-type"], path).toBe("text/markdown; charset=utf-8")
+      expect(res.headers()["set-cookie"], path).toBeUndefined()
+      expect(res.headers()["x-robots-tag"], path).toBe(page === "states" ? "noindex" : undefined)
+      expect(await res.text(), path).toMatch(/^---\ntitle: ".+"\ndescription: ".+"\n---\n\n/)
+    }
+  }
+})
+
+test("an address that names no page has no Markdown copy", async ({ request }) => {
+  for (const path of ["/en/nope.md", "/id/nope.md", "/markdown/en/nope"]) expect((await request.get(path)).status(), path).toBe(404)
 })
 
 test("every sitemap URL is on the site and answers 200", async ({ request }) => {

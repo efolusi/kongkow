@@ -38,6 +38,6 @@ describe("the Worker", () => {
   it("is the file wrangler.jsonc names, and it passes every answer through the rule", async () => {
     const { readFileSync } = await import("node:fs")
     expect(readFileSync("wrangler.jsonc", "utf8")).toMatch(/"main":\s*"worker\.ts"/)
-    expect(readFileSync("worker.ts", "utf8")).toContain("return withPageCache(await handler.fetch(request, env, ctx))")
+    expect(readFileSync("worker.ts", "utf8")).toContain("return withPageCache(await withAgentAnswer(request, (asked) => handler.fetch(asked, env, ctx)))")
   })
 })
