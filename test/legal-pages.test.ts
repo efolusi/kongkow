@@ -31,9 +31,9 @@ describe("the copies of the base text", () => {
 
   it("show the later of the base date and the part date on every page", () => {
     expect(LEGAL_UPDATED).toBe("2026-12-25")
-    // the privacy part changed on 2026-12-27 (two words in Indonesian); data deletion is built from it; terms on 2026-12-26
+    // the privacy part changed on 2026-12-31 (the site's two cookies); data deletion is built from it; terms on 2026-12-26
     for (const page of LEGAL_PAGES) {
-      const day = page === "terms" ? "26" : "27"
+      const day = page === "terms" ? "26" : "31"
       expect(LEGAL_DOCS[page].en.metaLine).toContain(`Version 2026-12-25 · Last updated ${day} December 2026`)
       expect(LEGAL_DOCS[page].id.metaLine).toContain(`Versi 2026-12-25 · Terakhir diperbarui ${day} Desember 2026`)
     }
