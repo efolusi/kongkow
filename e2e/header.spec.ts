@@ -21,13 +21,13 @@ async function box(page: Page, scope: string, part: string): Promise<Box> {
   })
 }
 
-// the tooltip of a tool: a line of its own that is drawn only on hover and on keyboard focus. The theme button holds one
+// the tooltip of a tool: a line of its own that is seen only on hover and on keyboard focus. The theme button holds one
 // per theme, and CSS on <html data-theme> shows the face, and so the line, of the current one
 const tipOf = (page: Page, sel: string) => page.locator(sel).evaluate((el) => {
   const tips = [...el.querySelectorAll<HTMLElement>(".ef-header-tools__tip, .ef-theme-toggle__tip")]
   const tip = tips.find((t) => !t.parentElement!.matches("[data-theme-for]") || getComputedStyle(t.parentElement!).display !== "none")!
   const r = tip.getBoundingClientRect()
-  return { shown: getComputedStyle(tip).display !== "none" && r.width > 1 && r.height > 1, text: tip.textContent, inside: r.left >= 0 && r.right <= innerWidth }
+  return { opacity: getComputedStyle(tip).opacity, text: tip.textContent, inside: r.left >= 0 && r.right <= innerWidth }
 })
 
 for (const [lang, path] of HOMES) {
@@ -61,11 +61,11 @@ for (const [lang, path] of HOMES) {
     await expect(tools.nth(2)).toHaveAccessibleName("GitHub")
     // an icon only: the one text in it is the tooltip
     await expect(tools.nth(2)).toHaveText("GitHub")
-    await expect(tools.nth(2).locator(".ef-header-tools__tip")).toBeHidden()
+    await expect(tools.nth(2).locator(".ef-header-tools__tip")).toHaveAttribute("aria-hidden", "true")
     await expect(tools.nth(3)).toHaveText(w.dl)
     await expect(tools.nth(3)).toHaveAttribute("href", lang === "en" ? "/en/download" : "/id/download")
     const tips: [string, string][] = [[`${TOOLS} ${LANG}`, w.langTip], [`${TOOLS} ${THEME}`, w.theme], [`${TOOLS} ${GITHUB}`, "GitHub"]]
-    for (const [sel, text] of tips) expect(await tipOf(page, sel)).toMatchObject({ shown: false, text })
+    for (const [sel, text] of tips) expect(await tipOf(page, sel)).toMatchObject({ opacity: "0", text })
   })
 
   test(`the tips show on keyboard focus ${lang}`, async ({ page }) => {
@@ -74,7 +74,7 @@ for (const [lang, path] of HOMES) {
     for (const sel of [LANG, THEME, GITHUB].map((part) => `${TOOLS} ${part}`)) {
       await page.keyboard.press("Tab")
       await expect(page.locator(sel)).toBeFocused()
-      await expect.poll(() => tipOf(page, sel)).toMatchObject({ shown: true, inside: true })
+      await expect.poll(() => tipOf(page, sel)).toMatchObject({ opacity: "1", inside: true })
     }
   })
 

@@ -106,22 +106,46 @@ p code,li code,td code,dd code{background:var(--surface-sunken);border-radius:va
 @media (max-width:767px){.wrap{padding-inline:var(--space-4)}}
 
 /* ---------------------------------------------------------------- header */
-/* The header is Meridian's SiteHeader. These rules hold what this site's bar had before it and Meridian has no property
-   for: the page's gutter, 14 px beside each link and the current one semibold, tools on the card ground in the primary
-   ink, icons with the stroke of every other icon of the pages (2), Download at 14 px. They sit in the layer above Meridian's. */
+/* The header is Meridian's SiteHeader. This block holds the approved look of this site's bar where Meridian has no
+   property for it. It sits in the layer above Meridian's; e2e/header-look.spec.ts measures each rule. */
 @layer components{
-  .ef-site-header{--ef-site-header-max:var(--container-max);--ef-site-header-gutter:var(--space-8)}
+  /* the bar: the page's gutter, and a line under it only once the page has moved (site-behaviour.tsx sets data-scrolled) */
+  .ef-site-header{--ef-site-header-max:var(--container-max);--ef-site-header-gutter:var(--space-8);box-shadow:none;border-bottom:1px solid transparent;transition:border-color var(--dur-base) ease-out}
+  .ef-site-header[data-scrolled]{border-bottom-color:var(--hairline)}
   @media (max-width:767px){.ef-site-header{--ef-site-header-gutter:var(--space-4)}}
   :is(.ef-site-header__nav,.nav-demo) .ef-site-header__link{padding-inline:14px}
   :is(.ef-site-header__nav,.nav-demo) .ef-site-header__link[aria-current="page"]{font-weight:var(--weight-semibold)}
+
+  /* the tools and the menu button: card ground, primary ink, a darker edge on hover, a small press; icons with the stroke
+     of every other icon of the pages */
   .ef-header-tools .ef-header-tools__button,.ef-site-header__menu{background:var(--surface-card);color:var(--text-primary)}
-  @media (hover:hover){.ef-header-tools .ef-header-tools__button:hover,.ef-site-header__menu:hover{background:var(--surface-sunken)}}
-  .ef-header-tools .ef-header-tools__button:active,.ef-site-header__menu:active{background:var(--state-pressed)}
+  @media (hover:hover){.ef-header-tools .ef-header-tools__button:hover,.ef-site-header__menu:hover{background:var(--surface-sunken);border-color:var(--border-control-hover)}}
+  :is(.ef-header-tools .ef-header-tools__button,.ef-site-header__menu):active{scale:.96}
+  @media (prefers-reduced-motion:no-preference){.ef-header-tools .ef-header-tools__button,.ef-site-header__menu{transition:background-color var(--dur-fast) ease-out,border-color var(--dur-fast) ease-out,scale var(--dur-fast) ease-out}}
   .ef-header-tools__code{letter-spacing:normal}
   .ef-header-tools svg,.ef-site-header__panel-actions svg{stroke-width:2}
+
+  /* the tooltips end at the right edge of their button and fade in; in the menu they start at its left edge. The hidden
+     one stays in place at opacity 0, so it can fade; the theme button's is also its name */
+  .ef-header-tools .ef-header-tools__button :is(.ef-header-tools__tip,.ef-theme-toggle__tip){display:block;width:auto;height:auto;overflow:visible;clip-path:none;position:absolute;inset-block-start:calc(100% + var(--space-1-5));inset-inline:auto 0;z-index:var(--z-tooltip);padding:var(--space-1) var(--space-2);border-radius:var(--radius-xs);background:var(--surface-inverse);color:var(--text-inverse);font:var(--weight-semibold) var(--text-xs)/1.3 var(--font-sans);letter-spacing:normal;white-space:nowrap;pointer-events:none;opacity:0;translate:0 -4px;transition:opacity var(--dur-fast) ease-out,translate var(--dur-fast) ease-out}
+  .ef-site-header__panel .ef-header-tools .ef-header-tools__button :is(.ef-header-tools__tip,.ef-theme-toggle__tip){inset-inline:0 auto}
+  .ef-header-tools .ef-header-tools__button:focus-visible:not([data-tip-dismissed]) :is(.ef-header-tools__tip,.ef-theme-toggle__tip){opacity:1;translate:0 0}
+  @media (hover:hover){.ef-header-tools .ef-header-tools__button:hover:not([data-tip-dismissed]) :is(.ef-header-tools__tip,.ef-theme-toggle__tip){opacity:1;translate:0 0}}
+
+  /* Download: no edge of its own, the press of the pages' buttons, 14 px in the bar */
+  .ef-site-header .ef-btn{border-color:transparent;line-height:1;transition:background-color var(--dur-fast) ease-out,color var(--dur-fast) ease-out,scale var(--dur-fast) ease-out}
+  .ef-site-header .ef-btn:active{transform:none;scale:.96}
   .ef-header-tools__primary{font-size:var(--text-md)}
-  /* the menu's rows start under the logo */
-  .ef-site-header .ef-site-header__panel{padding-inline:var(--ef-site-header-gutter)}
+
+  /* the open phone menu: 16 px inside at every width, no shadow, no line on top and no dimmed page (Meridian's scrim
+     still takes the tap that closes the menu); Download as the pages' large button */
+  .ef-site-header .ef-site-header__panel[data-open]{gap:var(--space-4);padding:var(--space-4) var(--space-4) var(--space-8);border-block-start:0;box-shadow:none}
+  .ef-site-header .ef-site-header__scrim{background:transparent}
+  .ef-site-header .ef-site-header__panel-actions{margin-block-start:var(--space-2)}
+  .ef-site-header .ef-site-header__panel-actions .ef-btn{min-height:var(--control-h-xl);border-radius:var(--radius-sm)}
+  .ef-site-header__panel-actions .ef-btn :is([data-slot="icon"],svg){width:18px;height:18px}
+  @keyframes site-menu-in{from{opacity:0;translate:0 calc(-1 * var(--space-2))}}
+  @media (prefers-reduced-motion:no-preference){.ef-site-header .ef-site-header__panel[data-open]{animation:site-menu-in var(--dur-slow) ease-out}}
 }
 /* the product logo: the footer shows the bare mark, the header the mark in its box */
 .logo{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--text-primary);text-decoration:none;font-family:var(--font-display);font-weight:700;font-size:var(--text-2xl);letter-spacing:var(--tracking-tight);border-radius:var(--radius-xs);flex-shrink:0}

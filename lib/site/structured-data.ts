@@ -75,7 +75,8 @@ export function jsonLd(page: SitePage, lang: Lang): string {
   if (page === "docs") {
     graph.push({
       "@type": "TechArticle",
-      headline: title,
+      // the title without the site's name, which every page title ends with
+      headline: title.replace(/ · Kongkow$/, ""),
       description,
       url: url(page),
       inLanguage: lang,

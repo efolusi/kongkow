@@ -5,7 +5,7 @@ import { useEffect } from "react"
 /**
  * The small interactions of the design (its site.js and site2.js). Every part
  * works without them: the page reads and links in full. With them: the copy
- * buttons, the install tabs and the section moments of motion.md, each played
+ * buttons, the install tabs, the line under the header and the section moments of motion.md, each played
  * once when its section is 30% in view. The theme switch and the phone menu are
  * the header's own (Meridian's SiteHeader). Under reduced motion every part shows in its final state.
  */
@@ -17,6 +17,12 @@ export function SiteBehaviour() {
       target.addEventListener(type, fn, opts)
       off.push(() => target.removeEventListener(type, fn, opts))
     }
+    // the line under the header shows once the page has moved
+    const header = document.querySelector(".ef-site-header")
+    const onScroll = () => header?.toggleAttribute("data-scrolled", scrollY > 4)
+    on(window, "scroll", onScroll, { passive: true })
+    onScroll()
+
     // copy buttons: the icon cross-fades to a check, a polite status says it, then it comes back
     const say = document.getElementById("copy-status")
     const timers = new Map<Element, ReturnType<typeof setTimeout>>()

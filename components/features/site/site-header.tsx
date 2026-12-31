@@ -2,6 +2,7 @@ import { SiteHeader } from "@efolusi/meridian/marketing/SiteHeader.js"
 import { PAGES, REPO, T } from "@/lib/site/design/copy.js"
 import { LOGO, pathOf, switchOf, type SitePage } from "@/lib/site/render"
 import type { Lang } from "@/lib/site/words"
+import { DownloadPageLink } from "./download-page-link"
 
 /**
  * The header of every page: Meridian's SiteHeader with this site's links and tools. Its labels ("Open menu", the skip
@@ -30,6 +31,7 @@ export function KongkowHeader({ page, lang }: { page: SitePage | "not-found"; la
       brandHref={pathOf("index", lang)}
       brandLabel={t.homeLabel}
       links={links}
+      linkComponent={page === "download" ? DownloadPageLink : undefined}
       tools={{
         language: { code: other, href: switchOf(page === "not-found" ? "index" : page, other) },
         github: REPO,

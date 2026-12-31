@@ -435,6 +435,14 @@ describe.each(LANGS)("the header standard (%s)", (lang) => {
     expect(tagsOf(menu).map(kind)).toEqual([...Array(4).fill("site-header__link"), "btn", "language", "theme-toggle", "github"])
   })
 
+  it("marks Download as the current page on the download page only, in the bar and in the menu", () => {
+    const marked = (page: "download" | "pricing") => [...html(page, lang).matchAll(/<a [^>]*ef-btn--primary[^>]*>/g)].map((m) => m[0].includes('aria-current="page"'))
+    expect(marked("download")).toEqual([true, true])
+    expect(marked("pricing")).toEqual([false, false])
+    // no other link of the header is marked there
+    expect(/<header[\s\S]*?<\/header>/.exec(html("download", lang))![0].match(/aria-current=/g)).toHaveLength(2)
+  })
+
   it("names GitHub and links to the source", () => {
     const gh = tagsOf(bar).find((tag) => kind(tag) === "github")!
     expect(gh).toContain('aria-label="GitHub"')
@@ -468,5 +476,13 @@ describe.each(LANGS)("the header standard (%s)", (lang) => {
 describe("the titles of the not-found pages", () => {
   it.each([NOT_FOUND_TITLE, NOT_FOUND_TITLE_ID])("follow the pattern of every page (%s)", (title) => {
     expect(title).toMatch(/^[^·|]*[^·|\s] · Kongkow$/)
+  })
+})
+
+describe.each(LANGS)("the headline of the docs page in the structured data (%s)", (lang) => {
+  it("is the page's title without the site's name", () => {
+    const graph = JSON.parse(jsonLd("docs", lang))["@graph"] as { "@type": string; headline?: string }[]
+    const headline = graph.find((x) => x["@type"] === "TechArticle")?.headline
+    expect(headline).toBe(lang === "en" ? "Docs: first commands and guides" : "Dokumentasi: perintah pertama dan panduan")
   })
 })

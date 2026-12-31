@@ -35,3 +35,16 @@ export async function openMenu(page: Page) {
   await page.locator(MENU_BTN).click()
   await expect(page.locator(PANEL)).toHaveAttribute("data-open", "")
 }
+
+// the value a custom property resolves to for one CSS property, read through a probe span that is removed again
+export const resolve = (page: Page, prop: string, value: string) =>
+  page.evaluate(([p, v]) => {
+    const el = document.createElement("span")
+    el.style.setProperty(p as string, v as string)
+    el.style.outline = "0 solid transparent"
+    document.body.append(el)
+    const s = getComputedStyle(el)
+    const out = p === "box-shadow" ? s.boxShadow : s.color
+    el.remove()
+    return out
+  }, [prop, value])
