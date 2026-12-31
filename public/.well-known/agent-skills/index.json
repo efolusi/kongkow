@@ -4,9 +4,9 @@
     {
       "name": "kongkow",
       "type": "skill-md",
-      "description": "Manage local posts, publish channels (Telegram, Mastodon, Bluesky, file), scheduled items, groups, bookmarks and vault credentials through the Kongkow CLI. Use when the user mentions Kongkow, posts, publishing or scheduling to Telegram, Mastodon or Bluesky, or local content channels. Not for SSH or servers (that is Komando).",
+      "description": "Manage local posts, publish channels (Telegram, Mastodon, Bluesky, Threads, LinkedIn, Facebook Page, Instagram, file), scheduled items, groups, bookmarks and vault credentials through the Kongkow CLI. Use when the user mentions Kongkow, posts, publishing or scheduling to Telegram, Mastodon, Bluesky, Threads, LinkedIn, a Facebook Page or Instagram, or local content channels. Not for SSH or servers (that is Komando).",
       "url": "/.well-known/agent-skills/kongkow/SKILL.md",
-      "digest": "sha256:33f597c1667f2d9806fd070bc90847abb0b26050babee2043a80b4bdb5ca64a4"
+      "digest": "sha256:4faecf171b295d15f4dc7c7a5486ba206994b8bbace7c854631fca50fe0008c5"
     }
   ]
 }

@@ -14,7 +14,7 @@ const PAGES: SitePage[] = ["index", "pricing", "compare", "docs", "download", "t
 export function llmsTxt(): string {
   const en = T.en
   const hero = R2.en.hero
-  const page = (p: SitePage) => `- [${pageMeta(p, "en").title}](${origin}${pathOf(p, "en")}): ${pageMeta(p, "en").description}`
+  const page = (p: SitePage) => `- [${pageMeta(p, "en").title}](${origin}${pathOf(p, "en")}.md): ${pageMeta(p, "en").description}`
   const guides = en.docs.cards.map((c: { title: string; body: string; href: string }) => `- [${c.title}](${c.href}): ${c.body.replace(/`/g, "")}`)
   return [
     "# Kongkow",

@@ -72,8 +72,10 @@ const run = async (route: Route) => {
   return lines
 }
 const newPage = { sha: NEW }
-/** What a clean run logs after the pages. */
-const AFTER_PAGES = [...PAGES.map((path) => `${path} is answered as Markdown`), ...UNHASHED_FILES.map((path) => `${path} carries the page cache rule`), `${STATIC} carries the hashed file rule`]
+/** What a clean run logs after the pages: the Markdown answers first, then the files. */
+const MARKDOWN = PAGES.map((path) => `${path} is answered as Markdown`)
+const FILES = [...UNHASHED_FILES.map((path) => `${path} carries the page cache rule`), `${STATIC} carries the hashed file rule`]
+const AFTER_PAGES = [...MARKDOWN, ...FILES]
 
 describe("the check after a deploy", () => {
   it("passes when the first request of a page still reaches the version before, and the next one the new", async () => {
@@ -186,8 +188,8 @@ describe("the check after a deploy", () => {
   it("waits while llms.txt still carries the year-long rule of the version before, and fails when it keeps it", async () => {
     const yearLong = "s-maxage=31536000, stale-while-revalidate=2592000"
     const lines = await run((path, n) => (path === "/llms.txt" && n === 1 ? { sha: OLD, cacheControl: yearLong } : newPage))
-    expect(lines).toContain(`/llms.txt answered cache-control: ${yearLong} (try 1 of 5)`)
-    expect(lines.slice(-AFTER_PAGES.length)).toEqual(AFTER_PAGES)
+    const again = `/llms.txt answered cache-control: ${yearLong} (try 1 of 5)`
+    expect(lines.slice(-AFTER_PAGES.length - 1)).toEqual([...MARKDOWN, again, ...FILES])
     await expect(run((path) => (path === "/llms-full.txt" ? { sha: NEW, cacheControl: yearLong } : newPage))).rejects.toThrow(
       `/llms-full.txt lacks the page cache rule after 5 tries; last try: /llms-full.txt answered cache-control: ${yearLong}`,
     )
