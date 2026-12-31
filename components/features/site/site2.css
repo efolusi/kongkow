@@ -1,7 +1,8 @@
-/* kongkow site, round 2 (2026-12-23): the recomposed home and pricing pages. Meridian 2.21.0 tokens only; kongkow
+/* kongkow site, round 2 (2026-12-23): the recomposed home and pricing pages. Meridian tokens only; kongkow
    leads in --terminal-green, bright on the dark tone. Part names follow Meridian (mr-feature-grid = FeatureGrid,
    mr-thread = Thread, mr-stat/mr-counter = Stat/Counter, mr-post-card = PostCard) are stand-ins drawn with Meridian tokens until
-   the real parts are taken in; the badges are Meridian's own Badge. No hex value in this file. */
+   the real parts are taken in; the badges are Meridian's own Badge. The one hex pair
+   in this file is the logo's own. */
 :root{--tone-dark:var(--surface-code);--tone-band:color-mix(in oklab,var(--kk-green) 7%,var(--surface-page));--tone-green:var(--kk-green);--on-green:var(--sand-25)}
 [data-theme="dark"]{--tone-band:color-mix(in oklab,var(--kk-green) 6%,var(--surface-page));--on-green:var(--surface-code)}
 .tone-dark{background:var(--tone-dark);color:var(--text-primary)}
@@ -23,7 +24,7 @@
 .r2-hero{padding-block:var(--space-16) var(--space-20)}
 .r2-hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-12);align-items:center}
 .r2-hero-copy{display:grid;gap:var(--space-6)}
-.r2-hero h1{font-size:60px;letter-spacing:-.035em;line-height:1.02;text-wrap:balance;margin:0}
+.r2-hero h1{font-size:var(--text-6xl);letter-spacing:-.035em;line-height:1.02;text-wrap:balance;margin:0}
 .r2-hero .hero-sub{color:var(--text-secondary)}
 .r2-fact{display:flex;align-items:center;gap:var(--space-2);margin:0;color:var(--accent-ink);font-weight:var(--weight-semibold);font-size:var(--text-base)}
 .r2-fact svg{width:18px;height:18px;flex-shrink:0}
@@ -146,7 +147,7 @@
 /* pricing: dark hero with one figure, then an asymmetric row */
 .r2-price-hero{padding-block:var(--space-16)}
 .r2-price-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--space-12);align-items:end}
-.r2-price-hero h1{font-size:60px;letter-spacing:-.035em;line-height:1.02;margin:var(--space-4) 0}
+.r2-price-hero h1{font-size:var(--text-6xl);letter-spacing:-.035em;line-height:1.02;margin:var(--space-4) 0}
 .price-fig{margin:0;display:grid;gap:var(--space-2);justify-items:end;text-align:end}
 .price-fig .big{font:var(--weight-bold) 160px/.85 var(--font-display);letter-spacing:-.06em;color:var(--kk-green)}
 .price-fig .note{color:var(--text-secondary)}
@@ -190,7 +191,7 @@
   .job-deck{grid-template-columns:minmax(0,1fr)}
   .job{min-height:0}
   .msg{max-width:100%}
-  .r2-close h2{font-size:44px}
+  .r2-close h2{font-size:var(--text-5xl)}
   .price-fig .big{font-size:96px}
   .soon-row{grid-template-columns:40px minmax(0,1fr)}
   .soon-row .ef-badge{grid-column:2}
@@ -300,11 +301,12 @@
 /* fix round G: the moment terminal scrolls inside its own width on a phone, never widening the page */
 .r2-dm-copy,.r2-jobs-copy{min-width:0;grid-template-columns:minmax(0,1fr)}
 .moment-term{min-width:0;max-width:100%}
-/* the product logo in its own colour: header with the box, footer without it. Box: radius 24% of the side,
-   the mark 70% of it; the box colours are the shared Efolusi logo colours. */
-.site-header .logo-box{display:grid;place-items:center;width:32px;height:32px;border-radius:24%;background:#14120D;color:#5FD27F;flex-shrink:0}
-[data-theme="dark"] .site-header .logo-box{background:var(--terminal-green);color:#14120D}
-.site-header .logo-box svg{width:100%;height:100%}
+/* the product logo in its own colour: header with the box, footer without it. Box: radius 24% of the side. The box
+   colours are the shared Efolusi logo colours (lib/site/logo.ts), which are the brand's and no token. */
+:root{--logo-ink:#14120D;--logo-mark:#5FD27F}
+.logo-box{display:grid;place-items:center;width:32px;height:32px;border-radius:24%;background:var(--logo-ink);color:var(--logo-mark);flex-shrink:0}
+[data-theme="dark"] .logo-box{background:var(--logo-mark);color:var(--logo-ink)}
+.logo-box svg{width:100%;height:100%}
 .site-footer .logo svg{color:var(--terminal-green)}
 /* motion without a pause button: the hero's pulses run once,
    end on the finished frame within 5 s, and run again under the pointer or when the picture scrolls back into view
@@ -316,14 +318,10 @@
   .iso[data-run] .iso-chip-proof{animation:kk-proof 3s ease-out 1 both;animation-delay:1.2s}
 }
 .r2-stage{padding-top:var(--space-6)}
-/* the header menu stands at the left, 32 px after the wordmark; the tools stay at the right */
-.site-header .nav{margin-inline-start:calc(32px - var(--space-6))}
 /* the legend's Works ring: one drawing used as a mask, painted in the text colour, so it shows whole at 16 px */
 .legend .ring{display:inline-block;width:16px;height:16px;flex-shrink:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E") center/contain no-repeat}
 .legend .c-yes{color:var(--text-secondary)}
 .legend .c-yes .ring{color:var(--kk-green)}
-/* fix round H: the mark inside the header box takes the box's ink, not the old brown of .logo svg */
-.site-header .logo .logo-box svg{color:inherit;width:100%;height:100%}
 .legend{position:relative;z-index:1}
 
 /* The build (2026-12-24): the page's markup is rendered inside one wrapper that adds no box */

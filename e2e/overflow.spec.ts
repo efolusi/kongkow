@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
-import { open } from "./helpers"
+import { open, openMenu } from "./helpers"
 
 // No page scrolls sideways on a phone: the document is exactly as wide as the window, with the phone menu
 // closed and open. The config hides scrollbars, so clientWidth is the window's width.
@@ -15,8 +15,7 @@ for (const path of PATHS) {
       const closed = await widths(page)
       expect(closed.client).toBe(width)
       expect(closed.scroll).toBe(closed.client)
-      await page.locator(".site-header .menu-btn").click()
-      await expect(page.locator("#phone-menu")).toHaveAttribute("data-open", "")
+      await openMenu(page)
       const opened = await widths(page)
       expect(opened.scroll).toBe(opened.client)
     })

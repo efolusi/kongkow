@@ -63,7 +63,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links,
-  updated: "2026-12-27",
+  updated: "2027-01-01",
   meta: {
     title: "Pemberitahuan privasi · Kongkow",
     description: "Data pribadi yang ditangani command line Kongkow dan situs web ini, tempat data itu disimpan, siapa yang menerimanya, dan hak Anda atasnya.",
@@ -106,7 +106,7 @@ export const privacyPart: LegalPart = {
       id: "site",
       head: "Situs web ini",
       blocks: [
-        "Situs web ini tidak memasang cookie sendiri. Situs ini menyimpan satu nilai di browser Anda, yaitu pilihan tema terang atau gelap, yang tidak pernah keluar dari browser Anda.",
+        "Situs web ini memasang paling banyak dua cookie sendiri. `lang` menyimpan bahasa halaman yang terakhir Anda baca: setiap halaman yang Anda buka menulisnya, dan halaman awal terbuka dalam bahasa itu. `efolusi_theme` menyimpan tema terang atau gelap, dan hanya ditulis saat Anda memilih tema dengan tombol tema. Situs web lain di bawah `efolusi.com` ikut memakainya: situs-situs itu dapat membaca tema yang Anda pilih di sini, dan situs web ini mengikuti tema yang Anda pilih di salah satunya sampai Anda memilih tema di sini. Tema yang Anda pilih di sini juga disimpan di penyimpanan browser Anda. Setiap cookie berlaku satu tahun dan tidak memuat hal lain tentang Anda. Browser Anda mengirimkannya kepada kami pada setiap permintaan.",
         "Cloudflare menyajikan situs web ini untuk kami. Seperti pada situs web mana pun, Cloudflare memproses alamat IP perangkat Anda dan permintaan yang dibuatnya, untuk mengirim halaman dan menjaga keamanan situs. Untuk melindungi situs, Cloudflare dapat memasang cookie miliknya sendiri. Dasar pemrosesan: kepentingan yang sah. Log permintaan tersimpan di akun Cloudflare kami paling lama 7 hari, dan kami tidak menyimpan salinan lain. Lihat [Berapa lama kami menyimpan data](#retention).",
         webAnalytics,
       ],

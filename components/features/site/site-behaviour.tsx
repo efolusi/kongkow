@@ -4,10 +4,10 @@ import { useEffect } from "react"
 
 /**
  * The small interactions of the design (its site.js and site2.js). Every part
- * works without them: the page reads and links in full. With them: the theme
- * switch, the phone menu, the copy buttons, the install tabs, the header line,
- * and the section moments of motion.md, each played once when its section is
- * 30% in view. Under reduced motion every part shows in its final state.
+ * works without them: the page reads and links in full. With them: the copy
+ * buttons, the install tabs, the line under the header and the section moments of motion.md, each played
+ * once when its section is 30% in view. The theme switch and the phone menu are
+ * the header's own (Meridian's SiteHeader). Under reduced motion every part shows in its final state.
  */
 export function SiteBehaviour() {
   useEffect(() => {
@@ -17,64 +17,8 @@ export function SiteBehaviour() {
       target.addEventListener(type, fn, opts)
       off.push(() => target.removeEventListener(type, fn, opts))
     }
-    const store = (value: string) => {
-      try {
-        localStorage.setItem("kongkow_theme", value)
-      } catch {
-        // storage can be unavailable (private window); the theme still switches for this page
-      }
-    }
-
-    // theme: switches in place, without a burst of colour transitions; the button's name and tip follow
-    // <html data-theme> in CSS, so nothing here relabels it
-    document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((b) => {
-      on(b, "click", () => {
-        const css = document.createElement("style")
-        css.textContent = "*,*::before,*::after{transition:none!important}"
-        document.head.appendChild(css)
-        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"
-        store(root.dataset.theme)
-        void getComputedStyle(document.body).opacity
-        requestAnimationFrame(() => css.remove())
-      })
-    })
-
-    // phone menu: a real button, Escape closes it, focus goes back to the button
-    const menuBtn = document.querySelector<HTMLButtonElement>(".site-header .menu-btn")
-    const menu = document.getElementById("phone-menu")
-    if (menuBtn && menu) {
-      // focus moves to the first link either way, so a screen reader lands there; the ring shows only after a
-      // keyboard open (Enter or Space), not after a tap or a click, until the next key press
-      const set = (open: boolean, byPointer = false) => {
-        menuBtn.setAttribute("aria-expanded", String(open))
-        menuBtn.setAttribute("aria-label", (open ? menuBtn.dataset.close : menuBtn.dataset.open) ?? "")
-        if (open) {
-          menu.setAttribute("data-open", "")
-          menu.toggleAttribute("data-pointer", byPointer)
-          menu.querySelector("a")?.focus()
-        } else menu.removeAttribute("data-open")
-        document.body.classList.toggle("menu-open", open)
-      }
-      on(menuBtn, "click", (e) => set(menuBtn.getAttribute("aria-expanded") !== "true", (e as MouseEvent).detail > 0))
-      on(menu, "keydown", () => menu.removeAttribute("data-pointer"))
-      on(document, "keydown", (e) => {
-        if ((e as KeyboardEvent).key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") {
-          set(false)
-          menuBtn.focus()
-        }
-      })
-      on(menu, "click", (e) => {
-        if ((e.target as Element).closest("a")) set(false)
-      })
-      // a tap or a click outside the menu and its button closes it; focus stays where the person put it
-      on(document, "pointerdown", (e) => {
-        const t = e.target as Node
-        if (menuBtn.getAttribute("aria-expanded") === "true" && !menu.contains(t) && !menuBtn.contains(t)) set(false)
-      })
-    }
-
-    // header line once the page has moved
-    const header = document.querySelector(".site-header")
+    // the line under the header shows once the page has moved
+    const header = document.querySelector(".ef-site-header")
     const onScroll = () => header?.toggleAttribute("data-scrolled", scrollY > 4)
     on(window, "scroll", onScroll, { passive: true })
     onScroll()
